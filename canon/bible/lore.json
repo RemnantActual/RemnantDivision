@@ -1,0 +1,601 @@
+{
+ "overview": [
+  "The lore of Palingenesis touches the Bible mostly in Genesis, from the first verse to Joseph's coffin, with a few further passages: Deuteronomy 32:8–9 (the nations' inheritance and the LORD's portion), Mark 16:9 and Luke 1:35 (the two Marys in the R.E.A.L. program), and Revelation 5:12, 13:4, 13:18 and 20:13–14 (the Seven Sigils and the reference's line on Hell). Each entry below gives the verse, what the lore does with it, the lore's own words, and where in the reference they appear.",
+  "The uses are of four kinds. Some passages are quoted as written: Genesis 1:1, 4:9, 6:8 and 11:1, the builders' proposal at Babel, and the Revelation wording on the sigils. Many are retold in the lore's own words, often in the language of ledgers, audits and accounts. Others are built on without being retold, such as the Leaf outline reading Enoch as \"an account transferred, not closed\". The rest are in-world readings, where a document inside the story quotes or retells a verse differently from the text.",
+  "Most of the Genesis material comes from documents written inside the story: Larry's Ledger of Truth (his audits and case files on Genesis), the Ledger of Terms (the weighings by Anubis, whom the reference calls a false god, ratified by Osiris), the Leaf outline, and Entries 14 and 15 on Babel. These, like the Gospel of Larry and Entry 0000 elsewhere in the lore, carry their characters' own readings. Where such a reading differs from the verse, for example \"the Powers came down\" at Genesis 11:5 or the serpent \"not listed among the creatures the man named\", the entry says how the verse reads in KJV, ASV and WEB.",
+  "By the owner's rule, the Bible is canon and stands whole and unaltered; the lore only adds on to it. The owner has ruled that the in-world documents keep their altered readings as their characters' own, and lines in the reference's own voice have been aligned with the text. The Bible text shown in this reader is the KJV, ASV and WEB as given, and nothing in this list changes it."
+ ],
+ "books": {
+  "Gen": [
+   {
+    "ref": "Gen.1.1",
+    "kind": "quotes",
+    "lore": "Larry's Ledger (Entry 001) opens its audit of Genesis by quoting the first verse as its claim on record, in the WEB wording (\"the heavens\"; the KJV has \"the heaven\").",
+    "loreQuote": "In the beginning, God created the heavens and the earth.",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.1.2",
+    "kind": "adds on",
+    "lore": "The Leaf outline (Leaf 1) reads the darkness of the opening as the page itself, the first of its ledger images.",
+    "loreQuote": "Darkness = the page itself",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.1.5",
+    "kind": "in-world reading",
+    "lore": "Larry's Entry 001 flags the first \"day\" as a chronology error because the sun comes on Day 4; the verse names the light Day and the darkness Night and calls it \"the first day\" (KJV, WEB; ASV \"one day\").",
+    "loreQuote": "No \"day\" unit could exist prior to the day/night cycle (Day 1 precedes the sun, Day 4).",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.1.27",
+    "kind": "in-world reading",
+    "lore": "Larry's Entry 001 files this verse and Genesis 2 as two irreconcilable creation accounts and admits Genesis as a \"Myth of Origin\"; the text itself gives both passages without calling them contradictory.",
+    "loreQuote": "Two irreconcilable creation accounts (Gen 1:27 vs. 2:7, 2:21–22) — simultaneous vs. sequential.",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.2.2",
+    "kind": "retells",
+    "lore": "Entry 001 and case file GEN-001 restate the six days of work and the seventh day of rest.",
+    "loreQuote": "Creation completed in six (6) operational days; seventh logged as rest.",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.2.7",
+    "kind": "retells",
+    "lore": "Larry's case file ADM-001 restates the man formed from dust and given breath, and calls this part of the account clean.",
+    "loreQuote": "The man is formed from dust and given breath",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.2.9",
+    "kind": "adds on",
+    "lore": "The Leaf outline reads the two trees in ledger terms: the Tree of Life as credit or deposit, the Tree of Knowledge as the ability to read the ledger.",
+    "loreQuote": "Tree of Life = credit/deposit; Tree of Knowledge = the ability to read the ledger",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.2.17",
+    "kind": "retells",
+    "lore": "ADM-001 restates the single prohibition on the one tree.",
+    "loreQuote": "One prohibition. One item, clearly marked, clearly off-limits",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.2.20",
+    "kind": "retells",
+    "lore": "ADM-001 restates Adam naming the creatures (\"livestock\" follows the WEB wording).",
+    "loreQuote": "He's then set to work naming livestock, birds, and beasts of the field.",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.2.20",
+    "kind": "in-world reading",
+    "lore": "Larry's filing ADM-001-E places the serpent outside the creatures the man named; the verse says he named all cattle, the fowl and every beast of the field, and Gen 3:1 calls the serpent a beast of the field which the LORD God had made.",
+    "loreQuote": "not listed among the creatures the man named",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.2.21",
+    "kind": "in-world reading",
+    "lore": "Larry's Ledger renders the rib as \"side\" (citing Hebrew tsela); KJV, ASV and WEB all read \"one of his ribs\".",
+    "loreQuote": "Note: \"side\" (Hebrew tsela) is the more accurate rendering; \"rib\" is a common but narrower translation.",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.3.1",
+    "kind": "in-world reading",
+    "lore": "Larry's serpent filing ADM-001-A finds no provenance for the serpent; the verse identifies it as a beast of the field which the LORD God had made.",
+    "loreQuote": "It simply appears, mid-account, already fluent, already motivated, already positioned beside the one tree",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.3.6",
+    "kind": "retells",
+    "lore": "Anubis's weighing of Adam's deed (Ledger of Terms) restates that he ate and broke a term.",
+    "loreQuote": "He had eaten. He had broken a term.",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.3.12",
+    "kind": "retells",
+    "lore": "ADM-001 restates Adam naming his wife when questioned.",
+    "loreQuote": "He named his wife. Passed the fault along instead.",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.3.14",
+    "kind": "in-world reading",
+    "lore": "ADM-001-A says the serpent left the case with no entry against its name; in the verse the LORD God curses the serpent above all cattle.",
+    "loreQuote": "with no entry against its name whatsoever",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.3.19",
+    "kind": "retells",
+    "lore": "ADM-001 restates the sentence of labor (\"sweat of the brow\"; the verse has \"sweat of thy face\").",
+    "loreQuote": "expulsion, mortality, labor by the sweat of the brow",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.3.22",
+    "kind": "adds on",
+    "lore": "The Leaf outline reads the expulsion as a security concern rather than a punishment; the verse gives the reason \"lest he put forth his hand, and take also of the tree of life\".",
+    "loreQuote": "eating it triggers expulsion (security concern, not punishment)",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.3.22",
+    "kind": "in-world reading",
+    "lore": "Entry 15 (Babel) recalls this verse as \"they have become as one of us\"; KJV and ASV read \"the man is become as one of us\" (WEB \"the man has become\").",
+    "loreQuote": "behold, they have become as one of us",
+    "href": "index.html#entries-14-and-15-babel"
+   },
+   {
+    "ref": "Gen.3.23",
+    "kind": "retells",
+    "lore": "Osiris's ruling on Adam's deed (Ledger of Terms) restates the removal from the garden.",
+    "loreQuote": "He is removed from the garden",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.4.4",
+    "kind": "retells",
+    "lore": "Larry's case file CNA-001 restates Abel's offering of the firstborn of his flock and the fat (WEB \"firstborn\"; KJV \"firstlings\").",
+    "loreQuote": "Abel offered the firstborn of his flock, the fat portions",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.4.4",
+    "kind": "in-world reading",
+    "lore": "CNA-001 says no criteria for accepting one offering and refusing the other appear in the account; in Gen 4:7 the LORD tells Cain, \"If thou doest well, shalt thou not be accepted?\"",
+    "loreQuote": "no ledger anywhere in the account explaining the criteria",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.4.4",
+    "kind": "in-world reading",
+    "lore": "The Leaf outline (Leaf 2) calls the favor shown to Abel unexplained; see Gen 4:7 for the LORD's words to Cain.",
+    "loreQuote": "Cain & Abel: unexplained favor",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.4.7",
+    "kind": "retells",
+    "lore": "Filing ADM-001-B paraphrases the warning to Cain, closest to the WEB (\"sin crouches at the door… you are to rule over it\"); KJV has \"sin lieth at the door\".",
+    "loreQuote": "sin crouching at the door, his to rule over or not",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.4.8",
+    "kind": "retells",
+    "lore": "CNA-001 restates Cain killing Abel.",
+    "loreQuote": "Cain rose against his brother and killed him.",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.4.8",
+    "kind": "adds on",
+    "lore": "The Leaf outline calls the killing the first blood-debt.",
+    "loreQuote": "first blood-debt",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.4.9",
+    "kind": "quotes",
+    "lore": "CNA-001 quotes Cain's answer (wording matches KJV, ASV and WEB apart from punctuation).",
+    "loreQuote": "Am I my brother's keeper",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.4.10",
+    "kind": "in-world reading",
+    "lore": "Entry 14 (Babel) says no complaint had ever traveled upward except as smoke; in this verse Abel's blood \"crieth unto me from the ground\".",
+    "loreQuote": "no entry, complaint, or demand for review had ever once traveled upward except as smoke",
+    "href": "index.html#entries-14-and-15-babel"
+   },
+   {
+    "ref": "Gen.4.15",
+    "kind": "retells",
+    "lore": "CNA-001 and Osiris's ruling restate Cain marked and protected from vengeance rather than executed.",
+    "loreQuote": "Cain was marked and exiled, not executed — protected, even, from vengeance by others.",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.4.15",
+    "kind": "adds on",
+    "lore": "The Leaf outline reads Cain's mark as a lien: a protected or claimed account.",
+    "loreQuote": "Cain marked as a protected/claimed account (a lien)",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.5.1",
+    "kind": "in-world reading",
+    "lore": "The Leaf outline calls the genealogy from Adam pure ledger and \"the one un-amended stretch\", implying the rest was amended by later hands; the text as given carries no such marking.",
+    "loreQuote": "The generations = pure ledger (names, no drama) — the one un-amended stretch",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.5.24",
+    "kind": "adds on",
+    "lore": "The Leaf outline reads Enoch's being taken by God as an account transferred, not closed.",
+    "loreQuote": "Enoch: an account transferred, not closed",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.6.4",
+    "kind": "adds on",
+    "lore": "The Leaf outline reads the Nephilim (ASV and WEB; KJV \"giants\") as an unauthorized commingling of divine and human accounts.",
+    "loreQuote": "Nephilim: unauthorized “commingling” of divine/human accounts",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.6.7",
+    "kind": "retells",
+    "lore": "Larry's case file NOA-001 restates the resolve to destroy nearly everything on the earth.",
+    "loreQuote": "resolved to destroy nearly everything in it",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.6.7",
+    "kind": "in-world reading",
+    "lore": "The Leaf outline gives the Flood as a write-off in the words \"blot out\" and calls it a confession of failure; KJV, ASV and WEB all read \"destroy\" here (and at 7:4, 7:23).",
+    "loreQuote": "The Flood = a write-off (“blot out”) — the masked Power’s own confession of failure",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.6.8",
+    "kind": "quotes",
+    "lore": "NOA-001 quotes \"Noah found favor\", the ASV and WEB wording (KJV \"found grace\").",
+    "loreQuote": "\"Noah found favor,\" the account says.",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.6.9",
+    "kind": "in-world reading",
+    "lore": "NOA-001 calls Noah's selection unexplained (\"Favor, not innocence\"); the next verse calls Noah \"a just man and perfect in his generations\", and Gen 7:1 says \"thee have I seen righteous before me\".",
+    "loreQuote": "Noah's selection — unexplained",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.6.11",
+    "kind": "retells",
+    "lore": "NOA-001 restates the complaint that the world had grown violent and corrupt, and accepts it.",
+    "loreQuote": "that the world had grown violent and corrupt",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.6.11",
+    "kind": "adds on",
+    "lore": "The Leaf outline links the earth filling with violence to the Nephilim commingling.",
+    "loreQuote": "world fills with violence",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.6.14",
+    "kind": "retells",
+    "lore": "NOA-001 restates the ark's instructions: dimensions, materials, provisions.",
+    "loreQuote": "the instructions given — dimensions, materials, provisions",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.7.13",
+    "kind": "retells",
+    "lore": "Larry's filing NOA-001-A counts the eight who entered the ark.",
+    "loreQuote": "Four couples: Noah and his wife, and his three sons with their three wives. Eight people total.",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.7.23",
+    "kind": "retells",
+    "lore": "NOA-001 restates that only those in the ark survived; Anubis's Flood weighing adds his own findings on the drowned.",
+    "loreQuote": "One family spared. Everyone else drowned.",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.9.11",
+    "kind": "retells",
+    "lore": "NOA-001 restates the covenant never again to flood the earth.",
+    "loreQuote": "never again by flood",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.9.13",
+    "kind": "retells",
+    "lore": "NOA-001 restates the bow as the token of the covenant.",
+    "loreQuote": "sealed with a rainbow as the marker of record",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.9.13",
+    "kind": "adds on",
+    "lore": "The Leaf outline reads the rainbow as the first self-binding instrument.",
+    "loreQuote": "The rainbow = the first self-binding instrument",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.9.15",
+    "kind": "adds on",
+    "lore": "The Leaf outline reads \"I will remember my covenant\" as the bow signed against Himself, to remind Him.",
+    "loreQuote": "signed against Himself, to remind Him",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.10.32",
+    "kind": "adds on",
+    "lore": "The Leaf outline's 70 nations draw on the table of nations divided after the flood; the count of seventy and the Powers are the Leaf's.",
+    "loreQuote": "70 nations apportioned to 70 Powers",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.11.1",
+    "kind": "quotes",
+    "lore": "Entry 14 (Babel) quotes the verse in the KJV wording.",
+    "loreQuote": "And the whole earth was of one language, and of one speech.",
+    "href": "index.html#entries-14-and-15-babel"
+   },
+   {
+    "ref": "Gen.11.4",
+    "kind": "quotes",
+    "lore": "Entry 14 quotes the builders' proposal from the KJV, joining \"said one to another\" from 11:3 to 11:4, without \"Go to,\" or the verse's last clause (\"lest we be scattered abroad…\").",
+    "loreQuote": "let us build us a city and a tower, whose top may reach unto heaven; and let us make us a",
+    "href": "index.html#entries-14-and-15-babel"
+   },
+   {
+    "ref": "Gen.11.4",
+    "kind": "retells",
+    "lore": "Larry's case file BBL-001 restates the plan for a city and a tower.",
+    "loreQuote": "decided to build a city with a tower reaching into the sky",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.11.4",
+    "kind": "adds on",
+    "lore": "The Leaf outline (Leaf 3) reads the tower as an audit trying to reach the assembly's books.",
+    "loreQuote": "Babel: mankind, one tongue, builds a tower = an audit trying to reach the assembly’s books",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.11.5",
+    "kind": "in-world reading",
+    "lore": "Entry 15 (Babel) gives the verse as \"the Powers came down\"; KJV, ASV and WEB have the LORD (Jehovah, Yahweh) coming down. The owner keeps this as the Entry's own reading.",
+    "loreQuote": "And the Powers came down to see the city and the tower.",
+    "href": "index.html#entries-14-and-15-babel"
+   },
+   {
+    "ref": "Gen.11.6",
+    "kind": "in-world reading",
+    "lore": "Entry 15 gives the speaker as \"they\" and says later hands struck the plural; the verse reads \"And the LORD said\". The quoted words that follow are the KJV's.",
+    "loreQuote": "the plural is preserved, as at the garden, as at the making of man; the later hands strike it here with especial violence",
+    "href": "index.html#entries-14-and-15-babel"
+   },
+   {
+    "ref": "Gen.11.7",
+    "kind": "in-world reading",
+    "lore": "Entry 15 quotes the verse's words (KJV, without \"Go to,\") and attributes the act to the Powers; in Genesis the speaker is the LORD (11:6).",
+    "loreQuote": "that they may not understand one another's speech",
+    "href": "index.html#entries-14-and-15-babel"
+   },
+   {
+    "ref": "Gen.11.7",
+    "kind": "in-world reading",
+    "lore": "The Leaf outline has the Powers corrupt the file by splintering language; in the verse the LORD speaks.",
+    "loreQuote": "The Powers don’t destroy it — they corrupt the file, splintering language so the ledger can never be reassembled",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.11.7",
+    "kind": "retells",
+    "lore": "BBL-001 restates the confounding of the language.",
+    "loreQuote": "to confuse their language so they could no longer understand one another",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.11.8",
+    "kind": "retells",
+    "lore": "BBL-001 restates the scattering across the earth.",
+    "loreQuote": "then scatter them across the earth anyway",
+    "href": "index.html#the-ledger-source"
+   },
+   {
+    "ref": "Gen.11.8",
+    "kind": "retells",
+    "lore": "Entry 15 restates that the city was left unfinished (\"they left off to build the city\") and the people scattered, with no deaths entered.",
+    "loreQuote": "the city was abandoned, not thrown down",
+    "href": "index.html#entries-14-and-15-babel"
+   },
+   {
+    "ref": "Gen.12.1",
+    "kind": "adds on",
+    "lore": "The Leaf outline (Leaf 4) reads Abram's call as a recruitment out of a rival Power's territory.",
+    "loreQuote": "Abram recruited out of a rival Power’s territory",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.15.6",
+    "kind": "adds on",
+    "lore": "The Leaf outline reads belief \"counted\" (the KJV word) as credit; the verse counts it \"for righteousness\".",
+    "loreQuote": "belief “counted” as credit",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.15.13",
+    "kind": "adds on",
+    "lore": "The Leaf outline ties Joseph's coffin to the four hundred years foretold to Abram.",
+    "loreQuote": "waiting 400 years",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.15.17",
+    "kind": "adds on",
+    "lore": "The Leaf outline reads the covenant of the pieces, where the furnace and lamp pass between the pieces, as the Power signing alone.",
+    "loreQuote": "Covenant of the pieces: the Power signs alone, both sides of the contract",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.18.23",
+    "kind": "adds on",
+    "lore": "The Leaf outline reads Abraham's bargaining over Sodom as proof the ledger can be argued with.",
+    "loreQuote": "Sodom: Abraham negotiates the Power down on a threshold — proof the ledger can be argued with",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.22.13",
+    "kind": "adds on",
+    "lore": "The Leaf outline reads the ram offered in Isaac's place as the founding template of substitution.",
+    "loreQuote": "substitution (ram-for-son) becomes the founding template for later",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.27.33",
+    "kind": "adds on",
+    "lore": "The Leaf outline reads the blessing that stands (\"yea, and he shall be blessed\") as a stolen blessing, kept anyway.",
+    "loreQuote": "Jacob’s forgery: a stolen blessing, kept anyway",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.32.27",
+    "kind": "adds on",
+    "lore": "The Leaf outline reads \"What is thy name?\" at the Jabbok as the auditor demanding his true name before renaming him Israel.",
+    "loreQuote": "Jabbok: the auditor demands his true name before renaming him Israel",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.37.28",
+    "kind": "retells",
+    "lore": "The Leaf outline (Leaf 5) restates Joseph sold for twenty pieces of silver, and reads it as a liquidity event.",
+    "loreQuote": "Joseph sold for 20 pieces",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.41.36",
+    "kind": "adds on",
+    "lore": "The Leaf outline reads the store against the famine as a funded reserve.",
+    "loreQuote": "a funded reserve against famine",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.44.2",
+    "kind": "retells",
+    "lore": "The Leaf outline restates the money and the silver cup put in the brothers' sacks.",
+    "loreQuote": "planted silver, planted cup",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.44.33",
+    "kind": "retells",
+    "lore": "The Leaf outline restates Judah offering himself in Benjamin's place.",
+    "loreQuote": "Judah offers substitution (himself for Benjamin)",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.45.3",
+    "kind": "adds on",
+    "lore": "The Leaf outline reads Joseph making himself known as coming only after the correction is made.",
+    "loreQuote": "Joseph reveals himself only after the correction is made",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.47.20",
+    "kind": "adds on",
+    "lore": "The Leaf outline reads Joseph buying the land of Egypt for Pharaoh as Egypt's total acquisition.",
+    "loreQuote": "Egypt’s total acquisition",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Gen.50.26",
+    "kind": "retells",
+    "lore": "The Leaf outline ends Book I, as Genesis ends, on Joseph's coffin in Egypt, read as an open account.",
+    "loreQuote": "Ends on Joseph’s coffin as an open, unclosed account",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   }
+  ],
+  "Deut": [
+   {
+    "ref": "Deut.32.8",
+    "kind": "in-world reading",
+    "lore": "The Leaf outline has the nations apportioned to 70 Powers; the verse sets the bounds of the peoples \"according to the number of the children of Israel\" (KJV, ASV, WEB).",
+    "loreQuote": "70 nations apportioned to 70 Powers",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Deut.32.8",
+    "kind": "in-world reading",
+    "lore": "The Leaf outline has the Powers hold Portions and one Power claim exclusivity while others are struck from later copies; the verse, as given in KJV, ASV and WEB, has the most High dividing the nations their inheritance.",
+    "loreQuote": "one Power claims exclusivity, others get struck from later copies",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   },
+   {
+    "ref": "Deut.32.8",
+    "kind": "in-world reading",
+    "lore": "Entry 15 (Babel) sends each scattered people into a separate land under a separate allotted Power.",
+    "loreQuote": "under a separate allotted Power",
+    "href": "index.html#entries-14-and-15-babel"
+   },
+   {
+    "ref": "Deut.32.9",
+    "kind": "in-world reading",
+    "lore": "The Leaf outline reads \"portion\" and \"lot\" as the masked Power's own share, one heir among many, later scrubbed; the verse reads \"the LORD's portion is his people; Jacob is the lot of his inheritance\".",
+    "loreQuote": "the masked Power’s own share is called a “portion/lot” (i.e., one heir among many — later scrubbed)",
+    "href": "index.html#the-leaf-outline-book-i-plan"
+   }
+  ],
+  "Mark": [
+   {
+    "ref": "Mark.16.9",
+    "kind": "retells",
+    "lore": "The R.E.A.L. program's MARY entry names Mary Magdalene the first witness to the resurrection; the verse says Jesus \"appeared first to Mary Magdalene\".",
+    "loreQuote": "Mary Magdalene was the first witness to the resurrection",
+    "href": "index.html#file-to-flesh-mary-memory-archival-retention-yield"
+   }
+  ],
+  "Luke": [
+   {
+    "ref": "Luke.1.35",
+    "kind": "adds on",
+    "lore": "The MARY entry says Mary the mother turned God's file into flesh, building on the angel's word to her.",
+    "loreQuote": "Mary the mother turned God's file into flesh",
+    "href": "index.html#file-to-flesh-mary-memory-archival-retention-yield"
+   }
+  ],
+  "Rev": [
+   {
+    "ref": "Rev.5.12",
+    "kind": "quotes",
+    "lore": "The Paradiso sigil's cipher opens with the verse's words; the verse continues \"that was slain\". Its Latin title DIGNVS EST AGNVS gives the same words in Latin.",
+    "loreQuote": "WORTHY IS THE LAMB",
+    "href": "index.html#the-seven-sigils"
+   },
+   {
+    "ref": "Rev.13.4",
+    "kind": "quotes",
+    "lore": "The Beast sigil's Latin title asks the verse's question, \"Who is like unto the beast?\", in Latin (Vulgate-style wording, not KJV, ASV or WEB).",
+    "loreQuote": "QVIS SIMILIS BESTIAE",
+    "href": "index.html#the-seven-sigils"
+   },
+   {
+    "ref": "Rev.13.18",
+    "kind": "quotes",
+    "lore": "The Beast sigil's cipher quotes the KJV's number, \"Six hundred threescore and six\" (ASV and WEB word it differently).",
+    "loreQuote": "SIX HUNDRED THREESCORE AND SIX",
+    "href": "index.html#the-seven-sigils"
+   },
+   {
+    "ref": "Rev.20.13",
+    "kind": "adds on",
+    "lore": "The reference cites this verse for Hell being empty, as death and hell gave up their dead (\"gave up\" is the ASV and WEB wording; KJV \"delivered up\"); the lore's End of Hell then rewrites Hell's terms. The verse goes on: \"and they were judged every man according to their works.\"",
+    "loreQuote": "Hell is now empty, as death and hell gave up their dead (Rev 20:13–14).",
+    "href": "index.html#hell"
+   },
+   {
+    "ref": "Rev.20.14",
+    "kind": "adds on",
+    "lore": "Cited with 20:13 in the same line of the reference; the verse has death and hell cast into the lake of fire.",
+    "loreQuote": "Hell is now empty, as death and hell gave up their dead (Rev 20:13–14).",
+    "href": "index.html#hell"
+   }
+  ]
+ }
+}

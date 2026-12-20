@@ -1,0 +1,97 @@
+# Publishes the Remnant Division site to GitHub Pages (Settings -> Pages -> Source: GitHub Actions).
+# 1. Tick: saves the board's posts and replays the war into board/data/ (board/scripts/tick.js).
+#    Posts and war moves are read from SOURCE_REPO. CCN still posts to MessageBoard, so that is the
+#    source for now; once CCN posts here, change it to RemnantActual/RemnantDivision.
+#    Needs Settings -> Actions -> General -> Workflow permissions: Read and write.
+# 2. Build: copies the site and builds the CCN section from the CCN repo (read only), into ccn/.
+# 3. Deploy.
+name: Site
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 * * * *"
+  issues:
+    types: [opened, edited, closed, reopened, deleted]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: read
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+  cancel-in-progress: false
+env:
+  SOURCE_REPO: RemnantActual/MessageBoard
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node board/scripts/tick.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Save if anything changed
+        # board/data/ is rebuilt from scratch each run, so if another run pushed first,
+        # start over from its commit and rebuild instead of merging.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for try in 1 2 3 4 5; do
+            git add board/data
+            if git diff --cached --quiet; then exit 0; fi
+            git -c user.name="Outer Heaven" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Tick"
+            if git push; then exit 0; fi
+            sleep $((try * 3))
+            git fetch -q origin "$GITHUB_REF_NAME"
+            git reset -q --hard FETCH_HEAD
+            node board/scripts/tick.js
+          done
+          exit 1
+  build:
+    needs: tick
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }} # the tick's commit, if it made one
+      - uses: actions/checkout@v4
+        with:
+          repository: RemnantActual/CCN
+          path: _ccn
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build the CCN section
+        run: |
+          node _ccn/scripts/build-site.js
+          mkdir -p ccn && cp -r _ccn/_site/. ccn/
+          # point CCN's links at this site's sections instead of the old addresses
+          find ccn -name '*.html' -exec sed -i \
+            -e 's#https://remnantactual.github.io/MessageBoard/#https://remnantactual.github.io/RemnantDivision/board/#g' \
+            -e 's#https://remnantactual.github.io/CCN/#https://remnantactual.github.io/RemnantDivision/ccn/#g' {} +
+          node scripts/add-bar.js ccn ccn
+      - name: Collect the site
+        run: |
+          mkdir _site
+          cp -r index.html building.html uplink.png .nojekyll fonts icons hub board ccn oris detective canon _site/
+          rm -rf _site/board/scripts
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Bible — Palingenesis</title>
+<meta name="description" content="The Bible as canon for Palingenesis: King James Version (1769), American Standard Version (1901) and World English Bible side by side, all 66 books, unaltered, with mechanical agreement notes.">
+<meta property="og:title" content="Palingenesis — The Bible">
+<meta property="og:description" content="KJV, ASV and WEB side by side. 66 books, unaltered, as canon.">
+<meta property="og:image" content="https://remnantactual.github.io/palingenesis/assets/prima.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.png">
+<meta name="theme-color" content="#0b0a08">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0a08; --panel:#12100c; --panel2:#18150f; --ink:#e7dfca; --muted:#9b917b; --faint:#5f5747;
+  --gold:#c9a457; --gold2:#e6c886; --red:#b8382c; --rule:#2b261c; --paper:#e9e0c8; --paper-ink:#221c12;
+  --amber:#f0b54a;
+  --serif:"EB Garamond",Garamond,"Times New Roman",serif; --display:"Cinzel","Trajan Pro",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1.5rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.18rem/1.65 var(--serif);
+  background-image:radial-gradient(ellipse at 50% -10%,rgba(201,164,87,.10),transparent 55%),
+                   repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px);}
+a{color:var(--gold2);text-decoration:none;border-bottom:1px solid rgba(201,164,87,.35)}
+a:hover{color:#fff;border-bottom-color:var(--gold)}
+::selection{background:var(--red);color:#fff}
+:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
+.kicker{font:600 .78rem/1 var(--mono);letter-spacing:.42em;color:var(--red);text-transform:uppercase}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* header */
+header.head{max-width:84rem;margin:0 auto;padding:22px 2rem 2rem;border-bottom:1px solid var(--rule)}
+.back{font:600 13px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;border:0;color:var(--muted)}
+.back:hover{color:var(--gold2)}
+.back{display:inline-block;white-space:nowrap;margin:0 22px 6px 0}
+.head-kicker{display:block;margin-top:18px;font:600 13px/1 var(--mono);letter-spacing:.32em;color:#ea6a5c;text-transform:uppercase}
+header.head h1{font:700 clamp(32px,7vw,52px)/1.05 var(--display);letter-spacing:.08em;margin:10px 0 8px;color:var(--ink)}
+header.head .lede{max-width:48rem;color:var(--muted);margin:0 0 .6rem}
+header.head .lede strong{color:var(--ink);font-weight:600}
+.trans{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;font:400 .78rem/1.4 var(--mono);color:var(--faint);letter-spacing:.12em;text-transform:uppercase;margin-top:1.2rem}
+.trans b{color:var(--amber);font-weight:600}
+
+/* controls */
+.bar{position:sticky;top:0;z-index:5;background:rgba(11,10,8,.94);border-bottom:1px solid var(--rule);backdrop-filter:blur(4px)}
+.bar-in{max-width:84rem;margin:0 auto;padding:.7rem 2rem;display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+.ctl{display:flex;gap:.45rem;align-items:center}
+.ctl label,.lbl{font:600 .66rem/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+select,input[type=search],button{font:400 1rem/1.2 var(--serif);color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:0;padding:.45rem .6rem}
+select{cursor:pointer;max-width:14rem}
+select:focus,input:focus,button:focus{outline:0;border-color:var(--gold)}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offset:1px}
+button{cursor:pointer;font:600 .7rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;padding:.6rem .75rem;color:var(--gold2)}
+button:hover:not(:disabled){border-color:var(--gold);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.spacer{flex:1}
+
+/* layout */
+.page{max-width:84rem;margin:0 auto;padding:2rem 2rem 5rem}
+.chead{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1.2rem;margin:0 0 1.2rem}
+.chead h2{font:700 clamp(1.6rem,3.6vw,2.4rem)/1.15 var(--display);letter-spacing:.07em;margin:0}
+.chead .meta{font:400 .78rem/1.4 var(--mono);color:var(--faint);letter-spacing:.1em}
+.status{font:400 .85rem/1.5 var(--mono);color:var(--muted);padding:1rem 0}
+.status.err{color:#ea6a5c}
+
+/* notes panel */
+details.panel{border:1px solid var(--rule);background:var(--panel);margin:0 0 1.6rem}
+details.panel summary{cursor:pointer;padding:.85rem 1.1rem;font:600 .74rem/1.3 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+details.panel[open] summary{border-bottom:1px solid var(--rule)}
+.panel-body{padding:.9rem 1.1rem 1rem;font-size:1rem}
+.panel-body p{margin:0 0 .6rem;color:var(--muted)}
+.notes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.3rem 1.2rem}
+.notes li{margin:0;font:400 .82rem/1.5 var(--mono);color:var(--muted)}
+.notes a{border:0}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;font:400 .74rem/1.4 var(--mono);color:var(--muted);margin:.2rem 0 .8rem}
+
+/* tier marker */
+.tier{display:inline-block;width:.62rem;height:.62rem;border-radius:50%;vertical-align:middle;flex:none}
+.tier.agree{background:var(--gold)}
+.tier.close{background:linear-gradient(90deg,var(--gold) 50%,transparent 50%);box-shadow:inset 0 0 0 1px var(--gold)}
+.tier.differ{box-shadow:inset 0 0 0 1.5px #ea6a5c}
+.tier.missing{border-radius:0;height:2px;background:#ea6a5c}
+
+/* verses */
+.cols,.v{display:grid;grid-template-columns:3.4rem repeat(3,minmax(0,1fr));gap:0 1.6rem}
+.cols{font:600 .7rem/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--gold);border-bottom:1px solid var(--gold);padding:.4rem 0 .6rem}
+.cols span small{display:block;font-weight:400;letter-spacing:.1em;color:var(--faint);margin-top:.35rem;text-transform:none}
+.v{padding:.7rem 0;border-bottom:1px solid var(--rule);scroll-margin-top:5.5rem;font-size:1.08rem;line-height:1.6}
+.v .num{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;padding-top:.25rem}
+.v .num a{font:600 .74rem/1 var(--mono);color:var(--gold);border:0;letter-spacing:.05em}
+.v .num a:hover{color:#fff}
+.v .t{min-width:0}
+.v .t .lab{display:none}
+.v .t.none{color:var(--faint);font:italic 400 .95rem/1.6 var(--serif)}
+.v.hit{background:linear-gradient(90deg,rgba(201,164,87,.16),rgba(201,164,87,.04));box-shadow:inset 2px 0 0 var(--gold)}
+.v.differ .num a,.v.missing .num a{color:#ea6a5c}
+.core{color:var(--gold2);background:rgba(201,164,87,.07);border-radius:2px}
+.heb{font-family:"SBL Hebrew","Ezra SIL","Times New Roman",serif;unicode-bidi:isolate;display:inline-block;margin:0 .15em 0 .05em;color:var(--muted)}
+body.hl-off .core{color:inherit;background:none}
+.sup{font-style:italic;color:var(--muted)}
+.sup::before{content:"["}.sup::after{content:"]"}
+.sup::before,.sup::after{color:var(--faint);font-style:normal}
+
+/* search */
+.search{border:1px solid var(--rule);background:var(--panel);margin:0 0 1.6rem;padding:.9rem 1.1rem}
+.search[hidden]{display:none}
+.search .srow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:.6rem}
+.search input{flex:1 1 14rem;min-width:0}
+.search .prog{font:400 .78rem/1.4 var(--mono);color:var(--muted)}
+.results{list-style:none;margin:.4rem 0 0;padding:0;max-height:60vh;overflow:auto}
+.results li{margin:0;border-top:1px solid var(--rule)}
+.results a{display:block;border:0;padding:.5rem .2rem;color:var(--muted);font-size:1rem;line-height:1.45}
+.results a:hover,.results a:focus-visible{background:var(--panel2);color:var(--ink)}
+.results b{font:600 .72rem/1 var(--mono);letter-spacing:.1em;color:var(--gold);margin-right:.5rem}
+.results i{font:400 .66rem/1 var(--mono);color:var(--faint);font-style:normal;margin-right:.5rem;letter-spacing:.15em}
+.results mark{background:none;color:var(--amber)}
+
+/* about */
+section.about{max-width:46rem;margin:4rem 0 0;padding-top:1.2rem;border-top:1px solid var(--rule)}
+section.about h2{font:700 clamp(1.4rem,3vw,2rem)/1.15 var(--display);letter-spacing:.07em;margin:.9rem 0 1.2rem}
+section.about h3{font:600 1.15rem/1.3 var(--display);letter-spacing:.05em;color:var(--gold2);margin:2rem 0 .7rem}
+section.about p,section.about li{color:var(--ink)}
+section.about ul{padding-left:1.4rem}
+section.about li::marker{color:var(--gold)}
+code{font:400 .84em var(--mono);background:var(--panel2);border:1px solid var(--rule);padding:.08em .35em;border-radius:3px;color:var(--amber)}
+
+footer{border-top:1px solid var(--rule);padding:3rem 2rem 4rem;text-align:center;color:var(--faint);font:400 .95rem/1.7 var(--serif)}
+footer .sig{font:700 .85rem/1 var(--display);letter-spacing:.35em;color:var(--muted);margin-bottom:1rem}
+
+/* summaries and lore: never scripture, styled apart from verse text */
+.ns{display:inline-block;font:600 .6rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--bg);background:var(--amber);padding:.32rem .5rem .28rem;vertical-align:middle;white-space:nowrap}
+.ns.lore{background:none;color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
+details.panel.syn,details.panel.lorep,.ovw-card{border-left:3px solid var(--amber)}
+details.panel.syn summary,details.panel.lorep summary{display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:center;list-style:none}
+details.panel.syn summary::-webkit-details-marker,details.panel.lorep summary::-webkit-details-marker{display:none}
+details.panel.syn summary::before,details.panel.lorep summary::before{content:"\25B8";margin-right:-.4rem;font-size:.9rem}
+details.panel.syn[open] summary::before,details.panel.lorep[open] summary::before{content:"\25BE"}
+.syn-body{font:400 1rem/1.6 var(--serif);color:var(--muted)}
+.syn-body p{margin:0 0 .8rem;color:var(--ink)}
+.syn-body h4{font:600 .66rem/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin:1rem 0 .5rem}
+.secs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.25rem 1.2rem}
+.secs li{margin:0;font-size:.98rem}
+.secs a{border:0}
+.secs .rng{font:400 .72rem/1 var(--mono);color:var(--faint);margin-left:.35rem;letter-spacing:.05em}
+.people{margin:0;color:var(--ink)}
+.reflink{white-space:nowrap}
+.syn-foot{margin:.9rem 0 0!important;font:400 .74rem/1.5 var(--mono)!important;color:var(--faint)!important}
+.lore-list{list-style:none;margin:0;padding:0}
+.lore-list li{margin:0;padding:.65rem 0;border-top:1px solid var(--rule)}
+.lore-list li:first-child{border-top:0;padding-top:.2rem}
+.lore-list .lr{font:600 .74rem/1 var(--mono);letter-spacing:.05em;border:0;margin-right:.55rem}
+.kind{display:inline-block;font:600 .58rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--amber);border:1px solid rgba(240,181,74,.45);padding:.22rem .4rem;margin-right:.5rem;vertical-align:.12em}
+.lore-list .lt{color:var(--ink)}
+.lore-list q{display:block;margin:.35rem 0 0;color:var(--muted);font-style:italic}
+.lore-list .go{font:600 .66rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;border:0;margin-left:.4rem;white-space:nowrap}
+.lore-mark{font:600 .66rem/1 var(--mono)!important;color:var(--amber)!important;border:1px solid rgba(240,181,74,.5)!important;padding:.18rem .3rem;letter-spacing:.08em!important}
+.lore-mark:hover{background:var(--amber);color:var(--bg)!important}
+#ovw[hidden],#reader[hidden],.about[hidden]{display:none}
+.ovw-head{max-width:48rem}
+.ovw-head h2{font:700 clamp(1.6rem,3.6vw,2.4rem)/1.15 var(--display);letter-spacing:.07em;margin:.6rem 0 1rem}
+.ovw-card{background:var(--panel);border-top:1px solid var(--rule);border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:1.1rem 1.3rem;margin:0 0 2.4rem;max-width:52rem}
+.ovw-card .top{margin:0 0 .9rem}
+.ovw-card p{margin:0 0 .9rem;color:var(--ink);font-size:1.06rem}
+.ovw-card p:last-child{margin-bottom:0}
+.ovw h3{font:700 clamp(1.2rem,2.6vw,1.6rem)/1.2 var(--display);letter-spacing:.06em;margin:0 0 1rem;color:var(--gold2)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.9rem;margin:0 0 2.4rem}
+.bcard{border:1px solid var(--rule);background:var(--panel);padding:.85rem 1rem 1rem;min-width:0}
+.bcard h4{margin:0 0 .45rem;font:600 1.05rem/1.25 var(--display);letter-spacing:.05em;display:flex;justify-content:space-between;gap:.6rem;align-items:baseline}
+.bcard h4 a{border:0}
+.bcard h4 small{font:400 .66rem/1 var(--mono);color:var(--faint);letter-spacing:.08em;white-space:nowrap}
+.ns.sm{font-size:.52rem;padding:.24rem .4rem .2rem;margin:0 0 .5rem}
+.bcard p{margin:0;font-size:.95rem;line-height:1.5;color:var(--muted)}
+.bcard .lc{margin-top:.55rem;font:400 .68rem/1.3 var(--mono);color:var(--amber);letter-spacing:.06em}
+.lore-books{display:flex;flex-wrap:wrap;gap:.4rem .6rem;margin:.4rem 0 0;padding:0;list-style:none}
+.lore-books li{margin:0}
+.lore-books a{font:400 .78rem/1 var(--mono);border:1px solid var(--rule);padding:.3rem .45rem;display:inline-block}
+
+/* small screens: stack the three translations per verse */
+@media (max-width:820px){
+  header.head,.bar-in,.page{padding-left:1.1rem;padding-right:1.1rem}
+  header.head{padding-top:2rem}
+  body{font-size:1.1rem}
+  .bar-in{gap:.5rem .6rem;padding-top:.55rem;padding-bottom:.55rem}
+  .bar .spacer{display:none}
+  .bar .ctl label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .bar .long{display:none}
+  #prev,#next{padding:.55rem .7rem;font-size:.85rem}
+  select{max-width:10.5rem}
+  #book{max-width:9.5rem}
+  .cols{display:none}
+  .v{grid-template-columns:1fr;gap:.45rem}
+  .v .num{flex-direction:row;align-items:center;gap:.6rem}
+  .v .t .lab{display:block;font:600 .6rem/1 var(--mono);letter-spacing:.28em;color:var(--faint);margin:0 0 .15rem}
+  .v{scroll-margin-top:7.5rem}
+}
+</style>
+</head>
+<body>
+
+<header class="head" id="top">
+  <a class="back" href="./">← The reference</a><a class="back" href="connections.html">The connection web</a><a class="back" href="bible-web.html">The Bible web →</a>
+  <span class="kicker head-kicker">Palingenesis</span>
+  <h1>The Bible</h1>
+  <p class="lede">Three public-domain English translations side by side, all <strong>66 books</strong> of the Protestant canon: the <strong>King James Version (1769)</strong>, the <strong>American Standard Version (1901)</strong> and the <strong>World English Bible</strong>.</p>
+  <p class="lede">It is presented <strong>unaltered, as canon</strong>. Nothing in the verse text is edited, paraphrased or reinterpreted for the lore. Around the text there are mechanical <a href="#about">agreement notes</a> that count shared words between the three, and <a href="#overview">summaries</a> and lore notes, each marked <span class="ns">Summary — not scripture</span> or <span class="ns lore">Lore — not scripture</span>.</p>
+  <div class="trans"><span><b>KJV</b> 1769</span><span><b>ASV</b> 1901</span><span><b>WEB</b> World English Bible</span><span><b>66</b> books</span></div>
+</header>
+
+<div class="bar" role="region" aria-label="Reading controls">
+  <div class="bar-in">
+    <div class="ctl"><label for="book">Book</label><select id="book" disabled><option>Loading…</option></select></div>
+    <div class="ctl"><label for="chap">Ch.</label><select id="chap" disabled></select></div>
+    <div class="ctl">
+      <button type="button" id="prev" aria-label="Previous chapter" disabled>&larr;<span class="long"> Prev</span></button>
+      <button type="button" id="next" aria-label="Next chapter" disabled><span class="long">Next </span>&rarr;</button>
+    </div>
+    <span class="spacer"></span>
+    <div class="ctl">
+      <button type="button" id="ovbtn" aria-pressed="false" title="Summary of the storyline and of every book">Overview</button>
+      <button type="button" id="hl" aria-pressed="true" title="Highlight words found in all three translations">Shared words</button>
+      <button type="button" id="findbtn" aria-expanded="false" aria-controls="search">Search</button>
+    </div>
+  </div>
+</div>
+
+<main class="page">
+  <section class="search" id="search" hidden aria-label="Search">
+    <form class="srow" id="sform" role="search">
+      <label class="sr" for="q">Search text</label>
+      <input type="search" id="q" placeholder="Search words or a phrase…" autocomplete="off">
+      <label class="sr" for="scope">Where to search</label>
+      <select id="scope"><option value="book">This book</option><option value="all">All 66 books</option></select>
+      <button type="submit">Find</button>
+    </form>
+    <div class="prog" id="prog" aria-live="polite"></div>
+    <ol class="results" id="results"></ol>
+  </section>
+
+  <section class="ovw" id="ovw" hidden aria-labelledby="ovw-title">
+    <div class="ovw-head">
+      <div class="kicker">Overview</div>
+      <h2 id="ovw-title" tabindex="-1">The storyline</h2>
+    </div>
+    <div class="ovw-card" id="ovw-story"><div class="top"><span class="ns">Summary — not scripture</span></div><p class="status">Loading…</p></div>
+    <div id="ovw-lore"></div>
+    <h3 id="ovw-ot">Old Testament</h3>
+    <div class="bgrid" id="grid-OT"></div>
+    <h3 id="ovw-nt">New Testament</h3>
+    <div class="bgrid" id="grid-NT"></div>
+  </section>
+
+  <div id="reader">
+  <div class="chead"><h2 id="ctitle" tabindex="-1">The Bible</h2><span class="meta" id="cmeta"></span></div>
+  <div class="status" id="status" role="status">Loading…</div>
+
+  <div id="bookpanels"></div>
+
+  <details class="panel" id="notes" hidden>
+    <summary id="notes-sum">Notes on this chapter</summary>
+    <div class="panel-body">
+      <div class="legend" aria-hidden="true">
+        <span><span class="tier agree"></span> agree</span><span><span class="tier close"></span> close</span>
+        <span><span class="tier differ"></span> differ</span><span><span class="tier missing"></span> missing</span>
+      </div>
+      <p id="notes-intro"></p>
+      <ul class="notes" id="notes-list"></ul>
+    </div>
+  </details>
+
+  <div class="cols" id="cols" hidden aria-hidden="true">
+    <span></span>
+    <span>KJV<small>King James Version, 1769</small></span>
+    <span>ASV<small>American Standard Version, 1901</small></span>
+    <span>WEB<small>World English Bible</small></span>
+  </div>
+  <div id="verses"></div>
+  </div>
+
+  <section class="about" id="about">
+    <div class="kicker">Method</div>
+    <h2>About the agreement notes</h2>
+    <p>Each verse carries a small marker and, when highlighting is on, some words are lit in gold. Both come from a <strong>mechanical word-overlap count</strong>. No one read the verses and decided anything.</p>
+    <h3>How it is counted</h3>
+    <ul>
+      <li>Each translation's verse is lowercased, punctuation is stripped, and older forms are mapped to modern ones so they can match (<em>thee, thou, ye</em> &rarr; <em>you</em>; <em>thy, thine</em> &rarr; <em>your</em>; <em>hath</em> &rarr; <em>has</em>; <em>saith</em> &rarr; <em>says</em>; <em>spake</em> &rarr; <em>spoke</em>). Simple endings are trimmed (<em>-eth</em>, <em>-est</em>, plural <em>-s</em>), so <em>loveth</em> and <em>loves</em> count as one word.</li>
+      <li>The divine name is counted as one word: the KJV's <em>LORD</em>, the ASV's <em>Jehovah</em> and the WEB's <em>Yahweh</em> all render the same Hebrew name.</li>
+      <li>Common small words (<em>the, and, of, a, that</em> and the like) are set aside.</li>
+      <li>The remaining words that appear in <strong>all three</strong> translations are the shared words, the ones highlighted. The score is the shared words divided by every distinct word any of the three uses.</li>
+      <li><span class="tier agree"></span> <strong>agree</strong>, <span class="tier close"></span> <strong>close</strong> and <span class="tier differ"></span> <strong>differ</strong> are bands of that score. <span class="tier missing"></span> <strong>missing</strong> means one translation has no text at that verse number. Agree is a score of 0.6 or more, close 0.35 or more, differ below that. Hover or focus a marker to see the number.</li>
+    </ul>
+    <h3>What it means, and what it does not</h3>
+    <p>It is <strong>not a judgment of which translation is right</strong>, and not a measure of meaning. Two verses can say the same thing in different words and score low; they can share words and still differ in sense.</p>
+    <p>Where all three agree, you are reading three translations, made in different centuries from overlapping but not identical source texts and methods, that land on the same words. That is worth something, but they are not fully independent: the ASV revised the KJV tradition, and the WEB is an update of the ASV.</p>
+    <p>Where they differ, or a verse is missing, is where to look closer: a different underlying manuscript, a different reading of a hard word, or simply a modern rewording. The notes point; they do not explain.</p>
+    <p>Words in <span class="sup" title="Supplied by the translators">brackets</span> in the KJV, where present in the source text, were supplied by the translators to make the English read; they are shown in muted italics.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="sig">PALINGENESIS</div>
+  <p>The King James Version, American Standard Version and World English Bible are in the public domain. Presented unaltered.</p>
+  <p><a href="index.html" style="color:inherit">The reference</a> · <a href="connections.html" style="color:inherit">The connection web</a> · <a href="bible-web.html" style="color:inherit">The Bible web</a> · <a href="#overview" style="color:inherit">Overview</a></p>
+  <p>By <a href="https://remnantactual.github.io/" style="color:inherit">Remnant Actual</a></p>
+</footer>
+
+<script src="bible/normalize.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const els={book:$('book'),chap:$('chap'),prev:$('prev'),next:$('next'),hl:$('hl'),findbtn:$('findbtn'),search:$('search'),
+  sform:$('sform'),q:$('q'),scope:$('scope'),prog:$('prog'),results:$('results'),ctitle:$('ctitle'),cmeta:$('cmeta'),
+  status:$('status'),notes:$('notes'),notesSum:$('notes-sum'),notesIntro:$('notes-intro'),notesList:$('notes-list'),cols:$('cols'),verses:$('verses')};
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const TR=[['kjv','KJV'],['asv','ASV'],['web','WEB']];
+const TIER_LABEL={agree:'agree',close:'close',differ:'differ',missing:'missing'};
+
+let books=[], byId=new Map(), cache=new Map(), cur={book:null,ch:0};
+let SYN=null, LORE=null, loreByVerse=new Map(); // summaries (synopsis.json) and lore notes (lore.json); both optional
+Object.assign(els,{reader:$('reader'),overview:$('ovw'),ovbtn:$('ovbtn'),bookpanels:$('bookpanels'),about:$('about')});
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- word normalization (mirrors the data contract) ----------
+const ARCH={thee:'you',thou:'you',ye:'you',you:'you',thy:'your',thine:'your',your:'your',hath:'has',doth:'does',
+  saith:'says',unto:'to',art:'are',shalt:'shall',wilt:'will'};
+function candidates(raw){
+  let w=raw.toLowerCase().replace(/[’']/g,"'").replace(/^'+|'+$/g,'').replace(/'s$/,'');
+  w=w.replace(/[^a-z']/g,'');
+  if(!w) return [];
+  const out=new Set([w]);
+  if(ARCH[w]) out.add(ARCH[w]);
+  const nq=w.replace(/'/g,''); out.add(nq);
+  for(const suf of ['eth','est','th','s','es','ed','d']){
+    if(nq.length>suf.length+2&&nq.endsWith(suf)){const st=nq.slice(0,-suf.length);out.add(st);out.add(st+'e');}
+  }
+  return [...out];
+}
+// Psalm 119 acrostic letters (as printed in the source text) set in an isolated span so they render cleanly
+const heb=h=>h.replace(/[\u0590-\u05FF]+/g,m=>'<span class="heb" lang="he">'+m+'</span>');
+// Prefer the exact normalizer the data build used (bible/normalize.js); fall back to a looser match.
+function isCore(tok,core){
+  const N=window.BibleNormalize;
+  if(N&&N.norm){const n=N.norm(tok);return !!n&&core.has(n);}
+  return candidates(tok).some(c=>core.has(c));
+}
+function highlight(text,core){
+  if(!core||!core.size) return heb(esc(text));
+  // words, keeping in-word hyphens/en dashes together (Beth-el), as the build does
+  return text.split(/([A-Za-z][A-Za-z'’]*(?:[-–][A-Za-z][A-Za-z'’]*)*)/).map((part,i)=>{
+    if(i%2===0) return heb(esc(part));
+    return isCore(part,core)?'<span class="core">'+esc(part)+'</span>':esc(part);
+  }).join('');
+}
+function renderText(text,core,isKjv){
+  if(!isKjv) return highlight(text,core);
+  // translator-supplied words in [brackets]
+  return text.split(/\[([^\]]*)\]/).map((seg,i)=>i%2
+    ?'<span class="sup" title="Supplied by the translators">'+highlight(seg,core)+'</span>'
+    :highlight(seg,core)).join('');
+}
+
+// ---------- data ----------
+async function getJSON(url){
+  const r=await fetch(url,{cache:'force-cache'});
+  if(!r.ok) throw new Error(r.status+' '+r.statusText+' ('+url+')');
+  return r.json();
+}
+function loadBook(id){
+  if(!cache.has(id)){
+    const p=getJSON('bible/'+encodeURIComponent(id)+'.json');
+    cache.set(id,p);
+    p.catch(()=>cache.delete(id));
+  }
+  return cache.get(id);
+}
+
+// ---------- summaries and lore (never scripture) ----------
+const LORE_KIND={'quotes':'The lore quotes this verse as written.','retells':'The lore retells this episode in its own words.',
+  'in-world reading':'A document inside the story quotes or retells this differently; kept by the author\u2019s ruling.','adds on':'The lore builds on this without retelling it.'};
+// only same-site relative links are followed from lore.json
+function safeHref(h){
+  h=String(h||'');
+  return /^(?:(?:index|connections|bible-web|bible)\.html)?(?:#[A-Za-z0-9._~%-]*)?$/.test(h)&&h?h:'';
+}
+// "Gen.11.5", "Gen.11.5-9", "Gen.11" -> {book,ch,v,v2}
+function parseRef(r){
+  const m=String(r||'').match(/^([1-3]?[A-Za-z]+)\.(\d+)(?:\.(\d+)(?:-(?:[1-3]?[A-Za-z]+\.\d+\.)?(\d+))?)?$/);
+  if(!m||!byId.has(m[1])) return null;
+  return {book:m[1],ch:+m[2],v:m[3]?+m[3]:0,v2:m[4]?+m[4]:(m[3]?+m[3]:0)};
+}
+function refLabel(p){ return byId.get(p.book).name+' '+p.ch+(p.v?':'+p.v+(p.v2>p.v?'\u2013'+p.v2:''):''); }
+// turn "(Gen 1:1; Exod 20:1-17; Matt 5-7)" in summary text into links; everything else escaped
+function linkRefs(text){
+  return esc(text).replace(/\(([^()]*\d[^()]*)\)/g,(all,inner)=>{
+    const parts=inner.split(/;\s*/).map(part=>{
+      const m=part.match(/^([1-3]?[A-Z][a-z]+) (\d+)(?::(\d+)(?:-(\d+))?|-(\d+))?$/);
+      if(!m||!byId.has(m[1])) return part;
+      const nm=byId.get(m[1]).name, h='#'+m[1]+'.'+m[2]+(m[3]?'.'+m[3]:'');
+      const lab=nm+' '+m[2]+(m[3]?':'+m[3]+(m[4]?'\u2013'+m[4]:''):(m[5]?'\u2013'+m[5]:''));
+      return '<a class="reflink" href="'+esc(h)+'">'+esc(lab)+'</a>';
+    });
+    return '('+parts.join('; ')+')';
+  });
+}
+function indexLore(){
+  loreByVerse=new Map();
+  if(!LORE||!LORE.books) return;
+  for(const [bk,list] of Object.entries(LORE.books)){
+    if(!Array.isArray(list)) continue;
+    for(const e of list){
+      const p=parseRef(e&&e.ref); if(!p||p.book!==bk||!p.v) continue;
+      for(let v=p.v;v<=Math.min(p.v2,p.v+200);v++){
+        const k=p.book+'.'+p.ch+'.'+v;
+        if(!loreByVerse.has(k)) loreByVerse.set(k,[]);
+        loreByVerse.get(k).push(e);
+      }
+    }
+  }
+}
+function loreItem(e){
+  const p=parseRef(e.ref); const href=safeHref(e.href);
+  const kind=LORE_KIND[e.kind]?e.kind:'';
+  return '<li>'+(p?'<a class="lr" href="#'+esc(p.book+'.'+p.ch+(p.v?'.'+p.v:''))+'">'+esc(refLabel(p))+'</a>':'<span class="lr">'+esc(e.ref||'')+'</span>')
+    +(kind?'<span class="kind" title="'+esc(LORE_KIND[kind])+'">'+esc(kind)+'</span>':'')
+    +'<span class="lt">'+esc(e.lore||'')+'</span>'
+    +(href?'<a class="go" href="'+esc(href)+'">In the lore &rarr;</a>':'')
+    +(e.loreQuote?'<q>'+esc(e.loreQuote)+'</q>':'')+'</li>';
+}
+function renderBookPanels(meta,ch,sameBook){
+  // keep a panel the reader opened or closed while moving within the same book
+  const prev={}; if(sameBook) for(const id of ['synpanel','lorepanel']){const d=$(id); if(d) prev[id]=d.open;}
+  const openAttr=(id,def)=>((id in prev)?prev[id]:def)?' open':'';
+  let html='';
+  const s=SYN&&SYN.books&&SYN.books[meta.id];
+  if(s){
+    const secs=(s.sections||[]).map(x=>{
+      const [a,z]=String(x.range||'').split('-'); const pa=parseRef(a), pz=parseRef(z);
+      if(!pa) return '';
+      const rng=pz&&pz.ch!==pa.ch?pa.ch+'\u2013'+pz.ch:(pa.v&&pz&&pz.v!==pa.v?pa.ch+':'+pa.v+'\u2013'+pz.v:String(pa.ch));
+      return '<li><a href="#'+esc(pa.book+'.'+pa.ch+(pa.v>1?'.'+pa.v:''))+'">'+esc(x.label||'')+'</a><span class="rng">'+esc(rng)+'</span></li>';
+    }).join('');
+    html+='<details class="panel syn" id="synpanel"'+openAttr('synpanel',ch===1)+'><summary><span>Synopsis of '+esc(meta.name)+'</span><span class="ns">Summary — not scripture</span></summary>'
+      +'<div class="panel-body syn-body"><p>'+linkRefs(s.summary||'')+'</p>'
+      +(secs?'<h4>Sections</h4><ul class="secs">'+secs+'</ul>':'')
+      +(s.people&&s.people.length?'<h4>Main people</h4><p class="people">'+s.people.map(esc).join(' · ')+'</p>':'')
+      +'<p class="syn-foot">Written for this site as a reading aid, not part of the text. Names were checked against this book\u2019s text; quoted words are the KJV. Follow the verse links to read it for yourself.</p></div></details>';
+  }
+  const lore=LORE&&LORE.books&&Array.isArray(LORE.books[meta.id])?LORE.books[meta.id]:null;
+  if(lore&&lore.length){
+    const key=e=>{const p=parseRef(e.ref);return p?p.ch*1e4+p.v:1e9;};
+    const sorted=lore.slice().sort((a,b)=>key(a)-key(b));
+    const here=sorted.filter(e=>{const p=parseRef(e.ref);return p&&p.ch===ch;});
+    const list=es=>'<ul class="lore-list">'+es.map(loreItem).join('')+'</ul>';
+    html+='<details class="panel lorep" id="lorepanel"'+openAttr('lorepanel',lore.length<=6)+'><summary><span>Where the lore meets this book — '+lore.length+' '+(lore.length===1?'place':'places')
+      +(here.length&&here.length<lore.length?', '+here.length+' in chapter '+ch:'')+'</span><span class="ns lore">Lore — not scripture</span></summary>'
+      +'<div class="panel-body syn-body"><p class="syn-foot" style="margin:0 0 .6rem!important">Palingenesis adds on to the Bible; it does not change it. These notes say where the lore touches '+esc(meta.name)+'. The verses themselves are shown unaltered below.</p>'
+      +(here.length&&here.length<lore.length?'<h4>In chapter '+ch+'</h4>'+list(here)+'<h4>All of '+esc(meta.name)+'</h4>':'')
+      +list(sorted)+'</div></details>';
+  }
+  els.bookpanels.innerHTML=html;
+}
+function renderOverview(){
+  const story=$('ovw-story');
+  if(SYN&&SYN.overall){
+    $('ovw-title').textContent=SYN.overall.title||'The storyline';
+    story.innerHTML='<div class="top"><span class="ns">Summary — not scripture</span></div>'
+      +(SYN.overall.paragraphs||[]).map(p=>'<p>'+linkRefs(p)+'</p>').join('')
+      +'<p class="syn-foot">A summary written for this site. It describes what the text says; it is not part of the text. Follow the links to read each passage.</p>';
+  }else story.innerHTML='<div class="top"><span class="ns">Summary — not scripture</span></div><p class="status err">The summaries could not be loaded.</p>';
+  const lo=$('ovw-lore');
+  if(LORE&&(Array.isArray(LORE.overview)&&LORE.overview.length||LORE.books)){
+    const touched=books.filter(b=>LORE.books&&Array.isArray(LORE.books[b.id])&&LORE.books[b.id].length);
+    lo.innerHTML='<h3>The lore and the Bible</h3><div class="ovw-card"><div class="top"><span class="ns lore">Lore — not scripture</span></div>'
+      +(Array.isArray(LORE.overview)?LORE.overview.map(p=>'<p>'+esc(p)+'</p>').join(''):'')
+      +(touched.length?'<p class="syn-foot">Books the lore touches:</p><ul class="lore-books">'+touched.map(b=>'<li><a href="#'+esc(b.id)+'">'+esc(b.name)+' ('+LORE.books[b.id].length+')</a></li>').join('')+'</ul>':'')
+      +'</div>';
+  }else lo.innerHTML='';
+  for(const t of ['OT','NT']){
+    $('grid-'+t).innerHTML=books.filter(b=>b.t===t).map(b=>{
+      const s=SYN&&SYN.books&&SYN.books[b.id];
+      const n=LORE&&LORE.books&&Array.isArray(LORE.books[b.id])?LORE.books[b.id].length:0;
+      return '<article class="bcard"><h4><a href="#'+esc(b.id)+'">'+esc(b.name)+'</a><small>'+b.chapters+' ch.</small></h4>'
+        +(s?'<div class="ns sm">Summary — not scripture</div><p>'+linkRefs(s.summary)+'</p>':'')+(n?'<div class="lc">The lore touches this book in '+n+' '+(n===1?'place':'places')+'</div>':'')+'</article>';
+    }).join('');
+  }
+}
+let overviewShown=false;
+function showOverview(){
+  els.reader.hidden=true; els.about.hidden=true; els.overview.hidden=false; els.ovbtn.setAttribute('aria-pressed','true');
+  if(!overviewShown){renderOverview();overviewShown=true;}
+  document.title='Overview — The Bible — Palingenesis';
+  const top=els.overview.getBoundingClientRect().top+scrollY-(document.querySelector('.bar').offsetHeight+16);
+  if(scrollY>top) scrollTo({top,behavior:'auto'});
+}
+function showReader(){
+  els.reader.hidden=false; els.about.hidden=false; els.overview.hidden=true; els.ovbtn.setAttribute('aria-pressed','false');
+}
+
+// ---------- routing ----------
+function parseHash(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(!h||h==='about'||h==='overview') return null;
+  const m=h.match(/^([1-3]?[A-Za-z]+)(?:\.(\d+)(?:\.(\d+))?)?$/);
+  if(!m) return null;
+  let id=m[1];
+  if(!byId.has(id)){const f=books.find(b=>b.id.toLowerCase()===id.toLowerCase());if(!f) return {bad:h};id=f.id;}
+  return {book:id,ch:m[2]?+m[2]:0,v:m[3]?+m[3]:0};
+}
+function go(book,ch,v){ // navigate by setting the hash
+  const h='#'+book+(ch?'.'+ch:'')+(v?'.'+v:'');
+  if(location.hash===h) route(); else location.hash=h;
+}
+let routeGen=0, firstRoute=true;
+async function route(){
+  const gen=++routeGen;
+  const wasFirst=firstRoute; firstRoute=false;
+  const raw=location.hash.slice(1);
+  if(raw==='overview'){ showOverview(); return; }
+  showReader();
+  const aboutJump=raw==='about';
+  let r=parseHash();
+  if(r&&r.bad){showStatus('No book matches “'+r.bad+'”. Pick one from the list.',true);r=null;}
+  if(!r) r={book:cur.book||books[0].id,ch:cur.ch||1,v:0};
+  const meta=byId.get(r.book);
+  const ch=Math.min(Math.max(r.ch||1,1),meta.chapters);
+  els.book.value=r.book; fillChapters(meta,ch);
+  let data;
+  if(!(cur.book===r.book&&cur.ch===ch&&els.verses.childElementCount)){
+    showStatus('Loading '+meta.name+'…');
+    try{ data=await loadBook(r.book); }
+    catch(e){ if(gen!==routeGen) return; showStatus('Could not load '+meta.name+': '+e.message,true); clearChapter(meta,ch); return; }
+    if(gen!==routeGen) return;
+    renderChapter(meta,data,ch);
+    renderBookPanels(meta,ch,cur.book===r.book);
+  }
+  cur={book:r.book,ch};
+  document.title=meta.name+' '+ch+' — The Bible — Palingenesis';
+  updateNav();
+  const target=r.v?document.getElementById(r.book+'.'+ch+'.'+r.v):null;
+  document.querySelectorAll('.v.hit').forEach(n=>n.classList.remove('hit'));
+  if(target){
+    target.classList.add('hit');
+    // wait for web fonts so line heights are final, then scroll; correct once if layout moved underneath
+    await Promise.race([document.fonts?document.fonts.ready:null,new Promise(r=>setTimeout(r,1500))]);
+    if(gen!==routeGen) return;
+    const smooth=!wasFirst&&!reduceMotion.matches;
+    target.scrollIntoView({behavior:smooth?'smooth':'instant',block:'start'});
+    const fix=()=>{ if(gen!==routeGen) return; const t=target.getBoundingClientRect().top; if(t<40||t>innerHeight/3) target.scrollIntoView({behavior:'instant',block:'start'}); };
+    setTimeout(fix,smooth?1400:250);
+  }else if(aboutJump){
+    els.about.scrollIntoView({block:'start'});
+  }else if(r.v){
+    showStatus(meta.name+' '+ch+' has no verse '+r.v+'.',true);
+  }else if(parseHash()){
+    const top=els.ctitle.getBoundingClientRect().top+scrollY-80;
+    if(scrollY>top) scrollTo({top,behavior:reduceMotion.matches?'auto':'smooth'});
+  }
+}
+function showStatus(msg,err){els.status.hidden=false;els.status.textContent=msg;els.status.classList.toggle('err',!!err);}
+
+// ---------- rendering ----------
+function fillBooks(){
+  const groups={OT:'Old Testament',NT:'New Testament'};
+  els.book.innerHTML=Object.entries(groups).map(([t,label])=>
+    '<optgroup label="'+label+'">'+books.filter(b=>b.t===t).map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join('')+'</optgroup>').join('');
+  els.book.disabled=false;
+}
+function fillChapters(meta,ch){
+  if(els.chap.dataset.book!==meta.id){
+    let o='';for(let i=1;i<=meta.chapters;i++) o+='<option value="'+i+'">'+i+'</option>';
+    els.chap.innerHTML=o; els.chap.dataset.book=meta.id;
+  }
+  els.chap.value=String(ch); els.chap.disabled=false;
+}
+function clearChapter(meta,ch){
+  els.verses.innerHTML=''; els.cols.hidden=true; els.notes.hidden=true;
+  els.ctitle.textContent=meta.name+' '+ch; els.cmeta.textContent='';
+}
+function renderChapter(meta,data,ch){
+  const verses=(data.chapters||[])[ch-1]||[];
+  const name=data.name||meta.name;
+  els.ctitle.textContent=name+' '+ch;
+  document.title=name+' '+ch+' — The Bible — Palingenesis';
+  const counts={agree:0,close:0,differ:0,missing:0};
+  const notes=[];
+  let html='';
+  for(const v of verses){
+    const id=meta.id+'.'+ch+'.'+v.v;
+    const tier=TIER_LABEL[v.tier]||'close';
+    counts[tier]++;
+    const core=new Set(v.core||[]);
+    const missing=new Set(v.missing||TR.filter(([k])=>!v[k]).map(([k])=>k));
+    const pct=typeof v.agree==='number'?Math.round(v.agree*100):null;
+    let tip='Agreement: '+tier+(pct!=null&&tier!=='missing'?', score '+v.agree.toFixed(2)+' ('+pct+'% of content words shared by all three)':'');
+    if(missing.size) tip='Missing in '+[...missing].map(k=>k.toUpperCase()).join(', ')+'; no agreement score.';
+    if(tier==='differ'||tier==='missing') notes.push({id,v:v.v,tier,pct,missing});
+    html+='<div class="v '+tier+'" id="'+esc(id)+'"><div class="num"><a href="#'+esc(id)+'" aria-label="'+esc(name+' '+ch+':'+v.v)+'">'+v.v+'</a>'
+      +'<span class="tier '+tier+'" title="'+esc(tip)+'" role="img" aria-label="'+esc(tip)+'" tabindex="0"></span>'+loreMark(id)+'</div>';
+    for(const [k,lab] of TR){
+      const t=v[k]||'';
+      html+=t?'<div class="t" lang="en"><span class="lab">'+lab+'</span>'+renderText(t,core,k==='kjv')+'</div>'
+             :'<div class="t none"><span class="lab">'+lab+'</span>No text at this verse in the '+lab+'.</div>';
+    }
+    html+='</div>';
+  }
+  els.verses.innerHTML=html;
+  els.cols.hidden=!verses.length;
+  els.status.hidden=true;
+  if(!verses.length) showStatus('No verses found for '+name+' '+ch+'.',true);
+  els.cmeta.textContent=verses.length+' verses · '+counts.agree+' agree · '+counts.close+' close · '+counts.differ+' differ'+(counts.missing?' · '+counts.missing+' missing':'');
+  // notes panel
+  els.notes.hidden=false;
+  els.notesSum.textContent='Notes on this chapter — '+(notes.length?notes.length+' to look at':'all verses agree or are close');
+  els.notesIntro.textContent=notes.length
+    ?'Verses where the three translations share few words, or where one has no text. These are places to compare closely, not errors.'
+    :'Every verse in this chapter shares enough words across the three translations to be marked agree or close.';
+  els.notesList.innerHTML=notes.map(n=>'<li><span class="tier '+n.tier+'"></span> <a href="#'+esc(n.id)+'">'+esc(name+' '+ch+':'+n.v)+'</a> — '
+    +(n.tier==='missing'?'missing in '+[...n.missing].map(k=>k.toUpperCase()).join(', '):'differ'+(n.pct!=null?' ('+n.pct+'%)':''))+'</li>').join('');
+}
+function loreMark(id){
+  const list=loreByVerse.get(id); if(!list) return '';
+  const href=safeHref(list[0].href);
+  const tip='Lore, not scripture: '+list.map(x=>(x.kind?x.kind+' \u2014 ':'')+(x.lore||'')).join(' | ');
+  return href?'<a class="lore-mark" href="'+esc(href)+'" title="'+esc(tip)+'" aria-label="'+esc(tip)+'">lore</a>'
+    :'<span class="lore-mark" title="'+esc(tip)+'" role="img" aria-label="'+esc(tip)+'" tabindex="0">lore</span>';
+}
+function neighbor(dir){
+  const i=books.findIndex(b=>b.id===cur.book); if(i<0) return null;
+  const b=books[i];
+  if(dir<0){ if(cur.ch>1) return [b.id,cur.ch-1]; if(i>0) return [books[i-1].id,books[i-1].chapters]; }
+  else{ if(cur.ch<b.chapters) return [b.id,cur.ch+1]; if(i<books.length-1) return [books[i+1].id,1]; }
+  return null;
+}
+function updateNav(){
+  for(const [btn,dir] of [[els.prev,-1],[els.next,1]]){
+    const n=neighbor(dir); btn.disabled=!n;
+    if(n){const nm=byId.get(n[0]).name+' '+n[1]; btn.title=nm; btn.setAttribute('aria-label',(dir<0?'Previous chapter: ':'Next chapter: ')+nm);}
+  }
+}
+
+// ---------- search ----------
+let searchGen=0;
+const MAX_RESULTS=300;
+function snippet(text,re){
+  return esc(text).replace(re,m=>'<mark>'+m+'</mark>');
+}
+async function runSearch(){
+  const q=els.q.value.trim();
+  const gen=++searchGen;
+  els.results.innerHTML='';
+  if(q.length<2){els.prog.textContent='Type at least two letters.';return;}
+  const re=new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+  const needle=q.toLowerCase();
+  const list=els.scope.value==='all'?books:[byId.get(cur.book)];
+  let found=0,verses=0,done=0,failed=0;const frag=[];
+  const flush=()=>{ if(frag.length){els.results.insertAdjacentHTML('beforeend',frag.join(''));frag.length=0;} };
+  for(const b of list){
+    if(gen!==searchGen) return;
+    if(list.length>1) els.prog.textContent='Searching '+b.name+'… ('+(done+1)+' of '+list.length+' books, '+verses+' verses found)';
+    let data;
+    try{ data=await loadBook(b.id); }catch(e){ failed++; done++; continue; }
+    if(gen!==searchGen) return;
+    data.chapters.forEach((vs,ci)=>{ for(const v of vs){
+      if(found>=MAX_RESULTS) return;
+      const hits=TR.filter(([k])=>v[k]&&v[k].toLowerCase().includes(needle));
+      if(!hits.length) continue;
+      verses++;
+      const [k,lab]=hits[0];
+      const id=b.id+'.'+(ci+1)+'.'+v.v;
+      frag.push('<li><a href="#'+esc(id)+'"><b>'+esc(b.name+' '+(ci+1)+':'+v.v)+'</b><i>'+hits.map(h=>h[1]).join('·')+'</i>'+snippet(v[k],re)+'</a></li>');
+      found++;
+    }});
+    flush(); done++;
+    if(found>=MAX_RESULTS) break;
+  }
+  if(gen!==searchGen) return;
+  els.prog.textContent=(found>=MAX_RESULTS?'Showing the first '+MAX_RESULTS+' verses; narrow the search to see more.'
+    :found+' verse'+(found===1?'':'s')+' found'+(list.length>1?' in all '+list.length+' books':' in '+list[0].name)+'.')
+    +(failed?' '+failed+' book'+(failed===1?'':'s')+' could not be loaded.':'');
+}
+
+// ---------- wiring ----------
+els.book.addEventListener('change',()=>go(els.book.value,1));
+els.chap.addEventListener('change',()=>go(cur.book||els.book.value,+els.chap.value));
+els.prev.addEventListener('click',()=>{const n=neighbor(-1);if(n)go(n[0],n[1]);});
+els.next.addEventListener('click',()=>{const n=neighbor(1);if(n)go(n[0],n[1]);});
+els.hl.addEventListener('click',()=>{
+  const on=els.hl.getAttribute('aria-pressed')!=='true';
+  els.hl.setAttribute('aria-pressed',String(on));document.body.classList.toggle('hl-off',!on);
+  try{localStorage.setItem('bible-hl',on?'1':'0');}catch(e){}
+});
+try{ if(localStorage.getItem('bible-hl')==='0'){els.hl.setAttribute('aria-pressed','false');document.body.classList.add('hl-off');} }catch(e){}
+els.ovbtn.addEventListener('click',()=>{
+  if(els.overview.hidden) location.hash='#overview';
+  else go(cur.book||books[0].id,cur.ch||1);
+});
+els.findbtn.addEventListener('click',()=>{
+  const open=els.search.hidden; els.search.hidden=!open; els.findbtn.setAttribute('aria-expanded',String(open));
+  if(open){els.q.focus();}
+});
+els.sform.addEventListener('submit',e=>{e.preventDefault();runSearch();});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,select,textarea,button')||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.key==='/'&&!e.shiftKey){e.preventDefault();if(els.search.hidden)els.findbtn.click();else els.q.focus();}
+});
+addEventListener('hashchange',route);
+
+(async()=>{
+  const opt=url=>fetch(url,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null); // optional files: absence is fine
+  const synP=opt('bible/synopsis.json'), loreP=opt('bible/lore.json');
+  try{ books=await getJSON('bible/books.json'); }
+  catch(e){ showStatus('Could not load the book list: '+e.message,true); return; }
+  byId=new Map(books.map(b=>[b.id,b]));
+  [SYN,LORE]=await Promise.all([synP,loreP]);
+  if(LORE&&typeof LORE!=='object') LORE=null;
+  indexLore();
+  fillBooks();
+  route();
+})();
+})();
+</script>
+<script src="../hub/hub.js" data-section="canon"></script>
+</body>
+</html>

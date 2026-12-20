@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Outer Heaven · Remnant Division</title>
+<meta name="description" content="Outer Heaven [Remnant Division]: the board, the war, CCN, ORIS, the Detective Board and the canon, in one place.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Outer Heaven · Remnant Division">
+<meta property="og:description" content="The board, the war, CCN, ORIS, the Detective Board and the canon, in one place.">
+<meta property="og:image" content="https://remnantactual.github.io/RemnantDivision/board/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/share-tech-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Same look as the board: Chakra Petch for headings, Share Tech Mono for the terminal bits, CCN green on black. */
+@font-face { font-family: "Chakra Petch"; font-weight: 500; font-display: swap; src: url(fonts/chakra-petch-500.woff2) format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 600 700; font-display: swap; src: url(fonts/chakra-petch-700.woff2) format("woff2"); }
+@font-face { font-family: "Share Tech Mono"; font-display: swap; src: url(fonts/share-tech-mono.woff2) format("woff2"); }
+:root {
+  color-scheme: dark;
+  --bg: #000; --panel: rgba(78, 240, 138, 0.035); --panel-2: rgba(78, 240, 138, 0.07); --rule: #1c2622; --rule-hi: #2a3a33;
+  --text: #e6ece9; --muted: #8e9b96; --green: #4ef08a; --hud: rgba(78, 240, 138, 0.45); --red: #ff4d4d;
+  --display: "Chakra Petch", Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --mono: "Share Tech Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAADCAYAAABS3WWCAAAAD0lEQVR42mNggAO/D11cAAU1AdPixbEeAAAAAElFTkSuQmCC) 0 0 / 1px 3px; image-rendering: pixelated; transform: translateZ(0); }
+body { margin: 0; color: var(--text); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--green); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+header .wrap { display: flex; align-items: center; gap: 14px; padding-top: 30px; padding-bottom: 26px; }
+header img { width: 52px; height: 52px; flex: none; }
+header h1 { margin: 0; font: 700 30px/1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; }
+header .unit { margin: 7px 0 0; font: 14px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+header .unit::before { content: "> "; color: var(--green); }
+header nav { margin-left: auto; font: 13px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+header nav a { text-decoration: none; }
+header nav a:hover { text-decoration: underline; }
+@media (max-width: 520px) { header h1 { font-size: 24px; } header img { width: 44px; height: 44px; } }
+
+.label { margin: 0 0 10px; font: 13px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.label::before { content: "// "; color: var(--green); }
+
+/* Live strip: the newest notice and the war, read from the board's saved data. */
+.live { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; margin-bottom: 34px; }
+.panel { position: relative; display: block; padding: 18px 20px; background: var(--panel); border: 1px solid var(--rule-hi); color: inherit; text-decoration: none; }
+a.panel:hover { border-color: var(--hud); background: var(--panel-2); }
+.panel::before, .panel::after { content: ""; position: absolute; width: 12px; height: 12px; border: solid var(--green); }
+.panel::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.panel::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+.panel .head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; font: 13px/1.2 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); }
+.panel .head time, .panel .head span:last-child { color: var(--muted); }
+.notice-text { margin: 0; font: 16px/1.55 var(--mono); color: var(--text); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+.war .big { margin: 0 0 4px; font: 700 26px/1.1 var(--display); text-transform: uppercase; letter-spacing: 0.03em; }
+.war .big.paused { color: var(--muted); }
+.war dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 10px 0 0; font: 14px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.war dt { color: var(--muted); }
+.war dd { margin: 0; color: var(--green); }
+.war .feed { margin: 12px 0 0; font: 13px/1.45 var(--mono); color: var(--muted); }
+.war .feed::before { content: "> "; color: var(--red); }
+@media (max-width: 720px) { .live { grid-template-columns: minmax(0, 1fr); } }
+
+/* Sections */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.tile { display: flex; flex-direction: column; min-height: 150px; }
+.tile .code { font: 12px/1 var(--mono); letter-spacing: 0.2em; color: var(--muted); }
+.tile h2 { margin: 10px 0 8px; font: 700 22px/1.1 var(--display); text-transform: uppercase; letter-spacing: 0.03em; color: var(--text); }
+.tile p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.tile .go { margin-top: auto; padding-top: 14px; font: 13px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); }
+.tile .go::after { content: " >"; }
+.tile.soon .go { color: var(--muted); }
+a.tile:hover h2 { color: var(--green); }
+
+footer.wrap { padding-top: 32px; padding-bottom: 48px; font: 13px/1.6 var(--mono); letter-spacing: 0.06em; color: var(--muted); }
+footer.wrap::before { content: "// "; color: var(--green); }
+
+/* The boot screen: plays once per visit, then collapses like an old monitor to show the page. */
+#boot { position: fixed; inset: 0; z-index: 2147483600; background: #000; display: flex; flex-direction: column; padding: clamp(28px, 7vw, 90px); font: clamp(13px, 1.6vw, 16px)/1.65 var(--mono); color: var(--text); }
+#boot::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, .3) 2px 3px); }
+#boot .hd { display: flex; align-items: center; gap: 12px; letter-spacing: .28em; color: var(--muted); font-size: .9em; border-bottom: 1px solid var(--rule-hi); padding-bottom: 14px; margin-bottom: 18px; text-transform: uppercase; }
+#boot .hd img { width: 28px; height: 28px; }
+#boot .hd b { font-weight: 400; color: var(--green); }
+#bout { flex: 1; margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+#bout .m { color: var(--muted); } #bout .a { color: var(--green); } #bout .ok { color: var(--green); } #bout .bad { color: var(--red); } #bout .h { color: #fff; }
+#boot .ft { border-top: 1px solid var(--rule-hi); padding-top: 12px; color: var(--muted); letter-spacing: .2em; font-size: .85em; }
+.cur { display: inline-block; width: .6em; height: 1.1em; background: var(--green); vertical-align: -.2em; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.pb { display: inline-block; width: min(240px, 30vw); height: .8em; border: 1px solid var(--green); vertical-align: -.05em; position: relative; }
+.pb i { position: absolute; inset: 1px auto 1px 1px; background: var(--green); }
+#boot.off { animation: off .5s ease-in forwards; }
+@keyframes off { 30% { filter: brightness(2.4); transform: scaleY(.5); } 60% { transform: scaleY(.005); opacity: .9; } 100% { transform: scaleY(.005) scaleX(0); opacity: 0; } }
+body.booting header, body.booting main, body.booting footer { opacity: 0; }
+body.up header, body.up main > *, body.up footer { animation: up .6s ease-out both; }
+body.up main > :nth-child(2) { animation-delay: .1s; } body.up main > :nth-child(n+3) { animation-delay: .2s; }
+@keyframes up { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="boot" hidden><div class="hd"><img src="uplink.png" alt=""><span>Outer Heaven <b>//</b> Remnant Division</span></div><pre id="bout"></pre><div class="ft">TAP OR PRESS ANY KEY // SKIP</div></div>
+<header><div class="wrap">
+  <img src="uplink.png" alt="">
+  <div><h1>Outer Heaven</h1><p class="unit">Remnant Division</p></div>
+  <nav aria-label="Outer Heaven"><a href="https://discord.gg/By6V7quSFK">Join the Discord</a></nav>
+</div></header>
+<main class="wrap">
+  <p class="label">Live</p>
+  <div class="live">
+    <a class="panel" href="board/" id="notice"><div class="head"><span>Notice</span><time></time></div><p class="notice-text">Loading…</p></a>
+    <a class="panel war" href="board/#war" id="war"><div class="head"><span>The war</span><span></span></div><p class="big">Loading…</p></a>
+  </div>
+  <p class="label">Sections</p>
+  <div class="grid">
+    <a class="panel tile" href="board/"><span class="code">RD-01</span><h2>Board</h2><p>Notices, announcements, projects, song of the day, lore and Null Route.</p><span class="go">Open</span></a>
+    <a class="panel tile" href="board/#war"><span class="code">RD-02</span><h2>War</h2><p>The front-lines war. A live map of every node, front and order.</p><span class="go">Open</span></a>
+    <a class="panel tile" href="ccn/"><span class="code">RD-03</span><h2>CCN</h2><p>Compulsion Canary Network, the server's bot: the handbook, tarot, verses and papers.</p><span class="go">Open</span></a>
+    <a class="panel tile" href="oris/"><span class="code">RD-04</span><h2>ORIS</h2><p>Tactical-HUD videos of real places: terrain scans, lock-ons and satellite dives.</p><span class="go">Open</span></a>
+    <a class="panel tile" href="detective/"><span class="code">RD-05</span><h2>Detective Board</h2><p>A case board: people, places, events and evidence tied together with string. Saves in your browser only.</p><span class="go">Open</span></a>
+    <a class="panel tile" href="canon/"><span class="code">RD-06</span><h2>Canon</h2><p>Palingenesis: the canon reference for writers, with its connections and the Bible.</p><span class="go">Open</span></a>
+    <a class="panel tile soon" href="building.html"><span class="code">RD-07</span><h2>War Map</h2><p>Under construction.</p><span class="go">Building</span></a>
+  </div>
+</main>
+<footer class="wrap">Made by <a href="https://remnantactual.github.io/">Remnant Actual</a></footer>
+<script>
+{
+// Live strip. Both files are saved by the hourly job (.github/workflows/site.yml, board/scripts/tick.js).
+const NOTICE = /^\s*notice\s*(?::|$)\s*/i;
+const plain = (html) => { const d = document.createElement("div"); d.innerHTML = html; d.querySelectorAll("br, p, li, h1, h2, h3, h4").forEach((e) => e.after("\n")); return d.textContent.replace(/\n{3,}/g, "\n\n").trim(); };
+const day = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const get = (f) => fetch(f, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+window.liveReady = Promise.allSettled([
+  get("board/data/board.json").then(({ issues }) => {
+    const n = issues.filter((i) => NOTICE.test(i.title))
+      .map((i) => ({ ...i, at: i.body?.match(/<!-- date: (\d{4}-\d\d-\d\d) -->/)?.[1].concat("T12:00") ?? i.created_at }))
+      .sort((a, b) => new Date(b.at) - new Date(a.at))[0];
+    const box = document.getElementById("notice");
+    if (!n) { box.querySelector(".notice-text").textContent = "No notice right now."; return; }
+    box.querySelector("time").textContent = day(n.at);
+    box.querySelector(".notice-text").textContent = (n.body_html ? plain(n.body_html) : "") || n.title.replace(NOTICE, "");
+  }).catch(() => { document.querySelector("#notice .notice-text").textContent = "Couldn't load the board. Open it to read the notices."; }),
+  get("board/data/front-war.json").then((w) => {
+    const box = document.getElementById("war");
+    const ours = w.nodes.filter((n) => n.own === "us").length;
+    const big = box.querySelector(".big");
+    big.textContent = w.war !== "on" ? "No war" : w.paused ? "Paused" : "Active";
+    big.classList.toggle("paused", w.war !== "on" || w.paused);
+    box.querySelector(".head span:last-child").textContent = w.level ? `Level // ${w.level}` : "";
+    const enemies = w.fronts.filter((f) => f.side === "enemy" && f.on).map((f) => f.name);
+    const rows = [["Held", `${ours} / ${w.nodes.length} nodes`], ["Troops", w.troops], ["Hour", w.hours], ["Orders", w.openOrders], ...(enemies.length ? [["Enemy", enemies.join(", ")]] : [])];
+    const dl = document.createElement("dl");
+    for (const [k, v] of rows) { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; dl.append(dt, dd); }
+    box.append(dl);
+    const last = w.feed?.[0];
+    if (last) { const p = document.createElement("p"); p.className = "feed"; p.textContent = last.text; box.append(p); }
+  }).catch(() => { document.querySelector("#war .big").textContent = "No signal"; }),
+]);
+
+// Boot screen: once per visit (per tab), skipped with any key or tap, and never with reduced motion.
+const body = document.body, boot = document.getElementById("boot"), out = document.getElementById("bout");
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let done = false;
+function finish() { if (done) return; done = true; boot.remove(); body.classList.remove("booting"); body.classList.add("up"); }
+let seen = true;
+try { seen = sessionStorage.getItem("rd-booted") === "1"; sessionStorage.setItem("rd-booted", "1"); } catch { seen = false; }
+if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches || /[?&]noboot\b/.test(location.search)) { done = true; boot.remove(); }
+else {
+  boot.hidden = false; body.classList.add("booting");
+  const line = (t, c) => { const e = document.createElement("span"); if (c) e.className = c; e.textContent = t; out.append(e); return e; };
+  async function type(t, c) { const e = line("", c), k = line("", "cur"); for (const ch of t) { if (done) return; e.textContent += ch; await wait(14); } k.remove(); }
+  const warState = () => { const t = document.querySelector("#war .big").textContent; return t === "Active" ? ["ACTIVE", "bad"] : t === "No signal" ? ["NO SIGNAL", "bad"] : [t.toUpperCase(), "ok"]; };
+  const steps = [
+    ["DIVISION NET // SYSTEM BOOT", "h", 300],
+    ["", 0, 60],
+    ["UPLINK ........ ", "", 0, ["ESTABLISHED", "ok"]],
+    ["CCN ........... ", "", 0, ["ONLINE", "ok"]],
+    ["BOARD ......... ", "", 0, ["SYNCED", "ok"]],
+    ["FRONT LINES ... ", "", 0, "war"],
+    ["", 0, 60],
+    ["MOUNTING SECTIONS ", "", 0, "bar"],
+    ["", 0, 60],
+    ["WELCOME BACK, OPERATOR.", "a", 550],
+  ];
+  (async () => {
+    await wait(200);
+    for (const [t, c, p, x] of steps) {
+      if (done) return;
+      await type(t, c); if (done) return;
+      if (x === "bar") {
+        const b = document.createElement("span"); b.className = "pb"; const i = document.createElement("i"); b.append(i); out.append(b); const pc = line(" 0%", "a");
+        for (let k = 0; k <= 100; k += 5) { if (done) return; i.style.width = `calc(${k}% - 2px)`; pc.textContent = " " + k + "%"; await wait(28); }
+      } else if (x === "war") { await Promise.race([window.liveReady, wait(1200)]); await wait(200); if (done) return; line(...warState()); }
+      else if (x) { await wait(260); if (done) return; line(x[0], x[1]); }
+      line("\n"); await wait(p || 60);
+    }
+    if (done) return;
+    boot.classList.add("off"); await wait(560); finish();
+  })();
+  for (const ev of ["keydown", "pointerdown"]) addEventListener(ev, finish, { once: true });
+}
+}
+</script>
+<script src="hub/hub.js" data-section="home"></script>
+</body>
+</html>

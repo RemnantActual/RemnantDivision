@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-linejoin="miter" stroke-linecap="square" role="img" aria-label="Base">
+  <!-- Outer Heaven base symbol. Line art in currentColor, so it takes whatever colour it's given. -->
+  <g stroke-width="3">
+    <!-- centre keep, behind the wall -->
+    <path d="M84 108V86H116V108" fill="currentColor" fill-opacity=".08"/>
+    <path d="M79 86L100 58L121 86Z" fill="currentColor" fill-opacity=".18"/>
+    <!-- side towers -->
+    <path d="M46 156V98H68V156ZM132 156V98H154V156Z" fill="currentColor" fill-opacity=".08"/>
+    <path d="M42 98L57 70L72 98ZM128 98L143 70L158 98Z" fill="currentColor" fill-opacity=".18"/>
+    <!-- curtain wall with battlements -->
+    <path d="M68 156V108H77.1V116H86.3V108H95.4V116H104.6V108H113.7V116H122.9V108H132V156" fill="currentColor" fill-opacity=".08"/>
+    <!-- gate -->
+    <path d="M86 156V138A14 14 0 0 1 114 138V156" fill="currentColor" fill-opacity=".22"/>
+    <!-- ground -->
+    <path d="M30 156H170"/>
+  </g>
+  <g stroke-width="1.5">
+    <!-- flags -->
+    <path d="M57 70V56M100 58V42M143 70V56"/>
+    <path d="M57 56L45 59.5L57 63ZM100 42L87 46L100 50ZM143 56L131 59.5L143 63Z" fill="currentColor"/>
+    <!-- gate bars -->
+    <path d="M93 126.5V156M100 124V156M107 126.5V156"/>
+    <!-- arrow slits and windows -->
+    <path d="M57 128V140M143 128V140M76 122V130M124 122V130"/>
+    <path d="M51 102H55V106H51ZM59 102H63V106H59ZM137 102H141V106H137ZM145 102H149V106H145ZM90 90H94V94H90ZM98 90H102V94H98ZM106 90H110V94H106Z"/>
+    <!-- panel seams instead of stones -->
+    <path d="M46 118H68M132 118H154M46 146H68M132 146H154M68 130H86M114 130H132" stroke-opacity=".45"/>
+    <!-- ground ticks -->
+    <path d="M30 156V162M50 156V160M70 156V160M130 156V160M150 156V160M170 156V162" stroke-opacity=".6"/>
+  </g>
+  <!-- nodes on the roof tips -->
+  <g fill="currentColor" stroke="none"><circle cx="57" cy="70" r="2.5"/><circle cx="100" cy="58" r="2.5"/><circle cx="143" cy="70" r="2.5"/></g>
+</svg>

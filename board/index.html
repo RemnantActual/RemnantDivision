@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outer Heaven · Announcements</title>
+<meta name="description" content="Notices and announcements for Outer Heaven [Remnant Division].">
+<meta property="og:title" content="Outer Heaven · Announcements">
+<meta property="og:description" content="Notices and announcements for Outer Heaven [Remnant Division].">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="uplink.png?v=2">
+<meta property="og:image" content="https://remnantactual.github.io/MessageBoard/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Fetched early, so the bar and the name are drawn in their own fonts from the start rather than jumping when they arrive. -->
+<link rel="preload" href="fonts/share-tech-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<meta name="apple-mobile-web-app-title" content="Outer Heaven">
+<style>
+/* Same look as remnantactual.github.io: Chakra Petch (sharp, cut-corner letters) for the name, headings and tabs,
+   Share Tech Mono for the terminal-style bits. Both are free fonts (SIL Open Font License), kept here in fonts/. */
+@font-face { font-family: "Chakra Petch"; font-weight: 500; font-display: swap; src: url(fonts/chakra-petch-500.woff2) format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 600 700; font-display: swap; src: url(fonts/chakra-petch-700.woff2) format("woff2"); }
+@font-face { font-family: "Share Tech Mono"; font-display: swap; src: url(fonts/share-tech-mono.woff2) format("woff2"); }
+/* The CCN green, on black. Panels are see-through, so the scanlines show through them. */
+:root {
+  color-scheme: dark;
+  --bg: #000; --panel: rgba(78, 240, 138, 0.035); --panel-2: rgba(78, 240, 138, 0.07); --rule: #1c2622; --rule-hi: #2a3a33;
+  --text: #e6ece9; --muted: #8e9b96; --green: #4ef08a; --hud: rgba(78, 240, 138, 0.45);
+  --display: "Chakra Petch", Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --mono: "Share Tech Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+/* While the board is set to an enemy faction (see FRONT in the script), its colour takes over from the green. */
+:root[data-front="terminids"] { --panel: rgba(255, 170, 50, 0.04); --panel-2: rgba(255, 170, 50, 0.08); --rule: #2a2216; --rule-hi: #40311d; --green: #ffb22e; --hud: rgba(255, 178, 46, 0.5); --barbg: #110a02; }
+:root[data-front="automatons"] { --panel: rgba(255, 70, 70, 0.04); --panel-2: rgba(255, 70, 70, 0.08); --rule: #2a1818; --rule-hi: #422222; --green: #ff4d4d; --hud: rgba(255, 77, 77, 0.5); --barbg: #120404; }
+:root[data-front="illuminate"] { --panel: rgba(170, 130, 255, 0.045); --panel-2: rgba(170, 130, 255, 0.09); --rule: #211c30; --rule-hi: #342a50; --green: #b48cff; --hud: rgba(95, 240, 255, 0.45); --barbg: #08051a; }
+:root[data-front] .hud:hover > .job, :root[data-front] .job[open] { border-color: var(--hud); }
+* { box-sizing: border-box; }
+/* Stops iPhones from enlarging text on their own, which made the bar huge. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); }
+/* Faint scanlines behind the whole page: a 1x3 tile on its own layer pinned to the screen,
+   drawn once and never repainted while you scroll. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAADCAYAAABS3WWCAAAAD0lEQVR42mNggAO/D11cAAU1AdPixbEeAAAAAElFTkSuQmCC) 0 0 / 1px 3px; image-rendering: pixelated; transform: translateZ(0); }
+body { margin: 0; background: none; color: var(--text); font: 17px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--green); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+
+header .wrap { display: flex; align-items: center; gap: 14px; padding-top: 26px; padding-bottom: 26px; }
+header img { width: 44px; height: 44px; flex: none; }
+header h1 { position: relative; margin: 0; font: 700 24px/1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; }
+header .unit { margin: 6px 0 0; font: 13px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+header .unit::before { content: "> "; color: var(--green); }
+header nav { margin-left: auto; display: flex; gap: 6px 20px; font: 13px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; text-align: right; }
+header nav a { text-decoration: none; }
+header nav a:hover { text-decoration: underline; }
+@media (max-width: 520px) { header nav { flex-direction: column; } header h1 { font-size: 21px; } }
+
+/* The name glitches when the page opens, now and then after that, and when you tap it:
+   magenta and cyan copies tear sideways behind it for a moment, as on the profile. */
+h1[data-text] { isolation: isolate; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+h1[data-text]::before, h1[data-text]::after { content: attr(data-text); position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none; }
+h1.glitching::before, h1.glitching::after { will-change: transform, opacity, clip-path; }
+h1[data-text]::before { color: #ff2fe0; }
+h1[data-text]::after { color: #1ff2ff; }
+h1.glitching { animation: name-jolt 0.45s steps(1, end); }
+h1.glitching::before { animation: name-tear-a 0.45s steps(1, end); }
+h1.glitching::after { animation: name-tear-b 0.45s steps(1, end); }
+@keyframes name-jolt { 0% { transform: translateX(2px); } 30% { transform: translateX(-3px); } 60% { transform: translateX(1px); } 100% { transform: none; } }
+@keyframes name-tear-a {
+  0% { opacity: 1; transform: translateX(-5px); clip-path: inset(10% 0 58% 0); }
+  20% { opacity: 1; transform: translateX(4px); clip-path: inset(52% 0 20% 0); }
+  45% { opacity: 1; transform: translateX(-2px); clip-path: inset(30% 0 44% 0); }
+  70% { opacity: 0.8; transform: translateX(-1px); clip-path: inset(0); }
+  100% { opacity: 0; transform: none; clip-path: none; }
+}
+@keyframes name-tear-b {
+  0% { opacity: 1; transform: translateX(5px); clip-path: inset(62% 0 8% 0); }
+  20% { opacity: 1; transform: translateX(-4px); clip-path: inset(18% 0 56% 0); }
+  45% { opacity: 1; transform: translateX(3px); clip-path: inset(70% 0 4% 0); }
+  70% { opacity: 0.8; transform: translateX(1px); clip-path: inset(0); }
+  100% { opacity: 0; transform: none; clip-path: none; }
+}
+@keyframes glitch {
+  0% { transform: translateX(-10px); clip-path: inset(8% 0 62% 0); filter: drop-shadow(-6px 0 #ff2fe0) drop-shadow(6px 0 #1ff2ff); }
+  18% { transform: translateX(9px); clip-path: inset(46% 0 22% 0); }
+  36% { transform: translateX(-5px); clip-path: inset(24% 0 40% 0); filter: drop-shadow(5px 0 #ff2fe0) drop-shadow(-5px 0 #1ff2ff); }
+  54% { transform: translateX(3px); clip-path: inset(0); filter: drop-shadow(-3px 0 #ff2fe0) drop-shadow(3px 0 #1ff2ff); }
+  72% { transform: none; filter: drop-shadow(-1px 0 #ff2fe0) drop-shadow(1px 0 #1ff2ff); }
+  100% { transform: none; clip-path: none; filter: none; }
+}
+
+footer.wrap { padding-top: 32px; padding-bottom: 48px; font: 13px/1.6 var(--mono); letter-spacing: 0.06em; color: var(--muted); }
+footer.wrap::before { content: "// "; color: var(--green); }
+
+/* The bar between the header and the tabs: active orders, or IDLE_TEXT when there are none.
+   A fixed tag on the left says which; the text scrolls in under it. */
+.orders { position: relative; display: block; width: 100%; padding: 11px 0; border: solid var(--rule-hi); border-width: 1px 0; background: #040c07; color: var(--green); font: 15px/1.5 var(--mono); letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; --barbg: #040c07; }
+:root[data-front] .orders:not(.tint) { --barbg: inherit; background: var(--barbg); }
+.orders::before { content: "// STANDBY"; position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; display: flex; align-items: center; padding: 0 64px 0 14px; background: linear-gradient(90deg, var(--barbg) calc(100% - 52px), transparent); color: var(--muted); font-size: 0.8em; letter-spacing: 0.14em; }
+.orders:not(.idle)::before { content: "// ACTIVE ORDER"; color: inherit; }
+.orders.idle { color: var(--muted); }
+.orders.tint { color: var(--on); background: var(--c); border-color: var(--c); --barbg: var(--c); }
+.orders > span { display: inline-flex; will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.orders > span > span { flex: none; padding-right: 72px; }
+.orders.idle > span > span { padding-right: 0; white-space: pre; text-transform: uppercase; }
+.orders b { font-weight: 400; text-transform: uppercase; }
+.orders time { font-size: inherit; color: inherit; }
+@media (max-width: 520px) {
+  .orders { padding: 7px 0; font-size: 12px; }
+  .orders::before { padding: 0 44px 0 10px; background: linear-gradient(90deg, var(--barbg) calc(100% - 36px), transparent); }
+  .orders > span > span { padding-right: 40px; }
+}
+
+/* The tabs stay at the top as you scroll, and the page shows faintly through them. */
+.tabs { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--rule); background: rgba(0, 0, 0, 0.62); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); transform: translateZ(0); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tabs { background: var(--bg); } }
+.tabs .wrap { display: flex; gap: 26px; }
+.tabs a { padding: 12px 0; margin-bottom: -1px; color: var(--muted); font: 600 17px/1.3 var(--display); white-space: nowrap; text-decoration: none; border-bottom: 2px solid transparent; }
+.tabs a:hover { color: var(--text); }
+.tabs a[aria-current="page"] { color: var(--text); border-color: var(--green); }
+/* Switching tabs glitches the new one in. */
+.glitch-in { animation: glitch 0.34s steps(1, end); will-change: transform, clip-path, filter; }
+
+/* Each list gets a terminal-style label with a rule running out to the edge. */
+.label { display: flex; align-items: center; gap: 10px; margin: 32px 0 0; font: 13px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.label::before { content: "//"; color: var(--green); letter-spacing: 0; }
+.label::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.label small { font-size: inherit; color: var(--green); }
+
+/* HUD corner brackets, as on the profile's cards. Pointing at the thing pulls them in and lights them up. */
+.hud { position: relative; }
+.hud::before, .hud::after { content: ""; position: absolute; width: 14px; height: 14px; border: 0 solid var(--hud); pointer-events: none; transition: transform 0.2s, border-color 0.2s; }
+.hud::before { top: -5px; left: -5px; border-width: 1px 0 0 1px; }
+.hud::after { right: -5px; bottom: -5px; border-width: 0 1px 1px 0; }
+.hud:hover::before, .hud:focus-within::before, .hud:has(> [open])::before { transform: translate(3px, 3px); border-color: var(--green); }
+.hud:hover::after, .hud:focus-within::after, .hud:has(> [open])::after { transform: translate(-3px, -3px); border-color: var(--green); }
+
+.today { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: center; padding: 20px 0 12px; color: inherit; text-decoration: none; }
+.today h2 { margin: 6px 0 0; font: 700 clamp(22px, 5vw, 32px)/1.15 var(--display); overflow-wrap: anywhere; }
+.today p { margin: 4px 0 0; color: var(--muted); }
+.today .when { margin: 0; font: 12px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); }
+.today .when::before { content: "// "; }
+/* Today's song sits in HUD corner brackets that light up when you point at it. */
+.today .art { padding: 6px; background: linear-gradient(var(--hud), var(--hud)) 0 0 / 16px 1px, linear-gradient(var(--hud), var(--hud)) 0 0 / 1px 16px,
+  linear-gradient(var(--hud), var(--hud)) 100% 100% / 16px 1px, linear-gradient(var(--hud), var(--hud)) 100% 100% / 1px 16px; background-repeat: no-repeat; }
+a.today:hover .art { --hud: var(--green); }
+.today .art img { border: 1px solid var(--rule); }
+.art { display: block; position: relative; width: 100%; aspect-ratio: 1; background: var(--panel-2); }
+.art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) { a.today:hover .art img, a.song:hover .art img { animation: glitch 0.38s steps(1, end); } }
+a .art::before { content: ""; position: absolute; inset: 0; margin: auto; width: 30px; height: 30px; border-radius: 50%; background: rgba(0, 0, 0, 0.75); z-index: 1; }
+a .art::after { content: ""; position: absolute; inset: 0; margin: auto; width: 10px; height: 12px; translate: 1px; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); z-index: 1; }
+a.today .art::before { width: 60px; height: 60px; }
+a.today .art::after { width: 20px; height: 23px; translate: 3px; }
+a[aria-expanded="true"] .art::after { width: 10px; height: 10px; translate: none; clip-path: none; }
+a.today[aria-expanded="true"] .art::after { width: 18px; height: 18px; }
+.embed + .today { grid-template-columns: minmax(0, 1fr); padding-top: 8px; }
+.embed + .today .art { display: none; }
+#song-list > .embed { margin-top: 24px; }
+.caption { white-space: pre-line; overflow-wrap: anywhere; }
+.today + .caption { margin: 8px 0 20px; font-size: 19px; }
+
+/* Lore entries fold open with a terminal arrow. */
+.lore { padding: 0; border-bottom: 1px solid var(--rule); scroll-margin-top: 64px; }
+.lore summary { display: flex; gap: 12px; align-items: baseline; padding: 18px 0; font: 600 21px/1.3 var(--display); color: var(--text); overflow-wrap: anywhere; list-style: none; }
+.lore summary::-webkit-details-marker { display: none; }
+.lore summary::before { content: ">"; flex: none; font: 18px/1 var(--mono); color: var(--green); transition: transform 0.2s; }
+.lore[open] summary::before { transform: rotate(90deg); }
+.lore summary:hover { color: var(--green); }
+.lore .body { padding: 0 0 24px 24px; border-left: 1px solid var(--rule-hi); margin-left: 4px; }
+
+/* Projects are see-through cards in HUD brackets that open to show the details. */
+.hud:has(> .job) { margin-top: 18px; }
+.job { padding: 0; border: 1px solid var(--rule-hi); background: var(--panel); scroll-margin-top: 64px; transition: border-color 0.2s; }
+.hud:hover > .job, .job[open] { border-color: rgba(78, 240, 138, 0.4); }
+.job > summary { position: relative; padding: 16px 56px 16px 18px; font: 600 21px/1.3 var(--display); color: var(--text); list-style: none; }
+.job > summary::-webkit-details-marker { display: none; }
+.job > summary::after { content: ""; position: absolute; right: 22px; top: 50%; width: 11px; height: 11px; margin-top: -9px; border: solid var(--green); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 0.2s, margin-top 0.2s; }
+.job[open] > summary::after { margin-top: -3px; rotate: 225deg; }
+.job > summary:hover { background: var(--panel); }
+.job .body { padding: 4px 18px 18px; border-top: 1px solid var(--rule); padding-top: 16px; }
+.job h3 { display: inline; margin: 0; font: inherit; overflow-wrap: anywhere; }
+.job .state { display: block; margin-top: 6px; font: 12px/1.6 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.job .state b { font-weight: 400; color: var(--text); }
+.job .state b::before { content: "// "; }
+.job .state b.active { color: var(--green); }
+.job .state b.planned { color: #8fd8ff; }
+.job .state b.paused { color: #ffb547; }
+.job .state time { font: inherit; color: inherit; }
+.month { display: flex; align-items: center; gap: 10px; margin: 36px 0 4px; font: 13px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.month::before { content: "//"; color: var(--green); letter-spacing: 0; }
+.month::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.songs { list-style: none; margin: 0; padding: 0; }
+.songs li { border-bottom: 1px solid var(--rule); padding: 12px 0; }
+.song { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 14px; align-items: center; color: inherit; text-decoration: none; line-height: 1.35; }
+.song b { display: block; font: 600 17px/1.3 var(--display); overflow-wrap: anywhere; }
+.song small, .song time { font-size: 14px; color: var(--muted); }
+.song time { white-space: nowrap; font: 14px var(--mono); }
+a.song:hover b, a.today:hover h2 { color: var(--green); }
+a.song[aria-expanded="true"] b::after { content: " // playing"; font: 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); }
+.songs .caption { margin: 6px 0 2px 66px; font-size: 15px; line-height: 1.5; }
+@media (max-width: 520px) { .tabs .wrap { gap: 16px; } .tabs a { font-size: 15px; } .today { grid-template-columns: 112px minmax(0, 1fr); gap: 16px; } }
+@media (max-width: 370px) { .tabs .wrap { gap: 12px; } .tabs a { font-size: 14px; } }
+/* Six tabs don't fit across a phone, so on narrow screens the row slides sideways. */
+@media (max-width: 760px) {
+  .tabs .wrap { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .tabs .wrap::-webkit-scrollbar { display: none; }
+  .tabs a { margin-bottom: 0; }
+}
+
+/* The latest notice reads like a terminal readout: a header row with "// NOTICE" and the date,
+   a bold headline, then the message in plain text. The notice's colour runs down its left edge. */
+.notice { padding: 24px 0 0; }
+.notice .panel { padding: 0 20px 20px; border: 1px solid var(--rule-hi); border-left: 3px solid var(--c, var(--green)); background: var(--panel); }
+.notice .head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; margin: 0 -20px 16px; padding: 11px 20px; border-bottom: 1px solid var(--rule); }
+.notice .head h2 { margin: 0; font: 13px/1.4 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+.notice .head h2::before { content: "// "; }
+.notice .head time { font-size: 13px; }
+.notice .body { font: 600 clamp(22px, 5.4vw, 28px)/1.25 var(--display); text-wrap: pretty; }
+.notice .body.long, .notice .body:has(strong) { font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.notice .body:has(strong) { color: var(--muted); }
+.notice .body strong { display: block; margin-bottom: 8px; font: 700 clamp(22px, 5.4vw, 28px)/1.15 var(--display); letter-spacing: 0.01em; color: var(--text); }
+.notice .body strong + br { display: none; }
+.notice .sub { margin: 0 0 8px; color: var(--muted); font-family: var(--mono); }
+@media (max-width: 520px) { .notice .panel { padding: 0 16px 18px; } .notice .head { margin: 0 -16px 14px; padding: 10px 16px; } }
+
+main { padding-top: 8px; padding-bottom: 72px; }
+article { padding: 32px 0; border-bottom: 1px solid var(--rule); scroll-margin-top: 64px; }
+article h2 { margin: 0; font: 700 28px/1.2 var(--display); overflow-wrap: anywhere; }
+time { font: 14px var(--mono); letter-spacing: 0.04em; color: var(--muted); }
+.stamp { color: var(--muted); text-decoration: none; }
+.stamp:hover time { color: var(--text); text-decoration: underline; }
+/* A plain post is a see-through card in HUD brackets, like the profile's community cards. */
+article.hud { margin: 28px 0; padding: 24px 20px; border: 1px solid var(--rule); background: var(--panel); }
+article .tint { margin: -24px -20px 0; padding: 18px 20px; }
+.label + article.hud { margin-top: 20px; }
+.note { color: var(--muted); padding: 36px 0; margin: 0; font-family: var(--mono); }
+
+.body { overflow-wrap: anywhere; }
+article .body { margin-top: 14px; }
+.body > :first-child { margin-top: 0; }
+.body > :last-child { margin-bottom: 0; }
+.body :is(h1, h2, h3, h4) { font-family: var(--display); font-size: 1.1em; font-weight: 700; line-height: 1.3; color: inherit; margin: 1.3em 0 0.4em; }
+.body h1 { font-size: 1.4em; }
+.body h2 { font-size: 1.25em; }
+.body ins { text-underline-offset: 3px; }
+.body sub { font-size: 0.8em; vertical-align: baseline; color: var(--muted); }
+.body img, .body video { max-width: 100%; height: auto; }
+.body hr { border: 0; border-top: 1px solid var(--rule); }
+.body blockquote { margin: 0 0 16px; padding-left: 16px; border-left: 2px solid var(--rule-hi); color: var(--muted); }
+.body code { font: 0.92em var(--mono); background: var(--panel-2); padding: 0.1em 0.35em; }
+.body pre { background: var(--panel-2); padding: 14px; overflow-x: auto; line-height: 1.5; }
+.body pre code { background: none; padding: 0; }
+.body table { display: block; overflow-x: auto; border-collapse: collapse; }
+.body :is(th, td) { border: 1px solid var(--rule-hi); padding: 6px 10px; text-align: left; }
+
+.embed { position: relative; display: block; width: 100%; margin: 16px 0; padding: 0; border: 0; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+.embed.tall { max-width: 325px; aspect-ratio: 9 / 16; }
+.embed.tiktok { max-width: 325px; aspect-ratio: auto; height: 740px; }
+.embed.strip { aspect-ratio: auto; height: 152px; background: none; }
+.embed :is(iframe, img) { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; }
+button.embed { cursor: pointer; }
+button.embed::before, button.embed::after { z-index: 1; }
+button.embed::before { content: ""; position: absolute; inset: 0; margin: auto; width: 68px; height: 68px; border-radius: 50%; background: rgba(0, 0, 0, 0.75); }
+button.embed::after { content: ""; position: absolute; inset: 0; margin: auto; width: 22px; height: 26px; translate: 3px; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+button.embed:hover::before { background: #000; }
+.body :is(video, audio).file { display: block; width: 100%; max-height: 80vh; margin: 16px 0; }
+.body video.file { background: #000; border: 1px solid var(--rule); }
+.body img.file { border: 1px solid var(--rule); }
+
+/* Posts with their own look, set by a hidden "look" line in the post. */
+.signal, .horizon, .candle { position: relative; margin: 36px 0; padding: 0; border: 1px solid; overflow: hidden; text-align: center; --poster: "Oswald", Bahnschrift, "DIN Condensed", "Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif; }
+:is(.signal, .horizon, .candle) h2 { font: 700 clamp(40px, 10vw, 76px)/1 var(--poster); font-stretch: condensed; text-transform: uppercase; text-wrap: balance; color: #fff; }
+:is(.signal, .horizon, .candle) .stamp { display: block; margin-top: 14px; }
+:is(.signal, .horizon, .candle) .body { margin: 0; }
+:is(.signal, .horizon, .candle) .embed { margin: 0; }
+.signal { border-color: #2b5446; background: radial-gradient(ellipse 90% 70% at 50% 0, #3d7460, #16302a 55%, #0a1411); }
+.signal > div:first-child { padding: 36px 20px 20px; }
+.signal > div:first-child::before { content: ""; display: block; width: 64px; height: 64px; margin: 0 auto 18px; background: url(uplink.png?v=2) center / contain no-repeat; filter: drop-shadow(0 0 10px rgba(214, 255, 238, 0.7)); }
+.signal h2 { text-shadow: 0 0 22px rgba(214, 255, 238, 0.6); }
+.signal .stamp time { color: #b5d3c7; }
+.signal .body p { margin: 0; padding: 0 20px 24px; font: 500 22px/1.3 var(--poster); letter-spacing: 0.02em; }
+.signal .body a { color: #dcfff0; }
+.signal button.embed::before { inset: auto 16px 16px auto; margin: 0; width: 56px; height: 56px; }
+.signal button.embed::after { inset: auto 34px 32px auto; margin: 0; width: 20px; height: 24px; translate: 2px; }
+/* Its camera lines are a 1x3 tile too, the same lines as before, drawn once rather than worked out down the post. */
+.signal::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAADCAYAAABS3WWCAAAAD0lEQVR42mNgYGCwYIADAAJ3ADmpk1ObAAAAAElFTkSuQmCC) 0 0 / 1px 3px; image-rendering: pixelated; }
+.signal:has(iframe)::after { display: none; }
+.horizon { border-color: #333; background: #050505; }
+.horizon > div:first-child { padding: 48px 20px 40px; background: linear-gradient(#050505, #212121); }
+.horizon .stamp time { color: #c9c9c9; }
+.horizon button.embed img { filter: grayscale(1); scale: 1.78; transform-origin: 50% 50%; }
+.horizon .body p { margin: 0; padding: 30px 20px 38px; font: 700 clamp(26px, 6vw, 44px)/1.35 var(--poster); text-transform: uppercase; color: #777; filter: grayscale(1); }
+/* One lit candle standing at the foot of the post; everything is lit from its flame. */
+.candle { border-color: #4a2c12; background: #0a0605; }
+.candle > div:first-child { position: relative; padding: 52px 20px 250px; background: radial-gradient(circle 420px at 50% calc(100% - 150px), #8a4a14, #4a240c 38%, #1c0e08 70%, transparent); }
+.candle h2 { position: relative; z-index: 1; padding-bottom: 0.06em; background: linear-gradient(#b98a5c, #ffe9c2 75%, #fffaf0); background-clip: text; -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 6px 22px rgba(255, 170, 70, 0.45)); }
+.candle .stamp { position: relative; z-index: 1; }
+.candle .stamp time { color: #e6bd8c; }
+.candle > div:first-child::before { content: ""; position: absolute; left: 50%; bottom: 112px; width: 30px; height: 78px; margin-left: -15px; border-radius: 50% 50% 50% 50% / 78% 78% 22% 22%; background: radial-gradient(ellipse 60% 46% at 50% 74%, #fff 30%, #fff3c4 55%, #ffc24d 80%, #ff8a1f); box-shadow: 0 0 26px 8px rgba(255, 178, 74, 0.75), 0 0 90px 34px rgba(255, 132, 32, 0.4); transform-origin: 50% 100%; animation: flame 3.4s ease-in-out infinite; }
+.candle > div:first-child::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 46px; height: 114px; margin-left: -23px; background: linear-gradient(#2a1608, #2a1608) 50% 0 / 3px 14px no-repeat, linear-gradient(90deg, rgba(60, 24, 8, 0.55), transparent 35% 60%, rgba(60, 24, 8, 0.6)) 0 12px / 100% 100% no-repeat, linear-gradient(#ffe2ad, #e8a861 30%, #8d5226) 0 12px / 100% 100% no-repeat; }
+.candle::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, #ffc56b 0 1.2px, transparent 2px) 0 0 / 190px 300px, radial-gradient(circle, #ff9a3d 0 1px, transparent 1.8px) 70px 120px / 250px 300px; opacity: 0.55; -webkit-mask: radial-gradient(ellipse 55% 75% at 50% 70%, #000, transparent); mask: radial-gradient(ellipse 55% 75% at 50% 70%, #000, transparent); animation: embers 16s linear infinite; }
+.candle .body p { margin: 0; padding: 22px 20px 26px; font: 500 22px/1.35 var(--poster); color: #f3d5ae; }
+@keyframes flame { 0%, 100% { transform: none; } 22% { transform: scale(0.95, 1.05) skewX(1.5deg); } 41% { transform: scale(1.03, 0.95) skewX(-2deg); } 63% { transform: scale(0.96, 1.07) skewX(-0.5deg); } 80% { transform: scale(1.02, 0.97) skewX(2deg); } }
+@keyframes embers { to { background-position: 0 -300px, 70px -180px; } }
+/* More looks (Dec 2026), set the same way: <!-- look: terminal -->, <!-- look: breach --> or <!-- look: halo -->. */
+.terminal, .breach, .halo { position: relative; margin: 36px 0; padding: 0; border: 1px solid; overflow: hidden; }
+:is(.terminal, .breach, .halo) .body { margin: 0; }
+:is(.terminal, .breach, .halo) .stamp { display: inline-block; margin-top: 12px; }
+:is(.terminal, .breach, .halo) .embed { margin: 16px 0; }
+/* terminal: a green phosphor console with a blinking cursor after the title. */
+.terminal { border-color: #1f5a37; background: radial-gradient(ellipse 120% 90% at 50% 40%, #04140b, #010603 70%, #000); color: #9ff5c0; }
+.terminal > div:first-child { padding: 22px 20px 18px; }
+.terminal > div:first-child::before { content: "root@outer-heaven:~$ cat post.txt"; display: block; margin-bottom: 14px; font: 13px/1.4 var(--mono); color: #3fae6c; overflow-wrap: anywhere; }
+.terminal h2 { font: 400 clamp(26px, 6.4vw, 40px)/1.15 var(--mono); text-transform: uppercase; color: #4ef08a; text-shadow: 0 0 12px rgba(78, 240, 138, 0.55); }
+.terminal h2::after { content: ""; display: inline-block; width: 0.55em; height: 0.9em; margin-left: 0.15em; vertical-align: -0.08em; background: #4ef08a; box-shadow: 0 0 10px rgba(78, 240, 138, 0.7); animation: look-cursor 1.1s steps(1, end) infinite; }
+.terminal .stamp time { color: #3fae6c; }
+.terminal .stamp time::before { content: "// "; }
+.terminal .body { padding: 16px 20px 24px; border-top: 1px dashed #1f5a37; font: 16px/1.65 var(--mono); }
+.terminal .body a { color: #c7ffdc; }
+.terminal::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAADCAYAAABS3WWCAAAAD0lEQVR42mNgYGCwYIADAAJ3ADmpk1ObAAAAAElFTkSuQmCC) 0 0 / 1px 3px; image-rendering: pixelated; opacity: 0.7; }
+.terminal:has(iframe)::after { display: none; }
+/* breach: a red alert with hazard stripes top and bottom and a slow pulse. */
+.breach { border-color: #6b1219; background: radial-gradient(ellipse 90% 80% at 50% 0, #3a060b, #170204 60%, #0b0102); text-align: center; }
+.breach::before, .breach::after { content: ""; display: block; height: 12px; background: repeating-linear-gradient(-45deg, #ff2b3a 0 12px, #170204 12px 24px); }
+.breach > div:first-child { position: relative; isolation: isolate; padding: 26px 20px 18px; }
+.breach > div:first-child::before { content: "// PRIORITY ALERT //"; display: block; margin-bottom: 12px; font: 14px/1 var(--mono); letter-spacing: 0.2em; color: #ff5a66; }
+.breach > div:first-child::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 70% 90% at 50% 50%, rgba(255, 43, 58, 0.3), transparent 70%); opacity: 0; animation: look-alert 2.6s ease-in-out infinite; }
+.breach h2 { font: 700 clamp(34px, 9vw, 64px)/1.02 var(--display); text-transform: uppercase; text-wrap: balance; color: #fff; text-shadow: 0 0 18px rgba(255, 43, 58, 0.75); }
+.breach .stamp time { color: #ff9aa2; }
+.breach .body { padding: 4px 20px 26px; font-size: 18px; color: #ffe1e4; }
+.breach .body a { color: #ff8a94; }
+/* halo: a gold line-art sigil over the title, its outer ring turning slowly. */
+.halo { border-color: #4a3d1e; background: radial-gradient(ellipse 80% 60% at 50% 12%, #2a2210, #0d0a05 60%, #050403); text-align: center; }
+.halo > div:first-child { position: relative; padding: 172px 20px 22px; }
+.halo > div:first-child::before { content: ""; position: absolute; top: 26px; left: 50%; width: 128px; height: 128px; margin-left: -64px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' fill='none' stroke='%23ffd98a'%3E%3Ccircle cx='64' cy='64' r='44' stroke-width='1.6'/%3E%3Ccircle cx='64' cy='64' r='28' stroke-width='1' opacity='.6'/%3E%3Cpath d='M64 4V124' stroke-width='1'/%3E%3Cpath d='M22 64H106' stroke-width='1' opacity='.6'/%3E%3Cpath d='M64 48L76 64L64 80L52 64Z' stroke-width='1.6'/%3E%3Cpath d='M33 33L39 39M95 33L89 39M33 95L39 89M95 95L89 89' stroke-width='1.2' opacity='.8'/%3E%3Ccircle cx='64' cy='64' r='3' fill='%23fff3d0' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 0 8px rgba(255, 210, 120, 0.65)); }
+.halo > div:first-child::after { content: ""; position: absolute; top: 16px; left: 50%; width: 148px; height: 148px; margin-left: -74px; border: 1px dashed rgba(255, 217, 138, 0.45); border-radius: 50%; animation: look-spin 40s linear infinite; }
+.halo h2 { font: 700 clamp(34px, 9vw, 62px)/1.04 var(--display); text-transform: uppercase; text-wrap: balance; color: #fff8e6; text-shadow: 0 0 20px rgba(255, 210, 120, 0.45); }
+.halo .stamp time { color: #d9bf86; }
+.halo .body { padding: 0 20px 28px; font-size: 18px; color: #eadfc4; }
+.halo .body a { color: #ffd98a; }
+@keyframes look-cursor { 50% { opacity: 0; } }
+@keyframes look-alert { 50% { opacity: 1; } }
+@keyframes look-spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .terminal h2::after, .breach > div:first-child::after, .halo > div:first-child::after { animation: none; }
+}
+
+/* Lore looks (Dec 2026), set the same way: <!-- look: directive -->, <!-- look: token --> or <!-- look: glyph -->. */
+.directive, .token, .glyph { position: relative; margin: 36px 0; padding: 0; border: 1px solid; overflow: hidden; --poster: "Oswald", Bahnschrift, "DIN Condensed", "Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif; }
+:is(.directive, .token, .glyph) .body { margin: 0; }
+:is(.directive, .token, .glyph) .stamp { display: inline-block; margin-top: 12px; }
+:is(.directive, .token, .glyph) .embed { margin: 16px 0; }
+/* directive: a Heaven Trials briefing from Genesis Global's Office of Ascension, on a pale green CRT screen in a dark bezel. */
+.directive { border-color: #222; padding: 12px; background: #0b0c0b; }
+.directive > div:first-child, .directive .body { background: radial-gradient(ellipse 90% 80% at 50% 45%, #2f5a3e, #14301f 60%, #08160e); }
+.directive > div:first-child { position: relative; padding: 22px 20px 20px; border-radius: 22px 22px 0 0; text-align: center; box-shadow: inset 0 18px 30px -12px rgba(0, 0, 0, 0.8); }
+.directive > div:first-child::before { content: "// GENESIS GLOBAL — OFFICE OF ASCENSION\A// TRIAL DIRECTIVE"; display: block; margin-bottom: 18px; white-space: pre-wrap; font: 12px/1.6 var(--mono); letter-spacing: 0.08em; color: #cfeedd; text-align: left; }
+.directive h2 { font: 700 clamp(40px, 10vw, 76px)/1 var(--poster); font-stretch: condensed; text-transform: uppercase; text-wrap: balance; color: #fff; text-shadow: 0 0 14px rgba(214, 255, 230, 0.55); animation: look-flicker 6s steps(1, end) infinite; }
+.directive .stamp time { color: #b8dcc6; }
+.directive .body { padding: 6px 20px 28px; border-radius: 0 0 22px 22px; font: 15px/1.7 var(--mono); color: #f2fff7; text-align: center; box-shadow: inset 0 -18px 30px -12px rgba(0, 0, 0, 0.8); }
+.directive .body a { color: #fff; }
+.directive::after { content: ""; position: absolute; inset: 12px; border-radius: 22px; pointer-events: none; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAADCAYAAABS3WWCAAAAD0lEQVR42mNgYGCwYIADAAJ3ADmpk1ObAAAAAElFTkSuQmCC) 0 0 / 1px 3px; image-rendering: pixelated; opacity: 0.6; box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.75); }
+.directive:has(iframe)::after { display: none; }
+/* token: a rewards post. A full-spectrum edge that keeps cycling and the triangle-eye token above the title. */
+.token { border: 2px solid transparent; text-align: center; background: radial-gradient(ellipse 80% 60% at 50% 10%, #1b1b22, #08080b 70%) padding-box, linear-gradient(90deg, #ff3b4f, #ff9a2f, #ffe14a, #4ef08a, #2fd8ff, #5a6bff, #c44dff, #ff3b4f) 0 0 / 200% 100% border-box; animation: look-spectrum 6s linear infinite; }
+.token > div:first-child { padding: 28px 20px 20px; }
+.token > div:first-child::before { content: ""; display: block; width: 92px; height: 84px; margin: 0 auto 18px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 110' fill='none' stroke='%23fff' stroke-linejoin='round'%3E%3Cpath d='M60 6L114 102H6Z' stroke-width='4'/%3E%3Cpath d='M30 70Q60 40 90 70Q60 98 30 70Z' stroke-width='3.5'/%3E%3Ccircle cx='60' cy='70' r='10' fill='%23fff' stroke='none'/%3E%3Cpath d='M60 22V34M44 46L50 54M76 46L70 54' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(-2px 0 #ff3b4f) drop-shadow(2px 0 #2fd8ff) drop-shadow(0 0 10px rgba(255, 255, 255, 0.45)); }
+.token h2 { font: 700 clamp(34px, 9vw, 62px)/1.04 var(--display); text-transform: uppercase; text-wrap: balance; color: #fff; }
+.token .stamp time { color: #b9b9c8; }
+.token .body { padding: 0 20px 28px; font-size: 18px; color: #ecebf5; }
+.token .body a { color: #ffe14a; }
+/* glyph: an inscription in the glyph key. A slow band of glyphs runs over a silver title. */
+.glyph { border-color: #2c2f38; background: radial-gradient(circle at 50% 0, transparent 0 60px, rgba(200, 210, 230, 0.06) 61px 62px, transparent 63px 110px, rgba(200, 210, 230, 0.05) 111px 112px, transparent 113px), radial-gradient(ellipse 100% 80% at 50% 0, #15171d, #060709 70%); text-align: center; }
+.glyph > div:first-child { padding: 0 20px 20px; }
+.glyph > div:first-child::before { content: "∰ ⍾ ⟂ ∴ ↻ ⊙ ⋈ ∥ ❦ ≈ ⏚ ∘ ∅ ▒ ∰ ⍾ ⟂ ∴ ↻ ⊙ ⋈ ∥ ❦ ≈ ⏚ ∘ ∅ ▒ ∰ ⍾ ⟂ ∴ ↻ ⊙ ⋈ ∥ ❦ ≈ ⏚ ∘ ∅ ▒ ∰ ⍾ ⟂ ∴ ↻ ⊙ ⋈ ∥ ❦ ≈ ⏚ ∘ ∅ ▒ ∰ ⍾ ⟂ ∴ ↻ ⊙ ⋈ ∥ ❦ ≈ ⏚ ∘ ∅ ▒ ∰ ⍾ ⟂ ∴ ↻ ⊙ ⋈ ∥ ❦ ≈ ⏚ ∘ ∅ ▒ "; display: block; width: max-content; margin: 0 0 22px; padding: 12px 0 10px; white-space: nowrap; font: 20px/1 "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols", "Noto Sans Math", "Cambria Math", "DejaVu Sans", sans-serif; letter-spacing: 0.4em; color: #c7cfe0; text-shadow: 0 0 8px rgba(199, 207, 224, 0.6); animation: look-glyphs 60s linear infinite; }
+.glyph > div:first-child::after { content: "39 STATES // ∰ ⍾ ⟂"; display: block; margin-top: 14px; font: 12px/1 var(--mono); letter-spacing: 0.2em; color: #7f879a; }
+.glyph h2 { font: 700 clamp(32px, 8.5vw, 58px)/1.05 var(--display); text-transform: uppercase; text-wrap: balance; background: linear-gradient(#ffffff, #c7cfe0 60%, #8a93a8); background-clip: text; -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 0 14px rgba(199, 207, 224, 0.35)); }
+.glyph .stamp time { color: #a8b0c2; }
+.glyph .body { padding: 4px 20px 28px; font-size: 18px; color: #dfe3ee; }
+.glyph .body a { color: #ffffff; }
+@keyframes look-flicker { 0%, 96% { opacity: 1; } 97% { opacity: 0.82; } 98% { opacity: 1; } 99% { opacity: 0.9; } }
+@keyframes look-spectrum { to { background-position: 0 0, 200% 0; } }
+@keyframes look-glyphs { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .directive h2, .token, .glyph > div:first-child::before { animation: none; }
+}
+
+details { padding: 28px 0; }
+summary { cursor: pointer; color: var(--muted); }
+summary:hover { color: var(--text); }
+details .old { padding: 18px 0; border-bottom: 1px solid var(--rule); }
+#project-list > details:not(.job) > summary { font: 13px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+
+/* Banner colours; the names match COLORS in CCN's src/lib/site.js. */
+.purple { --c: #5f2d8f; } .blue { --c: #1c5299; } .green { --c: #17663b; } .orange { --c: #a6470d; }
+.red { --c: #a0202d; } .grey { --c: #48545a; } .gold { --c: #edbf2f; }
+/* On black, the darker colours are lifted for the notice's label so they stay readable. */
+.notice .panel:is(.purple, .blue, .green, .orange, .red, .grey) { --c-text: color-mix(in srgb, var(--c) 55%, #fff); }
+.notice .head h2 { color: var(--c-text, var(--c, var(--green))); }
+.tint { background: var(--c); border-color: var(--c); --on: #fff; }
+.tint.gold { --on: #1b1500; }
+.tint, .tint :is(.sub, .stamp, a, time, .body *) { color: var(--on); }
+.tint .body blockquote { border-color: currentColor; }
+.tint .body :is(code, pre) { background: rgba(0, 0, 0, 0.25); color: inherit; }
+.tint.gold .body :is(code, pre) { background: rgba(0, 0, 0, 0.1); }
+/* Where the browser can mix colours, notices and post headers are see-through washes of their colour
+   with white text, and the colour itself on the edges, brackets and labels. The scrolling bar stays solid. */
+@supports (background: color-mix(in srgb, red 50%, transparent)) {
+  article > div.tint { background: color-mix(in srgb, var(--c) 22%, transparent); border-color: color-mix(in srgb, var(--c) 70%, transparent); --on: var(--text); }
+  .hud:has(> .tint)::before, .hud:has(> .tint)::after { border-color: color-mix(in srgb, var(--c) 55%, #fff); }
+  article > div.tint :is(.stamp, time) { color: color-mix(in srgb, var(--c) 45%, #fff); }
+}
+
+/* The War tab (war/front-ui.js): the front-lines map. Players are always green, each enemy front its own colour. */
+#war-box { padding-top: 24px; }
+.fw { --ours: #4ef08a; --acc: var(--ours); display: flex; flex-direction: column; gap: 16px; }
+.fw .k { margin: 0; font: 12px/1.3 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.fw .k b { font-weight: 400; color: var(--hl, var(--ours)); }
+.fw .k b.w { color: var(--text); }
+.fw .slash::before { content: "// "; color: var(--hl, var(--ours)); }
+.fw .red { color: #ff8a8a; }
+.fw .h { margin: 6px 0 0; font: 700 24px/1.15 var(--display); letter-spacing: 0.02em; text-transform: uppercase; }
+.fw-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; }
+.fw-title { margin: 4px 0 0; font: 700 32px/1 var(--display); letter-spacing: 0.03em; text-transform: uppercase; }
+.fw .hud { position: relative; background: var(--panel); border: 1px solid var(--rule-hi); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+.fw .hud::after { content: ""; position: absolute; right: 0; top: 0; width: 22px; height: 22px; background: linear-gradient(225deg, var(--hl, var(--rule-hi)) 0 11.3px, transparent 11.3px); }
+.fw .pad { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.fw .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fw .row.sb { justify-content: space-between; }
+.fw .row.tight { gap: 6px; }
+.fw .btn { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-hi); background: #050806; color: var(--text); font: 14px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+.fw .btn:hover { border-color: var(--c, var(--ours)); color: var(--c, var(--ours)); }
+.fw .btn[aria-pressed="true"] { border-color: var(--c, var(--ours)); color: var(--c, var(--ours)); background: color-mix(in srgb, var(--c, var(--ours)) 10%, #050806); }
+.fw .btn.solid { background: var(--c, var(--ours)); border-color: var(--c, var(--ours)); color: #020403; }
+.fw .link { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: underline; cursor: pointer; }
+.fw .tag { display: inline-block; padding: 2px 8px; border: 1px solid currentColor; font: 12px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.fw .seg { height: 12px; background: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 10px), #0b120e; border: 1px solid var(--rule-hi); overflow: hidden; }
+.fw .seg.thin { height: 6px; margin-top: 6px; }
+.fw .seg > i { display: block; height: 100%; background: var(--c, var(--ours)); box-shadow: 0 0 10px var(--c, var(--ours)); }
+.fw .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.fw .stat { background: #030605; padding: 10px 12px; min-width: 0; }
+.fw .stat .v { margin: 2px 0 0; font: 700 22px/1.2 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fw .stat .v.sm { font-size: 17px; }
+.fw input.txt, .fw input.num { min-height: 44px; background: #030605; color: var(--text); border: 1px solid var(--rule-hi); font: 16px var(--mono); padding: 0 10px; box-sizing: border-box; min-width: 0; }
+.fw input.txt { flex: 1 1 160px; }
+.fw input.num { width: 6.5em; }
+.fw input[type="range"] { accent-color: var(--c, var(--ours)); min-height: 44px; flex: 1 1 140px; }
+.fw .sw { width: 30px; height: 30px; padding: 0; border: 2px solid transparent; cursor: pointer; clip-path: polygon(0 0, 70% 0, 100% 30%, 100% 100%, 0 100%); }
+.fw .sw[aria-pressed="true"] { border-color: #fff; }
+.fw .wheel { position: relative; display: inline-block; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; background: radial-gradient(circle, var(--pick) 0 34%, #000 36% 42%, transparent 44%), conic-gradient(#ff3b3b, #ffe14a, #4ef08a, #1ff2ff, #3b6bff, #ff2fe0, #ff3b3b); }
+.fw .wheel[data-on="true"] { box-shadow: 0 0 0 2px #fff; }
+.fw .wheel:focus-within { box-shadow: 0 0 0 2px var(--ours); }
+.fw .wheel input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.fw details > summary { cursor: pointer; list-style: none; color: var(--text); }
+.fw details > summary::-webkit-details-marker { display: none; }
+.fw details > summary::before { content: "+ "; color: var(--hl, var(--ours)); }
+.fw details[open] > summary::before { content: "− "; }
+.fw-now { flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: 14px 28px !important; border-color: color-mix(in srgb, var(--hl) 55%, transparent) !important; background: linear-gradient(100deg, color-mix(in srgb, var(--hl) 16%, transparent), transparent 65%), var(--panel) !important; }
+.fw-now-text { flex: 1 1 380px; min-width: 0; }
+.fw-now-text p:last-child { margin: 6px 0 0; color: #c9d2ce; }
+.fw-now-stat { flex: 0 1 300px; min-width: 200px; }
+.fw-now-stat > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.fw-now-stat span:first-child { font: 700 40px/1 var(--display); }
+.fw-admin { --hl: #ff6b6b; border-color: #4a2224 !important; background: linear-gradient(180deg, rgba(255, 77, 77, 0.07), transparent 70%) !important; }
+.fw-orders { flex: 1 1 260px; min-width: 0; font: 15px var(--mono); }
+.fw-edit { border: 1px dashed #7a6330; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.fw-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px; margin-top: 12px; }
+.fw-card { border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 6%, #030605); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.fw-card .lab { width: 5.5em; }
+.fw-card .val { width: 6em; white-space: nowrap; color: var(--text); }
+.fw-dot { flex: none; width: 14px; height: 14px; background: var(--c); box-shadow: 0 0 8px var(--c); }
+.fw-add { min-height: 120px !important; justify-content: center; border-style: dashed !important; letter-spacing: 0.2em !important; }
+.fw-msg { margin: 0; color: #ff8a8a; font: 14px var(--mono); }
+.fw-msg.ok { color: var(--ours); }
+.fw-map { padding: 10px; background: radial-gradient(circle at 50% 50%, #04110a, #000 70%) !important; }
+.fw-map svg { display: block; width: 100%; max-width: 860px; margin: 0 auto; font-family: var(--mono); user-select: none; -webkit-tap-highlight-color: transparent; }
+.fw-compass { font-size: 16px; fill: #4ef08a; fill-opacity: 0.55; letter-spacing: 2px; text-anchor: middle; dominant-baseline: middle; }
+.fw-arc { font-size: 20px; letter-spacing: 3px; stroke: #000; stroke-width: 4px; paint-order: stroke; }
+.fw-hq { font-size: 16px; letter-spacing: 5px; text-anchor: middle; stroke: #000; stroke-width: 5px; paint-order: stroke; pointer-events: none; }
+.fw-mark { font-size: 17px; letter-spacing: 2px; text-anchor: middle; stroke: #000; stroke-width: 5px; paint-order: stroke; }
+.fw-count { font-size: 16px; text-anchor: middle; }
+.fw-node { cursor: pointer; outline: none; }
+.fw-node:hover path, .fw-node:focus-visible path { filter: brightness(1.6); }
+.fw-hint { margin: 0; color: #b7c2bd; font-size: 15px; }
+.fw-amt { padding: 8px 10px; border: 1px solid var(--rule); background: #020504; }
+.fw-log { gap: 6px !important; }
+.fw-log p:not(.k) { margin: 0; font: 14px/1.5 var(--mono); }
+.fw-log p span { display: inline-block; width: 9.5em; color: #5d6b65; }
+.fw-foot { text-align: right; }
+.fw-help-btn { margin-top: 10px; }
+.fw .chip { min-height: 36px; padding: 0 10px; font-size: 12px; }
+.fw-more { border-top: 1px solid color-mix(in srgb, var(--c) 35%, transparent); padding-top: 8px; }
+.fw-more > summary, .fw-fine > summary { cursor: pointer; }
+.fw-sub { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding: 10px; border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); background: #030605; }
+.fw-auto-text { margin: 0; color: #c9d2ce; font-size: 15px; line-height: 1.4; }
+.fw textarea.txt { width: 100%; box-sizing: border-box; background: #030605; color: var(--text); border: 1px solid var(--rule-hi); font: 15px/1.45 var(--sans, inherit); padding: 8px 10px; resize: vertical; }
+.fw-badge { font: 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 8px; border: 1px solid var(--c); color: var(--c); }
+.fw-bio { margin: 0; color: #d6dedb; line-height: 1.5; white-space: normal; }
+.fw-dot.big { width: 18px; height: 18px; }
+.fw-shield-ico.lg { width: 40px; height: 48px; margin-right: 12px; color: var(--c); filter: drop-shadow(0 0 6px var(--c)); }
+.fw-arc { cursor: pointer; }
+.fw-arc:hover, .fw-arc:focus { stroke: #fff; stroke-width: 1px; outline: none; }
+.fw-time .row { flex-wrap: nowrap; }
+.fw-time input[type=range] { flex: 1 1 auto; min-width: 80px; }
+.fw-time.on { border-color: color-mix(in srgb, #ffd27a 60%, transparent) !important; }
+.fw-sched .row { flex-wrap: wrap; }
+.fw-sched input[type=datetime-local] { flex: 0 1 220px; color-scheme: dark; }
+.fw-shield-ico { width: 20px; height: 24px; flex: none; margin-right: 8px; color: var(--c, currentColor); vertical-align: middle; }
+.fw-shield-ico.sm { width: 14px; height: 17px; margin-right: 6px; color: inherit; }
+.fw-help { gap: 12px !important; border-color: color-mix(in srgb, var(--acc, var(--ours)) 45%, transparent) !important; }
+.fw-help-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px 22px; }
+.fw-help-list li { display: flex; gap: 12px; align-items: flex-start; }
+.fw-help-list .h { margin: 0 0 4px; font-size: 16px; }
+.fw-help-list p { margin: 0; color: #c9d2ce; line-height: 1.45; }
+.fw-help-n { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--acc, var(--ours)); color: var(--acc, var(--ours)); font: 14px var(--mono); }
+.fw-sign p:not(.k) { margin: 0; }
+.fw-plan { border: 1px dashed #7a3a3a; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.fw-plan-row { font: 15px var(--mono); }
+.fw-plan-row > span:not(.fw-dot) { flex: 1 1 140px; }
+.fw .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.fw-pw { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.fw-pw-name { flex: 1 1 160px; font: 15px var(--mono); }
+.fw .alarm { animation: fw-alarm 1.4s ease-in-out infinite; }
+@keyframes fw-alarm { 50% { border-color: transparent; } }
+.fw .ping, .fw-sleep .ping { animation: fw-ping 1.1s ease-in-out infinite; }
+@keyframes fw-ping { 50% { opacity: 0.3; } }
+.fw .flow, .fw-sleep .flow { animation: fw-flow 1.2s linear infinite; }
+@keyframes fw-flow { to { stroke-dashoffset: -14; } }
+@media (max-width: 640px) { .fw .h { font-size: 21px; } .fw .pad { padding: 12px; } .fw-log p span { display: block; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .fw .alarm, .fw .ping, .fw .flow, .fw-sleep .ping, .fw-sleep .flow { animation: none; } }
+/* Sleep mode: the map zoomed in on one node, with a loop around it, to leave on screen */
+html.fw-dozing { overflow: hidden; }
+html.fw-dozing body > :not(.fw-sleep) { visibility: hidden; } /* the page underneath stops drawing its own animations */
+.fw-sleep { position: fixed; inset: 0; z-index: 1000; background: #000; cursor: none; outline: none; animation: fw-sleep-in 1.2s ease-out; }
+.fw-sleep > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fw-sleep > svg { opacity: 0.8; }
+.fw-sl-base { will-change: transform; } /* its own layer, so the live layer above never repaints it */
+.fw-sleep-map * { pointer-events: none; } /* the map stays live: attacks ping, front lines flow */
+.fw-sleep-loop { position: absolute; left: 50%; top: 50%; translate: -50% -50%; color: var(--doze, #4ef08a); pointer-events: none; }
+.fw-sleep-loop > * { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
+.fw-sl-glow { border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--doze, #4ef08a) 24%, transparent), transparent 70%); will-change: auto; }
+.fw-sl-cw, .fw-sl-ccw { animation: fw-sl-spin linear infinite; }
+.fw-sl-ccw { animation-direction: reverse; }
+.fw-sl-pulse { animation: fw-sl-pulse 4.4s cubic-bezier(.2,.6,.4,1) infinite; will-change: transform, opacity; }
+@keyframes fw-sl-spin { to { transform: rotate(360deg); } }
+@keyframes fw-sl-pulse { from { transform: scale(0.1); opacity: 0.85; } to { transform: scale(1); opacity: 0; } }
+.fw-sleep::after { content: ""; position: absolute; inset: 0; pointer-events: none; will-change: transform; background: radial-gradient(circle at center, transparent 35%, #000 92%), repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 1px, transparent 1px 3px); }
+.fw-sleep-info { position: absolute; left: 28px; bottom: 26px; z-index: 1; display: flex; flex-direction: column; gap: 4px; font: 14px/1.4 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: #9fb3a6; }
+.fw-sleep-info b { font: 700 30px/1.1 var(--display); letter-spacing: 0.04em; color: var(--doze, #4ef08a); text-shadow: 0 0 12px var(--doze, #4ef08a); }
+.fw-sleep-clock { position: absolute; right: 28px; bottom: 22px; z-index: 1; margin: 0; font: 700 44px/1 var(--display); letter-spacing: 0.06em; color: var(--doze, #4ef08a); opacity: 0.8; }
+.fw-sleep-hint { position: absolute; top: 18px; left: 0; right: 0; z-index: 1; margin: 0; text-align: center; font: 12px var(--mono); letter-spacing: 0.3em; text-transform: uppercase; color: #6f8277; animation: fw-sleep-hint 5s ease-out forwards; }
+@keyframes fw-sleep-in { from { opacity: 0; } }
+@keyframes fw-sleep-hint { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 640px) { .fw-sleep-info { left: 16px; bottom: 70px; } .fw-sleep-info b { font-size: 24px; } .fw-sleep-clock { right: 16px; bottom: 18px; font-size: 32px; } }
+@media (prefers-reduced-motion: reduce) { .fw-sleep, .fw-sleep-hint, .fw-sleep-loop * { animation: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .candle > div:first-child::before, .candle::after, .glitch-in, a.today:hover .art img, a.song:hover .art img, h1.glitching, h1.glitching::before, h1.glitching::after { animation: none; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <img src="uplink.png?v=2" alt="">
+  <div><h1 data-text="Outer Heaven">Outer Heaven</h1><p class="unit">Remnant Division</p></div>
+  <nav aria-label="Outer Heaven"><a href="../ccn/">Server site</a><a href="https://discord.gg/By6V7quSFK">Join the Discord</a></nav>
+</div></header>
+<div class="orders idle" id="orders"></div>
+<nav class="tabs" aria-label="Pages"><div class="wrap"><a href="#" id="tab-board">Notices</a><a href="#war" id="tab-war">War</a><a href="#projects" id="tab-projects">Projects</a><a href="#songs" id="tab-songs">Song of the Day</a><a href="#lore" id="tab-lore">Lore</a><a href="#nullroute" id="tab-game">Null Route</a></div></nav>
+<div id="board">
+  <section class="notice" id="notice" hidden></section>
+  <main class="wrap" id="feed"><p class="note">Loading…</p></main>
+</div>
+<main class="wrap" id="project-list" hidden><p class="note">Loading…</p></main>
+<main class="wrap" id="song-list" hidden><p class="note">Loading…</p></main>
+<main class="wrap" id="lore-list" hidden><p class="note">Loading…</p></main>
+<main class="wrap" id="game-box" hidden><p class="note">Loading…</p></main>
+<main class="wrap" id="war-box" hidden><p class="note">Loading…</p></main>
+<footer class="wrap">Made by <a href="https://remnantactual.github.io/">Remnant Actual</a></footer>
+<noscript><p class="note wrap">This page needs JavaScript turned on.</p></noscript>
+
+<script>
+// Posts are this repo's open issues. Only issues opened by AUTHOR are shown, so
+// other people can't post here. A title of "Notice" or "Notice: ..." goes in the banner.
+const REPO = "RemnantActual/MessageBoard";
+const AUTHOR = "RemnantActual";
+const CACHE = "oh-board-8";
+// Scrolls under the header while no order is active.
+const IDLE_TEXT = ["Outer Heaven", "Remnant Division", "Uplink established", "No active orders", "Stand by", "No one left behind"];
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const NOTICE = /^\s*notice\s*(?::|$)\s*/i;
+const LORE = /^\s*lore\s*:\s*/i; // "Lore: Title" goes on the Lore tab
+// "Project: Title" goes on the Projects tab, "Order: Title" in the scrolling bar.
+// Hidden lines in the post set its status and, if it has one, its deadline.
+const JOB = /^\s*(project|order)\s*:\s*/i;
+// "Front: Terminids" (or Automatons, Illuminate) gives the whole board that faction's colours while it's open.
+// An active order with <!-- front: NAME --> does the same while it lasts, and wins over a Front post.
+// ?front=NAME in the address previews one (?front=none turns it off) without changing anything for anyone else.
+const FRONT = /^\s*front\s*(?::|$)\s*/i;
+const FACTIONS = ["terminids", "automatons", "illuminate"];
+const STATUS = { active: "Active", planned: "Planned", paused: "On hold", done: "Done" };
+// CCN keeps the songs in one issue per year, one JSON line each:
+// [date, YouTube id, title, artist, id, caption]
+const SONGS = /^Songs \d{4}$/;
+const day = (iso) => `<time datetime="${esc(iso)}">${new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}</time>`;
+// A deadline is a day, or an exact time (UTC) on orders from CCN. A day runs to its end.
+const dueAt = (due) => new Date(due.length > 10 ? due : `${due}T23:59:59`);
+const dueText = (due) => (due.length > 10
+  ? `<time datetime="${esc(due)}">${dueAt(due).toLocaleString(undefined, { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</time>`
+  : day(`${due}T12:00`));
+
+// The hourly job (scripts/tick.js) saves the posts here, so most visits never touch GitHub's API,
+// which allows only 60 loads an hour. If the file is missing or more than two hours old, the API it is.
+async function savedIssues() {
+  try {
+    const res = await fetch("data/board.json", { cache: "no-cache" });
+    if (!res.ok) return null;
+    const saved = await res.json();
+    return Date.now() - new Date(saved.at) < 2 * 3600000 ? saved.issues : null;
+  } catch { return null; }
+}
+async function load() {
+  // The "full" media type returns each post rendered and sanitised by GitHub, plus
+  // the original text, whose hidden lines hold the banner colour, look and date.
+  let issues = await savedIssues();
+  if (!issues) {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/issues?state=open&creator=${AUTHOR}&per_page=100`, {
+      headers: { Accept: "application/vnd.github.full+json" }
+    });
+    if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
+    issues = await res.json();
+  }
+  // "War YYYY-MM" issues are the war's log, written by CCN: data, not posts.
+  issues = issues.filter((i) => !i.pull_request && i.user.login === AUTHOR && i.title.trim() !== "War moves");
+  const songs = issues.filter((i) => SONGS.test(i.title))
+    .flatMap((i) => i.body.match(/^\[.*\]$/gm) ?? [])
+    .map((line) => JSON.parse(line))
+    .sort((a, b) => b[0].localeCompare(a[0])); // stable, so same-day order is kept
+  const all = issues.filter((i) => !SONGS.test(i.title)).map((i) => ({ id: i.number, title: i.title, html: i.body_html || "", color: i.body?.match(/^<!-- color: (purple|blue|green|gold|orange|red|grey) -->/)?.[1], look: i.body?.match(/<!-- look: (signal|horizon|candle|terminal|breach|halo|directive|token|glyph) -->/)?.[1], at: i.body?.match(/<!-- date: (\d{4}-\d\d-\d\d) -->/)?.[1].concat("T12:00") ?? i.created_at, status: i.body?.match(/<!-- status: (active|planned|paused|done) -->/)?.[1] ?? "active", due: i.body?.match(/<!-- due: (\d{4}-\d\d-\d\d(?:T\d\d:\d\dZ)?) -->/)?.[1], front: i.body?.match(/<!-- front: (terminids|automatons|illuminate) -->/)?.[1] }))
+    .sort((a, b) => new Date(b.at) - new Date(a.at));
+  const fronts = all.filter((p) => FRONT.test(p.title)).map((p) => p.front ?? p.title.toLowerCase().match(/terminids|automatons|illuminate/)?.[0]).filter(Boolean);
+  return { fronts, posts: all.filter((p) => !LORE.test(p.title) && !JOB.test(p.title) && !FRONT.test(p.title)), jobs: all.filter((p) => JOB.test(p.title)), lore: all.filter((p) => LORE.test(p.title)).reverse(), songs };
+}
+
+// Turns video, music and picture links in a post into players. A bare link is
+// replaced; a link with its own words stays, with the player under its paragraph.
+function playerFor(href) {
+  let url;
+  try { url = new URL(href); } catch { return null; }
+  if (url.protocol !== "https:") return null;
+  const host = url.hostname.replace(/^(www|m|music)\./, "");
+  const path = url.pathname;
+  const frame = (src, cls = "") => ({ src, cls });
+  let m;
+
+  if (host === "youtu.be" || host === "youtube.com") {
+    const id = host === "youtu.be" ? path.slice(1).split("/")[0] : url.searchParams.get("v") || path.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1];
+    if (!/^[\w-]{11}$/.test(id ?? "")) return null;
+    const [, h, min, sec] = (url.searchParams.get("t") || url.searchParams.get("start") || "").match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/) ?? [];
+    const start = (h | 0) * 3600 + (min | 0) * 60 + (sec | 0);
+    return { ...frame(`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1${start ? `&start=${start}` : ""}`, path.startsWith("/shorts/") ? "tall" : ""), thumb: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` };
+  }
+  if (host === "vimeo.com" && (m = path.match(/^\/(\d+)(?:\/(\w+))?\/?$/))) return frame(`https://player.vimeo.com/video/${m[1]}?dnt=1${m[2] ? `&h=${m[2]}` : ""}`);
+  if (host === "streamable.com" && (m = path.match(/^\/(\w+)\/?$/))) return frame(`https://streamable.com/e/${m[1]}`);
+  if (host === "tiktok.com" && (m = path.match(/^\/@[^/]+\/video\/(\d+)/))) return frame(`https://www.tiktok.com/embed/v2/${m[1]}`, "tiktok");
+  if (host === "open.spotify.com" && (m = path.match(/^\/(?:intl-\w+\/)?(track|album|playlist|episode|show)\/(\w+)/))) return frame(`https://open.spotify.com/embed/${m[1]}/${m[2]}`, "strip");
+  if (/\.(mp4|webm|mov|m4v)$/i.test(path)) return { file: "video" };
+  if (/\.(mp3|ogg|wav|m4a)$/i.test(path)) return { file: "audio" };
+  if (/\.(png|jpe?g|gif|webp|avif)$/i.test(path) && host !== "github.com") return { file: "img" };
+  return null;
+}
+
+// One thing plays at a time: opening a player closes the one before it.
+let closePlayer = null;
+function openPlayer(p, title, onClose) {
+  closePlayer?.();
+  const box = document.createElement("div");
+  box.className = `embed ${p.cls}`;
+  box.append(frameFor(p, title, "eager"));
+  closePlayer = () => { closePlayer = null; onClose(box); };
+  return box;
+}
+function frameFor(p, title, loading) {
+  const f = document.createElement("iframe");
+  return Object.assign(f, { loading, src: p.src, title, allow: "autoplay; encrypted-media; fullscreen; picture-in-picture", referrerPolicy: "strict-origin-when-cross-origin" });
+}
+
+function embedLinks(root) {
+  for (const body of root.querySelectorAll(".body")) {
+    const last = new Map(); // so several links in one paragraph keep their order
+    for (const a of body.querySelectorAll("a[href]")) {
+      const p = a.querySelector("img") ? null : playerFor(a.href);
+      if (!p) continue;
+      const text = a.textContent.trim();
+      const bare = /^https?:\/\//.test(text);
+      const label = bare ? "video" : text;
+      let el;
+      if (p.file) {
+        el = document.createElement(p.file);
+        el.className = "file";
+        if (p.file === "img") Object.assign(el, { alt: bare ? "" : text, loading: "lazy" });
+        else Object.assign(el, { controls: true, preload: "metadata", playsInline: true });
+        el.src = a.href;
+      } else if (p.thumb) {
+        // Only the picture loads until somebody presses play.
+        el = document.createElement("button");
+        el.type = "button";
+        el.setAttribute("aria-label", `Play ${label}`);
+        const img = Object.assign(document.createElement("img"), { src: p.thumb.replace("hqdefault", "maxresdefault"), alt: "", loading: "lazy" });
+        // Not every video has the big picture. YouTube sends a 120px blank instead.
+        img.addEventListener("load", () => { if (img.naturalWidth <= 120) img.src = p.thumb; }, { once: true });
+        el.append(img);
+        el.addEventListener("click", () => {
+          const box = openPlayer(p, label, (b) => b.replaceWith(el));
+          el.replaceWith(box);
+          box.firstChild.focus();
+        });
+        el.className = `embed ${p.cls}`;
+      } else {
+        el = document.createElement("div");
+        el.className = `embed ${p.cls}`;
+        el.append(frameFor(p, label, "lazy"));
+      }
+      let block = a;
+      while (block.parentElement !== body) block = block.parentElement;
+      (last.get(block) ?? block).after(el);
+      last.set(block, el);
+      if (bare) {
+        if (a.nextSibling?.nodeName === "BR") a.nextSibling.remove();
+        else if (a.previousSibling?.nodeName === "BR") a.previousSibling.remove();
+        a.remove();
+      }
+    }
+    for (const block of last.keys()) if (!block.textContent.trim() && !block.querySelector?.("img, video")) block.remove();
+  }
+}
+// Reloading the posts would cut off whatever is playing.
+const isPlaying = () => Boolean(document.querySelector(".embed iframe[src*='autoplay=1']")) || [...document.querySelectorAll("video, audio")].some((m) => !m.paused);
+
+function renderSongs(songs) {
+  const box = document.getElementById("song-list");
+  if (!songs.length) return void (box.innerHTML = `<p class="note">No songs yet.</p>`);
+  const local = (d, options) => new Date(`${d}T12:00`).toLocaleDateString(undefined, options);
+  const art = (id) => (id ? `<span class="art"><img src="https://i.ytimg.com/vi/${esc(id)}/mqdefault.jpg" alt="" loading="lazy"></span>` : `<span class="art"></span>`);
+  // No id means the video has been taken off YouTube, so there's nothing to open.
+  const link = (id, cls, html) => (id
+    ? `<a class="${cls}" href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener">${html}</a>`
+    : `<div class="${cls}">${html}</div>`);
+  const caption = (text) => (text ? `<p class="caption">${esc(text)}</p>` : "");
+
+  const [first, ...rest] = songs;
+  const now = new Date();
+  const isToday = new Date(`${first[0]}T12:00`).toDateString() === now.toDateString();
+  let html = `<p class="label">Song of the Day</p>` + link(first[1], "today", `${art(first[1])}<div><p class="when">${isToday ? "Today" : local(first[0], { weekday: "long", day: "numeric", month: "long" })}</p>
+    <h2>${esc(first[2])}</h2><p>${esc(first[3])}</p></div>`) + caption(first[5]);
+  let month = "";
+  for (const [date, id, title, artist, , text] of rest) {
+    if (date.slice(0, 7) !== month) {
+      html += `${month ? "</ul>" : ""}<h2 class="month">${local(date, { month: "long", year: "numeric" })}</h2><ul class="songs">`;
+      month = date.slice(0, 7);
+    }
+    html += `<li>${link(id, "song", `${art(id)}<span><b>${esc(title)}</b><small>${esc(artist)}</small></span><time datetime="${esc(date)}">${local(date, { day: "numeric", month: "short" })}</time>`)}${caption(text)}</li>`;
+  }
+  box.innerHTML = html + (month ? "</ul>" : "");
+  for (const a of box.querySelectorAll("a.today, a.song")) playOnClick(a);
+}
+// Press a song to play it here, press it again to close it. Opening it in a new
+// tab still goes to YouTube.
+function playOnClick(a) {
+  const p = playerFor(a.href);
+  if (!p) return;
+  a.setAttribute("aria-expanded", "false");
+  a.addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (a.getAttribute("aria-expanded") === "true") return closePlayer();
+    const player = openPlayer(p, a.querySelector("h2, b").textContent, (b) => { b.remove(); a.setAttribute("aria-expanded", "false"); });
+    if (a.matches(".today")) a.before(player); else a.after(player);
+    a.setAttribute("aria-expanded", "true");
+    player.scrollIntoView({ block: "nearest" });
+  });
+}
+
+let shownTab = null;
+function showTab() {
+  const now = location.hash === "#songs" ? "songs" : /^#war(\/.*)?$/.test(location.hash) ? "war" : location.hash === "#nullroute" ? "game" : /^#project(s|-\d+)$/.test(location.hash) ? "projects" : /^#lore(-\d+)?$/.test(location.hash) ? "lore" : "board";
+  for (const [tab, box] of [["board", "board"], ["war", "war-box"], ["projects", "project-list"], ["songs", "song-list"], ["lore", "lore-list"], ["game", "game-box"]]) {
+    document.getElementById(box).hidden = tab !== now;
+    document.getElementById(`tab-${tab}`).setAttribute("aria-current", tab === now ? "page" : "false");
+  }
+  // Switching tabs glitches the new one in; opening the page doesn't.
+  const box = document.getElementById({ board: "board", war: "war-box", projects: "project-list", songs: "song-list", lore: "lore-list", game: "game-box" }[now]);
+  // The game is only fetched the first time its tab opens, and it pauses when you leave.
+  if (now === "game") {
+    if (window.NullRoute) NullRoute.show();
+    else if (!document.getElementById("nr-script")) {
+      const s = document.createElement("script");
+      s.id = "nr-script"; s.src = "nullroute.js?v=3";
+      s.onload = () => { if (shownTab === "game") NullRoute.show(); };
+      s.onerror = () => { s.remove(); box.innerHTML = '<p class="note">The game didn\'t load. Check your connection and open the tab again.</p>'; };
+      document.head.append(s);
+    }
+  } else if (window.NullRoute) NullRoute.hide();
+  if (now === "war") showWar();
+  // On a phone the tab row slides sideways, so bring the open tab into view.
+  const row = document.querySelector(".tabs .wrap"), link = document.getElementById(`tab-${now}`);
+  if (row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, link.offsetLeft - row.offsetLeft - (row.clientWidth - link.offsetWidth) / 2);
+  if (shownTab && shownTab !== now && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    box.classList.remove("glitch-in");
+    void box.offsetWidth;
+    box.classList.add("glitch-in");
+  }
+  shownTab = now;
+  document.title = `Outer Heaven · ${{ board: "Announcements", war: "War", projects: "Projects", songs: "Song of the Day", lore: "Lore", game: "Null Route" }[now]}`;
+}
+addEventListener("hashchange", () => {
+  showTab();
+  if (["#projects", "#songs", "#lore", "#nullroute"].includes(location.hash) || /^#war(\/.*)?$/.test(location.hash)) scrollTo(0, 0);
+  else openLinked();
+});
+showTab();
+document.addEventListener("animationend", (e) => e.target.classList.remove("glitch-in"));
+
+// The name glitches as the page opens, then now and then (every 5 to 11 seconds) while the page is in view,
+// and whenever you tap it. Nothing moves for people who've asked their device for less motion.
+{
+  const name = document.querySelector("h1[data-text]");
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const glitch = () => {
+      name.classList.remove("glitching");
+      void name.offsetWidth;
+      name.classList.add("glitching");
+    };
+    name.addEventListener("animationend", (e) => { if (e.target === name) name.classList.remove("glitching"); });
+    name.addEventListener("click", glitch);
+    let timer = 0;
+    const again = () => { clearTimeout(timer); timer = setTimeout(() => { glitch(); again(); }, 5000 + Math.random() * 6000); };
+    document.addEventListener("visibilitychange", () => document.hidden ? clearTimeout(timer) : again());
+    setTimeout(glitch, 500);
+    again();
+  }
+}
+
+// Links to one post or lore entry: #post-N, #project-N, #lore-N. The browser can't find them
+// itself, as they aren't there yet when the page opens.
+function openLinked() {
+  const target = /^#(post|project|lore)-\d+$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+  if (!target) return;
+  for (let fold = target.closest("details"); fold; fold = fold.parentElement.closest("details")) fold.open = true;
+  target.scrollIntoView();
+}
+
+// Newest first, with anything done folded away at the end.
+function renderProjects(jobs) {
+  const box = document.getElementById("project-list");
+  const projects = jobs.filter((p) => /^\s*project/i.test(p.title));
+  const was = new Set([...box.querySelectorAll("details[open]")].map((d) => d.id)); // keep your place on a refresh
+  const fold = (id) => `id="${id}"${was.has(id) ? " open" : ""}`;
+  const row = (p) => `<div class="hud"><details class="job" ${fold(`project-${p.id}`)}><summary><h3>${esc(p.title.replace(JOB, ""))}</h3>
+    <span class="state"><b class="${p.status}">${STATUS[p.status]}</b>${p.due && p.status !== "done" ? ` · Due ${dueText(p.due)}` : ""}</span></summary>${p.html ? `<div class="body">${p.html}</div>` : ""}</details></div>`;
+  const order = Object.keys(STATUS);
+  const current = projects.filter((p) => p.status !== "done").sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
+  const done = projects.filter((p) => p.status === "done");
+  box.innerHTML = `<p class="label">Projects <small>${current.length}</small></p>` + (current.map(row).join("") || `<p class="note">No active projects.</p>`) +
+    (done.length ? `<details ${fold("done-projects")}><summary>Done (${done.length})</summary>${done.map(row).join("")}</details>` : "");
+  // Folding one away stops whatever is playing inside it.
+  for (const d of box.querySelectorAll("details")) d.addEventListener("toggle", () => {
+    if (d.open) return;
+    for (const m of d.querySelectorAll("video, audio")) m.pause();
+    if (d.querySelector(".embed iframe[src*='autoplay=1']")) closePlayer?.();
+  });
+}
+
+// An order has the bar while it's active and its deadline hasn't passed.
+const bar = document.getElementById("orders");
+let barText = "", barTimer, moving, barSize, copyWidth = 0;
+document.fonts?.ready.then(() => fillBar());
+const activeOrders = (jobs) => jobs.filter((p) => /^\s*order/i.test(p.title) && p.status === "active" && !(p.due && dueAt(p.due) <= new Date()));
+function renderOrders(jobs) {
+  const orders = activeOrders(jobs);
+  applyFront(pickFront(orders));
+  // Takes an order down the moment its time is up, on a page that's still open.
+  const next = Math.min(...orders.filter((p) => p.due).map((p) => dueAt(p.due) - Date.now()));
+  clearTimeout(barTimer);
+  if (next < 86400000) barTimer = setTimeout(() => renderOrders(jobs), next + 500);
+  const plain = (html) => [...new DOMParser().parseFromString(html, "text/html").body.children].map((el) => el.textContent.replace(/\s+/g, " ").trim()).filter(Boolean).join(" · ");
+  const text = orders.map((p) => [`<b>Order: ${esc(p.title.replace(JOB, ""))}</b>`, esc(plain(p.html)), p.due && `Due ${dueText(p.due)}`].filter(Boolean).join(" · ")).join(" &nbsp;//&nbsp; ") || [...IDLE_TEXT.map(esc), ""].join(" &nbsp;//&nbsp; ");
+  bar.className = `orders ${!orders.length ? "idle" : orders[0].color ? `tint ${orders[0].color}` : ""}`;
+  if (text === barText) return; // a refresh doesn't restart the scroll
+  barText = text;
+  moving?.cancel(); // new text starts from the beginning
+  moving = null;
+  bar.innerHTML = `<span><span>${text}</span></span>`;
+  fillBar();
+  // Measured again if the text changes size after it's drawn, like when a font loads.
+  if (window.ResizeObserver) {
+    barSize ??= new ResizeObserver(([e]) => { if (Math.abs(e.target.getBoundingClientRect().width - copyWidth) > 0.5) fillBar(); });
+    barSize.disconnect();
+    barSize.observe(bar.firstChild.firstChild);
+  }
+}
+// Repeats the text until it covers the screen, then moves along by one copy and starts over.
+function fillBar() {
+  const track = bar.firstChild;
+  if (!track) return;
+  const width = track.firstChild.getBoundingClientRect().width;
+  if (!width) return; // not drawn yet
+  // The text plus one spare copy, so the end of the text never shows a gap before it loops.
+  const copies = Math.ceil(innerWidth / width) + 2;
+  // Nothing changed, like when fonts finish loading in the same size: leave it moving.
+  // Starting it over made the text jump, which read as a flash on iPhones.
+  if (moving && Math.abs(width - copyWidth) < 0.5 && track.children.length >= copies) return;
+  copyWidth = width;
+  while (track.children.length > 1) track.lastChild.remove();
+  while (track.children.length < copies) {
+    const copy = track.firstChild.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    track.append(copy);
+  }
+  // Started from here with plain pixels: iPhones didn't run it as a CSS animation.
+  // It goes slower for people whose device is set to reduce motion.
+  const speed = matchMedia("(prefers-reduced-motion: reduce)").matches ? 35 : 70;
+  const duration = (width / speed) * 1000;
+  // If it was already moving, carry on from the same point instead of jumping back.
+  const old = moving && moving.effect.getTiming().duration;
+  const along = old ? (moving.currentTime % old) / old : 0;
+  moving?.cancel();
+  moving = track.animate([{ transform: "translate3d(0, 0, 0)" }, { transform: `translate3d(${-width}px, 0, 0)` }], { duration, iterations: Infinity });
+  moving.currentTime = along * duration;
+}
+// Phones fire this while scrolling the page too, as the address bar hides; only the width matters.
+let barWidth = innerWidth;
+addEventListener("resize", () => { if (innerWidth !== barWidth) { barWidth = innerWidth; fillBar(); } });
+
+// The faction the board is set to, if any. It recolours the page.
+let standingFronts = [];
+function pickFront(orders) {
+  const asked = new URLSearchParams(location.search).get("front")?.toLowerCase();
+  if (asked) return FACTIONS.includes(asked) ? asked : null;
+  return orders.find((p) => p.front)?.front ?? standingFronts[0] ?? null;
+}
+function applyFront(f) {
+  if (f) document.documentElement.dataset.front = f;
+  else delete document.documentElement.dataset.front;
+}
+
+// Oldest first, so it reads in the order it was written.
+function renderLore(lore) {
+  const box = document.getElementById("lore-list");
+  const open = new Set([...box.querySelectorAll("details[open]")].map((d) => d.id)); // keep your place on a refresh
+  box.innerHTML = (lore.length ? `<p class="label">Lore <small>${lore.length} ${lore.length === 1 ? "entry" : "entries"}</small></p>` : "") + lore.map((p) => `<details class="lore" id="lore-${p.id}"${lore.length === 1 || open.has(`lore-${p.id}`) ? " open" : ""}>
+    <summary>${esc(p.title.replace(LORE, ""))}</summary><div class="body">${p.html}</div></details>`).join("") || `<p class="note">No lore yet.</p>`;
+}
+
+function render({ posts, jobs, songs, lore, fronts = [] }) {
+  standingFronts = fronts;
+  renderSongs(songs);
+  renderProjects(jobs);
+  renderOrders(jobs);
+  renderLore(lore);
+  const notices = posts.filter((p) => NOTICE.test(p.title));
+  const news = posts.filter((p) => !NOTICE.test(p.title));
+  // "Notice: text" with no body uses the title as the message.
+  const tint = (p) => (p.color ? `tint ${p.color}` : "");
+  const bodyHtml = (html) => `<div class="body${html.replace(/<[^>]+>/g, "").length > 240 ? " long" : ""}">${html}</div>`;
+  const noticeHtml = (p) => {
+    const title = esc(p.title.replace(NOTICE, ""));
+    return p.html ? `${title ? `<p class="sub">${title}</p>` : ""}${bodyHtml(p.html)}` : bodyHtml(title);
+  };
+  const banner = document.getElementById("notice");
+  banner.hidden = !notices.length;
+  banner.className = "notice";
+  // The notice's colour marks its edge and label; the panel itself stays see-through.
+  if (notices.length) banner.innerHTML = `<div class="wrap"><div class="hud"><div class="panel ${notices[0].color ?? ""}"><div class="head"><h2>Notice</h2>${day(notices[0].at)}</div>${noticeHtml(notices[0])}</div></div></div>`;
+
+  document.getElementById("feed").innerHTML = (news.length ? `<p class="label">Announcements <small>${news.length}</small></p>` : "") +
+    (news.map((p) => `<article id="post-${p.id}" class="${p.look ?? `hud ${p.color ?? ""}`}"><div class="${p.look ? "" : tint(p)}"><h2>${esc(p.title)}</h2>
+      <a class="stamp" href="#post-${p.id}">${day(p.at)}</a></div>${p.html ? `<div class="body">${p.html}</div>` : ""}</article>`).join("")
+      || `<p class="note">No announcements yet.</p>`) +
+    (notices.length > 1 ? `<details><summary>Earlier notices</summary>${notices.slice(1).map((p) => `<div class="old">${noticeHtml(p)}${day(p.at)}</div>`).join("")}</details>` : "");
+  for (const id of ["notice", "feed", "project-list", "lore-list"]) embedLinks(document.getElementById(id));
+}
+
+async function refresh() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(CACHE)); } catch { /* storage blocked */ }
+  try {
+    const data = await load();
+    render(data);
+    try { localStorage.setItem(CACHE, JSON.stringify(data)); } catch { /* storage blocked */ }
+  } catch {
+    if (saved) render(saved); // GitHub limits visitors to 60 loads an hour
+    else for (const id of ["feed", "project-list", "song-list", "lore-list"]) document.getElementById(id).innerHTML = `<p class="note">Couldn't load this. Try again in a few minutes.</p>`;
+  }
+}
+
+// THE WAR TAB: war/front.js (the rules) and war/front-ui.js (the map) load the first time it opens.
+// #war/G-01 opens it with that node picked, so CCN can link straight to a node from Discord.
+function showWar() {
+  const box = document.getElementById("war-box");
+  const go = () => window.FrontWarUI.show(box, decodeURIComponent(location.hash.slice(5)) || null);
+  if (window.FrontWarUI) return go();
+  if (document.getElementById("fw-script")) return;
+  const add = (id, src, then) => { const s = document.createElement("script"); s.id = id; s.src = src; s.onload = then; s.onerror = () => { s.remove(); box.innerHTML = '<p class="note">The war didn\'t load. Check your connection and open the tab again.</p>'; }; document.head.append(s); };
+  add("fw-rules", "war/front.js?v=9", () => add("fw-script", "war/front-ui.js?v=25", go));
+}
+
+renderOrders([]); // so the bar is there from the start
+refresh().then(openLinked);
+
+// Phones hold on to an old copy of this page after it's been updated. Ask for the
+// newest one, and reload if it isn't this one.
+async function update() {
+  try {
+    const res = await fetch(location.pathname, { cache: "no-cache" });
+    if (!res.ok) return;
+    const newest = (await res.text()).replace(/\r\n/g, "\n");
+    if (["style", "script"].every((tag) => newest.includes(document.querySelector(tag).textContent)) || isPlaying()) return;
+    if (Date.now() - (sessionStorage.getItem("reloaded") ?? 0) < 60000) return; // never loop
+    sessionStorage.setItem("reloaded", Date.now());
+    location.reload();
+  } catch { /* offline or storage blocked */ }
+}
+update();
+// Installed on a phone, the page can stay open for days: reload posts when it's
+// brought back, at most once a minute.
+let last = Date.now();
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || Date.now() - last < 60000 || isPlaying()) return;
+  last = Date.now();
+  refresh();
+  update();
+});
+</script>
+<script src="../hub/hub.js" data-section="board"></script>
+</body>
+</html>

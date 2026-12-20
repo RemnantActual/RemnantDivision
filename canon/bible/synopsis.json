@@ -1,0 +1,2119 @@
+{
+ "overall": {
+  "title": "The storyline, from Creation to Revelation",
+  "paragraphs": [
+   "Genesis opens with God creating the heaven and the earth (Gen 1:1) and making man in his own image, male and female (Gen 1:27). The man and the woman eat from the tree they were told not to eat from and are sent out of the garden of Eden (Gen 3:23). Wickedness fills the earth, a flood follows, and Noah and those with him in the ark are kept alive (Gen 7:23). At Babel the people build a city and a tower, and the LORD confounds their language and scatters them (Gen 11:9).",
+   "God calls Abram to leave his country and promises that in him all families of the earth will be blessed (Gen 12:1; Gen 12:3). The promise passes to Isaac and to Jacob, whose name is changed to Israel (Gen 32:28). Jacob's son Joseph is sold into Egypt by his brothers, rises to rule there, and the whole family comes down to Egypt (Gen 46:6).",
+   "In Exodus the children of Israel are made to serve in Egypt with rigour (Exod 1:13). God speaks to Moses from a burning bush (Exod 3:2), sends plagues on Egypt, and brings the people out through the sea on dry ground (Exod 14:22). At Mount Sinai he gives the ten commandments and the covenant (Exod 20:1-17). Because the people refuse to enter the promised land they wander forty years in the wilderness (Num 14:33), and Moses dies in the land of Moab in sight of it (Deut 34:4-5).",
+   "Joshua leads Israel over the Jordan into Canaan (Josh 1:2), and after him judges deliver the people again and again (Judg 2:16). The people ask Samuel for a king (1Sam 8:5); Saul reigns, then David, to whom God promises that his throne shall be established for ever (2Sam 7:16). Solomon builds the house of the LORD in Jerusalem (1Kgs 6:14). After him the kingdom splits in two (1Kgs 12:19); Israel is carried away to Assyria (2Kgs 17:6), and Babylon burns Jerusalem and its temple and carries Judah into exile (2Kgs 25:9-11).",
+   "Prophets such as Isaiah, Jeremiah and Ezekiel warn of this judgment and also promise restoration and a new covenant (Jer 31:31). Cyrus king of Persia proclaims that the house of the LORD be rebuilt (Ezra 1:2); exiles return, the temple is finished (Ezra 6:15), and the walls of Jerusalem are rebuilt under Nehemiah (Neh 6:15). Alongside the history stand books of poetry and wisdom: the Psalms, Proverbs, Job, Ecclesiastes and the Song of Solomon.",
+   "The Gospels tell of Jesus, born in Bethlehem of Judaea (Matt 2:1), baptized by John (Mark 1:9), who preaches that the kingdom of God is at hand (Mark 1:15), heals the sick and teaches in parables. He is crucified in Jerusalem under Pontius Pilate (Matt 27:2; Matt 27:35), and on the first day of the week the women are told “He is not here: for he is risen” (Matt 28:6).",
+   "Acts tells how the Holy Ghost comes on the disciples at Pentecost (Acts 2:1-4) and how the apostles' preaching spreads from Jerusalem to Judaea, Samaria and beyond (Acts 1:8). Saul, a persecutor, is turned on the road to Damascus (Acts 9:3-6) and as Paul carries the message to the Gentiles, ending in Rome (Acts 28:30-31). Letters from Paul and others to churches and individuals follow.",
+   "The Bible closes with the Revelation given to John on the isle of Patmos (Rev 1:9): visions of the throne of God and the Lamb, judgments, the beast and the fall of Babylon (Rev 18:2), and finally a new heaven and a new earth, where God wipes away all tears (Rev 21:1; Rev 21:4). It ends with the words “Surely I come quickly” (Rev 22:20)."
+  ],
+  "refs": [
+   "Gen.1.1",
+   "Gen.1.27",
+   "Gen.3.23",
+   "Gen.7.23",
+   "Gen.11.9",
+   "Gen.12.1",
+   "Gen.12.3",
+   "Gen.32.28",
+   "Gen.46.6",
+   "Exod.1.13",
+   "Exod.3.2",
+   "Exod.14.22",
+   "Exod.20.3",
+   "Num.14.33",
+   "Deut.34.5",
+   "Josh.1.2",
+   "Judg.2.16",
+   "1Sam.8.5",
+   "2Sam.7.16",
+   "1Kgs.6.14",
+   "1Kgs.12.19",
+   "2Kgs.17.6",
+   "2Kgs.25.9",
+   "Jer.31.31",
+   "Ezra.1.2",
+   "Ezra.6.15",
+   "Neh.6.15",
+   "Matt.2.1",
+   "Mark.1.9",
+   "Mark.1.15",
+   "Matt.27.2",
+   "Matt.27.35",
+   "Matt.28.6",
+   "Acts.2.1",
+   "Acts.1.8",
+   "Acts.9.3",
+   "Acts.28.31",
+   "Rev.1.9",
+   "Rev.18.2",
+   "Rev.21.1",
+   "Rev.21.4",
+   "Rev.22.20"
+  ]
+ },
+ "books": {
+  "Gen": {
+   "summary": "Genesis opens with God creating the heaven and the earth (Gen 1:1) and follows humankind from the garden of Eden through the flood to the tower of Babel (Gen 11:9). From chapter 12 it follows one family: God calls Abram and promises to make of him a great nation (Gen 12:2), and the promise passes to Isaac and to Jacob, whose name becomes Israel (Gen 32:28). It ends with Jacob's son Joseph ruling in Egypt and Israel's family settled in the land of Goshen (Gen 47:27).",
+   "sections": [
+    {
+     "range": "Gen.1-Gen.11",
+     "label": "Creation, the fall, the flood and Babel"
+    },
+    {
+     "range": "Gen.12-Gen.24",
+     "label": "Abraham"
+    },
+    {
+     "range": "Gen.25-Gen.36",
+     "label": "Isaac, Jacob and Esau"
+    },
+    {
+     "range": "Gen.37-Gen.50",
+     "label": "Joseph"
+    }
+   ],
+   "people": [
+    "Adam",
+    "Eve",
+    "Cain",
+    "Abel",
+    "Noah",
+    "Abraham",
+    "Sarah",
+    "Lot",
+    "Isaac",
+    "Rebekah",
+    "Jacob",
+    "Esau",
+    "Rachel",
+    "Joseph"
+   ],
+   "refs": [
+    "Gen.1.1",
+    "Gen.11.9",
+    "Gen.12.2",
+    "Gen.32.28",
+    "Gen.47.27"
+   ]
+  },
+  "Exod": {
+   "summary": "The children of Israel multiply in Egypt and are made to serve with rigour (Exod 1:13). God speaks to Moses out of a burning bush (Exod 3:2), sends plagues on Egypt, and brings the people through the sea on dry ground (Exod 14:22). At Mount Sinai he gives the ten commandments and the laws of the covenant (Exod 20:1-17); after the golden calf (Exod 32:4) the tabernacle is built and the glory of the LORD fills it (Exod 40:34).",
+   "sections": [
+    {
+     "range": "Exod.1-Exod.15",
+     "label": "Slavery and deliverance from Egypt"
+    },
+    {
+     "range": "Exod.16-Exod.18",
+     "label": "Journey to Sinai"
+    },
+    {
+     "range": "Exod.19-Exod.24",
+     "label": "The covenant at Sinai"
+    },
+    {
+     "range": "Exod.25-Exod.31",
+     "label": "Instructions for the tabernacle"
+    },
+    {
+     "range": "Exod.32-Exod.34",
+     "label": "The golden calf"
+    },
+    {
+     "range": "Exod.35-Exod.40",
+     "label": "The tabernacle built"
+    }
+   ],
+   "people": [
+    "Moses",
+    "Aaron",
+    "Miriam",
+    "Pharaoh",
+    "Jethro",
+    "Joshua"
+   ],
+   "refs": [
+    "Exod.1.13",
+    "Exod.3.2",
+    "Exod.14.22",
+    "Exod.20.3",
+    "Exod.32.4",
+    "Exod.40.34"
+   ]
+  },
+  "Lev": {
+   "summary": "Leviticus is given as what the LORD spoke to Moses from the tabernacle of the congregation (Lev 1:1). It sets out laws for offerings, the consecration of Aaron and his sons as priests (Lev 8), clean and unclean, and the day of atonement (Lev 16:30). It includes the command “thou shalt love thy neighbour as thyself” (Lev 19:18), the yearly feasts, and the year of jubile (Lev 25:10).",
+   "sections": [
+    {
+     "range": "Lev.1-Lev.7",
+     "label": "Offerings"
+    },
+    {
+     "range": "Lev.8-Lev.10",
+     "label": "The priesthood"
+    },
+    {
+     "range": "Lev.11-Lev.15",
+     "label": "Clean and unclean"
+    },
+    {
+     "range": "Lev.16-Lev.16",
+     "label": "The day of atonement"
+    },
+    {
+     "range": "Lev.17-Lev.27",
+     "label": "Laws of holiness, feasts and jubile"
+    }
+   ],
+   "people": [
+    "Moses",
+    "Aaron",
+    "Nadab",
+    "Abihu"
+   ],
+   "refs": [
+    "Lev.1.1",
+    "Lev.8.2",
+    "Lev.16.30",
+    "Lev.19.18",
+    "Lev.25.10"
+   ]
+  },
+  "Num": {
+   "summary": "Numbers opens with the LORD telling Moses to take the sum of the congregation of Israel in the wilderness of Sinai (Num 1:1-2). The people set out, murmur, and refuse to go into the land after the spies' report, and the LORD says they will wander in the wilderness forty years (Num 14:33). Balak hires Balaam to curse Israel, but Balaam blesses them instead (Num 23:11), and the book ends with the new generation in the plains of Moab by Jordan (Num 36:13).",
+   "sections": [
+    {
+     "range": "Num.1-Num.10",
+     "label": "Census and order at Sinai"
+    },
+    {
+     "range": "Num.11-Num.21",
+     "label": "In the wilderness"
+    },
+    {
+     "range": "Num.22-Num.36",
+     "label": "On the plains of Moab"
+    }
+   ],
+   "people": [
+    "Moses",
+    "Aaron",
+    "Miriam",
+    "Joshua",
+    "Caleb",
+    "Korah",
+    "Balaam",
+    "Balak",
+    "Phinehas"
+   ],
+   "refs": [
+    "Num.1.2",
+    "Num.14.33",
+    "Num.23.11",
+    "Num.36.13"
+   ]
+  },
+  "Deut": {
+   "summary": "Deuteronomy presents itself as the words Moses spoke to all Israel on the other side of Jordan (Deut 1:1). Moses recounts the journey from Horeb, repeats the commandments (Deut 5:6-21), and calls the people to love the LORD their God with all their heart (Deut 6:5). He sets before them life and death, blessing and cursing (Deut 30:19), and the book ends with his death in the land of Moab after viewing the land from Nebo (Deut 34:1-5).",
+   "sections": [
+    {
+     "range": "Deut.1-Deut.4",
+     "label": "Moses recounts the journey"
+    },
+    {
+     "range": "Deut.5-Deut.26",
+     "label": "The commandments and laws"
+    },
+    {
+     "range": "Deut.27-Deut.30",
+     "label": "Blessings, curses and the covenant"
+    },
+    {
+     "range": "Deut.31-Deut.34",
+     "label": "Moses' last words and death"
+    }
+   ],
+   "people": [
+    "Moses",
+    "Joshua",
+    "Aaron"
+   ],
+   "refs": [
+    "Deut.1.1",
+    "Deut.5.7",
+    "Deut.6.5",
+    "Deut.30.19",
+    "Deut.34.1",
+    "Deut.34.5"
+   ]
+  },
+  "Josh": {
+   "summary": "After Moses' death the LORD tells Joshua to lead the people over Jordan into the land (Josh 1:2). Rahab hides the spies, the wall of Jericho falls (Josh 6:20), and the land is taken and divided among the tribes. In his farewell Joshua tells the people to choose whom they will serve: “as for me and my house, we will serve the Lord” (Josh 24:15).",
+   "sections": [
+    {
+     "range": "Josh.1-Josh.12",
+     "label": "Entering and taking the land"
+    },
+    {
+     "range": "Josh.13-Josh.21",
+     "label": "The land divided among the tribes"
+    },
+    {
+     "range": "Josh.22-Josh.24",
+     "label": "Joshua's farewell"
+    }
+   ],
+   "people": [
+    "Joshua",
+    "Rahab",
+    "Achan",
+    "Caleb",
+    "Eleazar"
+   ],
+   "refs": [
+    "Josh.1.2",
+    "Josh.2.1",
+    "Josh.6.20",
+    "Josh.24.15"
+   ]
+  },
+  "Judg": {
+   "summary": "After Joshua's death the people do evil, are oppressed by their enemies, and the LORD raises up judges who deliver them, again and again (Judg 2:16-19). The judges include Deborah (Judg 4:4), Gideon, Jephthah and Samson, who dies pulling down the house of the Philistines (Judg 16:30). The last chapters tell of disorder, ending with “In those days there was no king in Israel” (Judg 21:25).",
+   "sections": [
+    {
+     "range": "Judg.1-Judg.2",
+     "label": "The land not fully taken"
+    },
+    {
+     "range": "Judg.3-Judg.16",
+     "label": "The judges"
+    },
+    {
+     "range": "Judg.17-Judg.21",
+     "label": "No king in Israel"
+    }
+   ],
+   "people": [
+    "Othniel",
+    "Ehud",
+    "Deborah",
+    "Barak",
+    "Gideon",
+    "Abimelech",
+    "Jephthah",
+    "Samson",
+    "Delilah"
+   ],
+   "refs": [
+    "Judg.2.16",
+    "Judg.4.4",
+    "Judg.16.30",
+    "Judg.21.25"
+   ]
+  },
+  "Ruth": {
+   "summary": "In the days when the judges ruled, a famine sends Naomi's family to Moab (Ruth 1:1). Widowed, Naomi returns to Bethlehem with her Moabite daughter-in-law Ruth, who tells her “thy people shall be my people, and thy God my God” (Ruth 1:16). Ruth gleans in the field of Boaz, who marries her, and their son Obed is named as the father of Jesse, the father of David (Ruth 4:17).",
+   "sections": [
+    {
+     "range": "Ruth.1-Ruth.1",
+     "label": "Naomi and Ruth return to Bethlehem"
+    },
+    {
+     "range": "Ruth.2-Ruth.3",
+     "label": "Ruth and Boaz"
+    },
+    {
+     "range": "Ruth.4-Ruth.4",
+     "label": "The redemption and the line of David"
+    }
+   ],
+   "people": [
+    "Naomi",
+    "Ruth",
+    "Orpah",
+    "Boaz",
+    "Obed",
+    "Jesse",
+    "David"
+   ],
+   "refs": [
+    "Ruth.1.1",
+    "Ruth.1.16",
+    "Ruth.2.3",
+    "Ruth.4.17"
+   ]
+  },
+  "1Sam": {
+   "summary": "Hannah prays for a son and gives Samuel to the LORD (1Sam 1:20; 1Sam 1:28), and Samuel grows up to be a prophet and judge. The people ask for a king (1Sam 8:5); Samuel anoints Saul (1Sam 10:1), but Saul is later rejected (1Sam 15:23). Samuel anoints David (1Sam 16:13), who kills the Philistine Goliath (1Sam 17:50) and flees from Saul, and the book ends with the death of Saul and his sons (1Sam 31:6).",
+   "sections": [
+    {
+     "range": "1Sam.1-1Sam.7",
+     "label": "Samuel"
+    },
+    {
+     "range": "1Sam.8-1Sam.15",
+     "label": "Saul becomes king"
+    },
+    {
+     "range": "1Sam.16-1Sam.31",
+     "label": "David and Saul"
+    }
+   ],
+   "people": [
+    "Hannah",
+    "Eli",
+    "Samuel",
+    "Saul",
+    "Jonathan",
+    "David",
+    "Goliath",
+    "Abigail"
+   ],
+   "refs": [
+    "1Sam.1.20",
+    "1Sam.8.5",
+    "1Sam.10.1",
+    "1Sam.15.23",
+    "1Sam.16.13",
+    "1Sam.17.50",
+    "1Sam.31.6"
+   ]
+  },
+  "2Sam": {
+   "summary": "David laments Saul and Jonathan (2Sam 1:17), is anointed king over Israel (2Sam 5:3) and takes the stronghold of Zion (2Sam 5:7). Through Nathan, God promises that David's house, kingdom and throne shall be established for ever (2Sam 7:16). After David takes Bathsheba and has her husband Uriah killed (2Sam 11), his household is torn by conflict, including the revolt and death of his son Absalom (2Sam 18:33).",
+   "sections": [
+    {
+     "range": "2Sam.1-2Sam.4",
+     "label": "David king in Hebron"
+    },
+    {
+     "range": "2Sam.5-2Sam.10",
+     "label": "David king over all Israel"
+    },
+    {
+     "range": "2Sam.11-2Sam.20",
+     "label": "Bathsheba, Absalom and revolt"
+    },
+    {
+     "range": "2Sam.21-2Sam.24",
+     "label": "Last accounts of David's reign"
+    }
+   ],
+   "people": [
+    "David",
+    "Joab",
+    "Abner",
+    "Mephibosheth",
+    "Nathan",
+    "Bathsheba",
+    "Uriah",
+    "Absalom"
+   ],
+   "refs": [
+    "2Sam.1.17",
+    "2Sam.5.3",
+    "2Sam.5.7",
+    "2Sam.7.16",
+    "2Sam.11.3",
+    "2Sam.18.33"
+   ]
+  },
+  "1Kgs": {
+   "summary": "Solomon is anointed king after David (1Kgs 1:39), asks God for an understanding heart (1Kgs 3:9) and builds the house of the LORD (1Kgs 6:14). After his death the kingdom splits: Israel rebels against the house of David and makes Jeroboam king (1Kgs 12:19-20). The prophet Elijah confronts King Ahab, and on Mount Carmel fire falls and the people cry “The Lord, he is the God” (1Kgs 18:39).",
+   "sections": [
+    {
+     "range": "1Kgs.1-1Kgs.11",
+     "label": "Solomon"
+    },
+    {
+     "range": "1Kgs.12-1Kgs.16",
+     "label": "The kingdom divided"
+    },
+    {
+     "range": "1Kgs.17-1Kgs.22",
+     "label": "Elijah and Ahab"
+    }
+   ],
+   "people": [
+    "David",
+    "Solomon",
+    "Rehoboam",
+    "Jeroboam",
+    "Ahab",
+    "Jezebel",
+    "Elijah",
+    "Elisha"
+   ],
+   "refs": [
+    "1Kgs.1.39",
+    "1Kgs.3.9",
+    "1Kgs.6.14",
+    "1Kgs.12.20",
+    "1Kgs.18.38",
+    "1Kgs.18.39"
+   ]
+  },
+  "2Kgs": {
+   "summary": "Elijah is taken up by a whirlwind into heaven (2Kgs 2:11) and Elisha continues his work. The kings of Israel and Judah are recorded in turn; Samaria falls and Israel is carried away to Assyria (2Kgs 17:6). Later Babylon burns the house of the LORD and Jerusalem and carries the people away (2Kgs 25:9-11), and the book ends with the captive king Jehoiachin released from prison in Babylon (2Kgs 25:27).",
+   "sections": [
+    {
+     "range": "2Kgs.1-2Kgs.8",
+     "label": "Elisha"
+    },
+    {
+     "range": "2Kgs.9-2Kgs.17",
+     "label": "To the fall of Samaria"
+    },
+    {
+     "range": "2Kgs.18-2Kgs.25",
+     "label": "Judah to the exile"
+    }
+   ],
+   "people": [
+    "Elijah",
+    "Elisha",
+    "Naaman",
+    "Jehu",
+    "Hezekiah",
+    "Isaiah",
+    "Josiah",
+    "Nebuchadnezzar",
+    "Jehoiachin"
+   ],
+   "refs": [
+    "2Kgs.2.11",
+    "2Kgs.17.6",
+    "2Kgs.25.9",
+    "2Kgs.25.27"
+   ]
+  },
+  "1Chr": {
+   "summary": "1 Chronicles begins with genealogies from Adam (1Chr 1:1) through the tribes of Israel. It then tells of David's reign: the ark brought up to Jerusalem (1Chr 15:28), God's promise to establish his house and throne for ever (1Chr 17:12), and David's preparations for the house that his son Solomon is to build (1Chr 22:6).",
+   "sections": [
+    {
+     "range": "1Chr.1-1Chr.9",
+     "label": "Genealogies"
+    },
+    {
+     "range": "1Chr.10-1Chr.29",
+     "label": "The reign of David"
+    }
+   ],
+   "people": [
+    "Adam",
+    "Saul",
+    "David",
+    "Solomon",
+    "Nathan",
+    "Joab"
+   ],
+   "refs": [
+    "1Chr.1.1",
+    "1Chr.15.28",
+    "1Chr.17.12",
+    "1Chr.22.6"
+   ]
+  },
+  "2Chr": {
+   "summary": "2 Chronicles tells of Solomon's reign and the dedication of the temple, when fire comes down from heaven (2Chr 7:1), and then follows the kings of Judah, including the reforms of Hezekiah and Josiah. It ends with Jerusalem burnt by the Chaldeans (2Chr 36:17-19) and the proclamation of Cyrus king of Persia that the house of the LORD be built again (2Chr 36:23).",
+   "sections": [
+    {
+     "range": "2Chr.1-2Chr.9",
+     "label": "Solomon"
+    },
+    {
+     "range": "2Chr.10-2Chr.36",
+     "label": "The kings of Judah"
+    }
+   ],
+   "people": [
+    "Solomon",
+    "Rehoboam",
+    "Asa",
+    "Jehoshaphat",
+    "Hezekiah",
+    "Josiah",
+    "Nebuchadnezzar",
+    "Cyrus"
+   ],
+   "refs": [
+    "2Chr.7.1",
+    "2Chr.36.19",
+    "2Chr.36.23"
+   ]
+  },
+  "Ezra": {
+   "summary": "Cyrus king of Persia proclaims that the house of the LORD be built in Jerusalem (Ezra 1:2), and exiles return under Zerubbabel and Jeshua. Despite opposition the house is finished in the reign of Darius (Ezra 6:15). Later Ezra, “a ready scribe in the law of Moses” (Ezra 7:6), comes to Jerusalem and calls the people to put away the foreign wives they have married (Ezra 10:10-11).",
+   "sections": [
+    {
+     "range": "Ezra.1-Ezra.6",
+     "label": "The return and the rebuilt temple"
+    },
+    {
+     "range": "Ezra.7-Ezra.10",
+     "label": "Ezra comes to Jerusalem"
+    }
+   ],
+   "people": [
+    "Cyrus",
+    "Zerubbabel",
+    "Jeshua",
+    "Darius",
+    "Artaxerxes",
+    "Ezra"
+   ],
+   "refs": [
+    "Ezra.1.2",
+    "Ezra.3.2",
+    "Ezra.6.15",
+    "Ezra.7.6",
+    "Ezra.10.10"
+   ]
+  },
+  "Neh": {
+   "summary": "The book opens “The words of Nehemiah” (Neh 1:1). Nehemiah, cupbearer to King Artaxerxes, is sent to rebuild the walls of Jerusalem, and they are finished in fifty and two days despite opposition (Neh 6:15). Ezra reads the book of the law to the people (Neh 8:2-3), and they confess their sins and make a sure covenant in writing (Neh 9:38).",
+   "sections": [
+    {
+     "range": "Neh.1-Neh.7",
+     "label": "Rebuilding the walls"
+    },
+    {
+     "range": "Neh.8-Neh.10",
+     "label": "The law read and the covenant"
+    },
+    {
+     "range": "Neh.11-Neh.13",
+     "label": "Settling Jerusalem and reforms"
+    }
+   ],
+   "people": [
+    "Nehemiah",
+    "Artaxerxes",
+    "Sanballat",
+    "Tobiah",
+    "Ezra"
+   ],
+   "refs": [
+    "Neh.1.1",
+    "Neh.2.1",
+    "Neh.6.15",
+    "Neh.8.3",
+    "Neh.9.38"
+   ]
+  },
+  "Esth": {
+   "summary": "In the court of the Persian king Ahasuerus, Esther, brought up by Mordecai (Esth 2:7), is made queen (Esth 2:17). Haman plots to destroy all the Jews (Esth 3:6); Esther goes to the king unbidden, saying “if I perish, I perish” (Esth 4:16), Haman's plot is exposed and he is hanged on the gallows he prepared for Mordecai (Esth 7:10). The deliverance is remembered in the days of Purim (Esth 9:26).",
+   "sections": [
+    {
+     "range": "Esth.1-Esth.2",
+     "label": "Esther becomes queen"
+    },
+    {
+     "range": "Esth.3-Esth.7",
+     "label": "Haman's plot"
+    },
+    {
+     "range": "Esth.8-Esth.10",
+     "label": "Deliverance and Purim"
+    }
+   ],
+   "people": [
+    "Ahasuerus",
+    "Vashti",
+    "Esther",
+    "Mordecai",
+    "Haman"
+   ],
+   "refs": [
+    "Esth.2.7",
+    "Esth.2.17",
+    "Esth.3.6",
+    "Esth.4.16",
+    "Esth.7.10",
+    "Esth.9.26"
+   ]
+  },
+  "Job": {
+   "summary": "Job, a man in the land of Uz described as “perfect and upright” (Job 1:1), loses his children, his wealth and his health after the LORD allows Satan to test him (Job 1:12; Job 2:6). Three friends argue that his suffering must be deserved; Job maintains his innocence and asks God to answer him. The LORD answers Job out of the whirlwind (Job 38:1), Job repents (Job 42:6), and the LORD gives him twice as much as he had before (Job 42:10).",
+   "sections": [
+    {
+     "range": "Job.1-Job.2",
+     "label": "Job is tested"
+    },
+    {
+     "range": "Job.3-Job.31",
+     "label": "Job and his three friends"
+    },
+    {
+     "range": "Job.32-Job.37",
+     "label": "Elihu speaks"
+    },
+    {
+     "range": "Job.38-Job.42",
+     "label": "The LORD answers"
+    }
+   ],
+   "people": [
+    "Job",
+    "Satan",
+    "Eliphaz",
+    "Bildad",
+    "Zophar",
+    "Elihu"
+   ],
+   "refs": [
+    "Job.1.1",
+    "Job.1.12",
+    "Job.2.6",
+    "Job.38.1",
+    "Job.42.6",
+    "Job.42.10"
+   ]
+  },
+  "Ps": {
+   "summary": "Psalms is a collection of 150 songs and prayers of praise, lament, thanksgiving and trust. Many open with a heading naming David (Ps 3:1), and others name Asaph (Ps 50:1), the sons of Korah (Ps 42:1), Solomon (Ps 72:1) and Moses (Ps 90:1). It includes “The Lord is my shepherd” (Ps 23:1) and ends “Let every thing that hath breath praise the Lord” (Ps 150:6).",
+   "sections": [
+    {
+     "range": "Ps.1-Ps.41",
+     "label": "Psalms 1–41"
+    },
+    {
+     "range": "Ps.42-Ps.72",
+     "label": "Psalms 42–72"
+    },
+    {
+     "range": "Ps.73-Ps.89",
+     "label": "Psalms 73–89"
+    },
+    {
+     "range": "Ps.90-Ps.106",
+     "label": "Psalms 90–106"
+    },
+    {
+     "range": "Ps.107-Ps.150",
+     "label": "Psalms 107–150"
+    }
+   ],
+   "people": [
+    "David",
+    "Asaph",
+    "Korah",
+    "Solomon",
+    "Moses"
+   ],
+   "refs": [
+    "Ps.3.1",
+    "Ps.50.1",
+    "Ps.42.1",
+    "Ps.72.1",
+    "Ps.90.1",
+    "Ps.23.1",
+    "Ps.150.6"
+   ]
+  },
+  "Prov": {
+   "summary": "Proverbs opens “The proverbs of Solomon the son of David, king of Israel” (Prov 1:1) and states that “The fear of the Lord is the beginning of knowledge” (Prov 1:7). Chapters 1–9 are a father's instruction to his son and speeches of wisdom; most of the rest are short sayings. Later sections are headed as proverbs copied out by the men of Hezekiah (Prov 25:1), the words of Agur (Prov 30:1) and the words of king Lemuel (Prov 31:1), ending with the virtuous woman (Prov 31:10).",
+   "sections": [
+    {
+     "range": "Prov.1-Prov.9",
+     "label": "Instruction and wisdom's call"
+    },
+    {
+     "range": "Prov.10-Prov.24",
+     "label": "Sayings of Solomon and of the wise"
+    },
+    {
+     "range": "Prov.25-Prov.29",
+     "label": "Proverbs copied by Hezekiah's men"
+    },
+    {
+     "range": "Prov.30-Prov.30",
+     "label": "The words of Agur"
+    },
+    {
+     "range": "Prov.31-Prov.31",
+     "label": "The words of king Lemuel"
+    }
+   ],
+   "people": [
+    "Solomon",
+    "David",
+    "Hezekiah",
+    "Agur",
+    "Lemuel"
+   ],
+   "refs": [
+    "Prov.1.1",
+    "Prov.1.7",
+    "Prov.25.1",
+    "Prov.30.1",
+    "Prov.31.1",
+    "Prov.31.10"
+   ]
+  },
+  "Eccl": {
+   "summary": "The book opens “The words of the Preacher, the son of David, king in Jerusalem” (Eccl 1:1), and its refrain is “vanity of vanities; all is vanity” (Eccl 1:2). The Preacher weighs pleasure, labour, wisdom and riches “under the sun” and finds that to every thing there is a season (Eccl 3:1). It concludes: “Fear God, and keep his commandments: for this is the whole duty of man” (Eccl 12:13).",
+   "sections": [
+    {
+     "range": "Eccl.1-Eccl.2",
+     "label": "All is vanity"
+    },
+    {
+     "range": "Eccl.3-Eccl.5",
+     "label": "A time for everything"
+    },
+    {
+     "range": "Eccl.6-Eccl.8",
+     "label": "Wisdom and its limits"
+    },
+    {
+     "range": "Eccl.9-Eccl.12",
+     "label": "Enjoy life; remember thy Creator"
+    }
+   ],
+   "people": [
+    "the Preacher",
+    "David"
+   ],
+   "refs": [
+    "Eccl.1.1",
+    "Eccl.1.2",
+    "Eccl.1.3",
+    "Eccl.3.1",
+    "Eccl.12.13"
+   ]
+  },
+  "Song": {
+   "summary": "Headed “The song of songs, which is Solomon's” (Song 1:1), the book is a series of love poems between a woman and her beloved, with the daughters of Jerusalem as a chorus (Song 2:7). It celebrates longing and union and ends by declaring that “love is strong as death” (Song 8:6).",
+   "sections": [
+    {
+     "range": "Song.1-Song.2",
+     "label": "First meeting and longing"
+    },
+    {
+     "range": "Song.3-Song.5",
+     "label": "Seeking and finding"
+    },
+    {
+     "range": "Song.6-Song.8",
+     "label": "Love strong as death"
+    }
+   ],
+   "people": [
+    "Solomon",
+    "the Shulamite"
+   ],
+   "refs": [
+    "Song.1.1",
+    "Song.2.7",
+    "Song.6.13",
+    "Song.8.6"
+   ]
+  },
+  "Isa": {
+   "summary": "The book is introduced as “The vision of Isaiah the son of Amoz” concerning Judah and Jerusalem (Isa 1:1). Isaiah sees the Lord in the temple and is sent (Isa 6:1-8); he warns Judah, speaks against the nations, and brings word to King Hezekiah when Sennacherib of Assyria threatens Jerusalem (Isa 37:21). Later chapters speak comfort (Isa 40:1), name Cyrus (Isa 45:1), describe one “wounded for our transgressions” (Isa 53:5) and promise new heavens and a new earth (Isa 65:17).",
+   "sections": [
+    {
+     "range": "Isa.1-Isa.12",
+     "label": "Judah and Jerusalem"
+    },
+    {
+     "range": "Isa.13-Isa.23",
+     "label": "Burdens against the nations"
+    },
+    {
+     "range": "Isa.24-Isa.35",
+     "label": "Judgment and salvation"
+    },
+    {
+     "range": "Isa.36-Isa.39",
+     "label": "Hezekiah and Assyria"
+    },
+    {
+     "range": "Isa.40-Isa.55",
+     "label": "Comfort ye my people"
+    },
+    {
+     "range": "Isa.56-Isa.66",
+     "label": "New heavens and a new earth"
+    }
+   ],
+   "people": [
+    "Isaiah",
+    "Uzziah",
+    "Ahaz",
+    "Hezekiah",
+    "Sennacherib",
+    "Cyrus"
+   ],
+   "refs": [
+    "Isa.1.1",
+    "Isa.6.8",
+    "Isa.37.21",
+    "Isa.40.1",
+    "Isa.45.1",
+    "Isa.53.5",
+    "Isa.65.17"
+   ]
+  },
+  "Jer": {
+   "summary": "The book opens “The words of Jeremiah the son of Hilkiah” (Jer 1:1), to whom the word of the LORD came in the days of Josiah (Jer 1:2). Jeremiah warns Judah of judgment, is put in the stocks, imprisoned and let down into a dungeon (Jer 38:6), and promises a new covenant (Jer 31:31); Baruch writes his words in a roll (Jer 36:4). Jerusalem is taken by Babylon (Jer 39:8), and Jeremiah is taken into Egypt with those who remain (Jer 43:6-7).",
+   "sections": [
+    {
+     "range": "Jer.1-Jer.25",
+     "label": "Call and warnings to Judah"
+    },
+    {
+     "range": "Jer.26-Jer.45",
+     "label": "Jeremiah's trials and the fall of Jerusalem"
+    },
+    {
+     "range": "Jer.46-Jer.51",
+     "label": "Against the nations"
+    },
+    {
+     "range": "Jer.52-Jer.52",
+     "label": "The fall of Jerusalem"
+    }
+   ],
+   "people": [
+    "Jeremiah",
+    "Josiah",
+    "Jehoiakim",
+    "Zedekiah",
+    "Baruch",
+    "Nebuchadrezzar",
+    "Gedaliah"
+   ],
+   "refs": [
+    "Jer.1.1",
+    "Jer.1.2",
+    "Jer.38.6",
+    "Jer.31.31",
+    "Jer.36.4",
+    "Jer.39.8",
+    "Jer.43.6"
+   ]
+  },
+  "Lam": {
+   "summary": "Five poems of grief over the fall of Jerusalem, beginning “How doth the city sit solitary, that was full of people!” (Lam 1:1). They describe siege, famine and ruin as the LORD's judgment; in the middle they affirm “his compassions fail not. They are new every morning: great is thy faithfulness” (Lam 3:22-23). The book ends with a plea: “Turn thou us unto thee, O Lord” (Lam 5:21).",
+   "sections": [
+    {
+     "range": "Lam.1-Lam.1",
+     "label": "The city sits solitary"
+    },
+    {
+     "range": "Lam.2-Lam.2",
+     "label": "The Lord's anger"
+    },
+    {
+     "range": "Lam.3-Lam.3",
+     "label": "Great is thy faithfulness"
+    },
+    {
+     "range": "Lam.4-Lam.4",
+     "label": "The siege"
+    },
+    {
+     "range": "Lam.5-Lam.5",
+     "label": "A prayer"
+    }
+   ],
+   "people": [],
+   "refs": [
+    "Lam.1.1",
+    "Lam.3.23",
+    "Lam.5.21"
+   ]
+  },
+  "Ezek": {
+   "summary": "Ezekiel the priest, among the captives by the river Chebar, sees visions of God (Ezek 1:1-3) and is made a watchman to the house of Israel (Ezek 3:17). He sees the glory of the LORD depart from the temple (Ezek 10:18) and receives word that Jerusalem is smitten (Ezek 33:21). Then he speaks of restoration: the valley of dry bones that live again (Ezek 37:1-10), and a vision of a new temple and land (Ezek 40-48).",
+   "sections": [
+    {
+     "range": "Ezek.1-Ezek.24",
+     "label": "Call and judgment on Jerusalem"
+    },
+    {
+     "range": "Ezek.25-Ezek.32",
+     "label": "Against the nations"
+    },
+    {
+     "range": "Ezek.33-Ezek.39",
+     "label": "Restoration"
+    },
+    {
+     "range": "Ezek.40-Ezek.48",
+     "label": "The new temple"
+    }
+   ],
+   "people": [
+    "Ezekiel",
+    "Gog"
+   ],
+   "refs": [
+    "Ezek.1.3",
+    "Ezek.3.17",
+    "Ezek.10.18",
+    "Ezek.33.21",
+    "Ezek.37.4"
+   ]
+  },
+  "Dan": {
+   "summary": "Daniel and his companions are carried to Babylon and trained for the king's service (Dan 1:6). Daniel interprets Nebuchadnezzar's dreams, Shadrach, Meshach and Abed-nego come out of the burning fiery furnace unharmed (Dan 3:26-27), Daniel reads the writing on the wall at Belshazzar's feast (Dan 5:25), and he is kept safe in the lions' den under Darius (Dan 6:22). Chapters 7–12 record Daniel's visions of beasts, kingdoms and the time of the end (Dan 12:4).",
+   "sections": [
+    {
+     "range": "Dan.1-Dan.6",
+     "label": "Daniel in the courts of Babylon and Persia"
+    },
+    {
+     "range": "Dan.7-Dan.12",
+     "label": "Daniel's visions"
+    }
+   ],
+   "people": [
+    "Daniel",
+    "Shadrach",
+    "Meshach",
+    "Abed-nego",
+    "Nebuchadnezzar",
+    "Belshazzar",
+    "Darius",
+    "Gabriel",
+    "Michael"
+   ],
+   "refs": [
+    "Dan.1.6",
+    "Dan.3.26",
+    "Dan.5.25",
+    "Dan.6.22",
+    "Dan.12.4"
+   ]
+  },
+  "Hos": {
+   "summary": "“The word of the Lord that came unto Hosea” (Hos 1:1). Hosea is told to take Gomer as his wife (Hos 1:2-3), and his marriage and children become a sign of Israel's unfaithfulness to the LORD. Charges and warnings alternate with promises of love, ending with “I will heal their backsliding, I will love them freely” (Hos 14:4).",
+   "sections": [
+    {
+     "range": "Hos.1-Hos.3",
+     "label": "Hosea's marriage"
+    },
+    {
+     "range": "Hos.4-Hos.14",
+     "label": "The LORD's case against Israel"
+    }
+   ],
+   "people": [
+    "Hosea",
+    "Gomer"
+   ],
+   "refs": [
+    "Hos.1.1",
+    "Hos.1.3",
+    "Hos.14.4"
+   ]
+  },
+  "Joel": {
+   "summary": "“The word of the Lord that came to Joel” (Joel 1:1). A plague of locusts becomes a call to repentance and a warning of the day of the LORD (Joel 2:1). God promises “I will pour out my spirit upon all flesh” (Joel 2:28).",
+   "sections": [
+    {
+     "range": "Joel.1-Joel.1",
+     "label": "The locusts"
+    },
+    {
+     "range": "Joel.2-Joel.2",
+     "label": "The day of the LORD and the promise"
+    },
+    {
+     "range": "Joel.3-Joel.3",
+     "label": "The nations judged"
+    }
+   ],
+   "people": [
+    "Joel"
+   ],
+   "refs": [
+    "Joel.1.1",
+    "Joel.1.4",
+    "Joel.2.1",
+    "Joel.2.28"
+   ]
+  },
+  "Amos": {
+   "summary": "“The words of Amos, who was among the herdmen of Tekoa” (Amos 1:1). Amos announces judgment on the nations and on Israel for oppressing the poor, and calls “let judgment run down as waters” (Amos 5:24). He is opposed by Amaziah the priest of Bethel (Amos 7:10-15), and the book ends with the promise to raise up the tabernacle of David (Amos 9:11).",
+   "sections": [
+    {
+     "range": "Amos.1-Amos.2",
+     "label": "Judgment on the nations and Israel"
+    },
+    {
+     "range": "Amos.3-Amos.6",
+     "label": "Hear this word"
+    },
+    {
+     "range": "Amos.7-Amos.9",
+     "label": "Visions and restoration"
+    }
+   ],
+   "people": [
+    "Amos",
+    "Amaziah",
+    "Jeroboam",
+    "Uzziah"
+   ],
+   "refs": [
+    "Amos.1.1",
+    "Amos.5.24",
+    "Amos.7.10",
+    "Amos.9.11"
+   ]
+  },
+  "Obad": {
+   "summary": "“The vision of Obadiah” (Obad 1:1) announces judgment on Edom for violence against his brother Jacob (Obad 1:10) and ends with “the kingdom shall be the Lord's” (Obad 1:21).",
+   "sections": [
+    {
+     "range": "Obad.1.1-Obad.1.21",
+     "label": "Against Edom"
+    }
+   ],
+   "people": [
+    "Obadiah",
+    "Esau",
+    "Jacob"
+   ],
+   "refs": [
+    "Obad.1.1",
+    "Obad.1.10",
+    "Obad.1.21"
+   ]
+  },
+  "Jonah": {
+   "summary": "The LORD sends Jonah to Nineveh, but he flees toward Tarshish (Jonah 1:3), is thrown into the sea and swallowed by a great fish (Jonah 1:17). He then preaches in Nineveh, the city repents, and God spares it (Jonah 3:10). When Jonah is angry, God asks whether he should not spare that great city (Jonah 4:11).",
+   "sections": [
+    {
+     "range": "Jonah.1-Jonah.2",
+     "label": "Jonah flees"
+    },
+    {
+     "range": "Jonah.3-Jonah.4",
+     "label": "Nineveh repents"
+    }
+   ],
+   "people": [
+    "Jonah"
+   ],
+   "refs": [
+    "Jonah.1.3",
+    "Jonah.1.17",
+    "Jonah.3.10",
+    "Jonah.4.11"
+   ]
+  },
+  "Mic": {
+   "summary": "“The word of the Lord that came to Micah the Morasthite” in the days of Jotham, Ahaz and Hezekiah (Mic 1:1). Micah condemns Samaria and Jerusalem, speaks of a ruler to come out of Bethlehem Ephratah (Mic 5:2), and says what the LORD requires: “to do justly, and to love mercy, and to walk humbly with thy God” (Mic 6:8).",
+   "sections": [
+    {
+     "range": "Mic.1-Mic.3",
+     "label": "Judgment"
+    },
+    {
+     "range": "Mic.4-Mic.5",
+     "label": "Hope and a ruler from Bethlehem"
+    },
+    {
+     "range": "Mic.6-Mic.7",
+     "label": "The LORD's controversy"
+    }
+   ],
+   "people": [
+    "Micah",
+    "Jotham",
+    "Ahaz",
+    "Hezekiah"
+   ],
+   "refs": [
+    "Mic.1.1",
+    "Mic.5.2",
+    "Mic.6.8"
+   ]
+  },
+  "Nah": {
+   "summary": "“The burden of Nineveh. The book of the vision of Nahum the Elkoshite” (Nah 1:1). It announces the fall of Nineveh, and says “The Lord is good, a strong hold in the day of trouble” (Nah 1:7).",
+   "sections": [
+    {
+     "range": "Nah.1-Nah.1",
+     "label": "The LORD's vengeance and goodness"
+    },
+    {
+     "range": "Nah.2-Nah.3",
+     "label": "The fall of Nineveh"
+    }
+   ],
+   "people": [
+    "Nahum"
+   ],
+   "refs": [
+    "Nah.1.1",
+    "Nah.1.7",
+    "Nah.3.7"
+   ]
+  },
+  "Hab": {
+   "summary": "“The burden which Habakkuk the prophet did see” (Hab 1:1). Habakkuk asks why God allows violence and is told that the Chaldeans are being raised up (Hab 1:6); he is answered that “the just shall live by his faith” (Hab 2:4). The book ends in a prayer: “Yet I will rejoice in the Lord” (Hab 3:18).",
+   "sections": [
+    {
+     "range": "Hab.1-Hab.2",
+     "label": "Habakkuk's questions and the LORD's answers"
+    },
+    {
+     "range": "Hab.3-Hab.3",
+     "label": "Habakkuk's prayer"
+    }
+   ],
+   "people": [
+    "Habakkuk"
+   ],
+   "refs": [
+    "Hab.1.1",
+    "Hab.1.6",
+    "Hab.2.4",
+    "Hab.3.18"
+   ]
+  },
+  "Zeph": {
+   "summary": "“The word of the Lord which came unto Zephaniah” in the days of Josiah (Zeph 1:1). Zephaniah announces that the great day of the LORD is near (Zeph 1:14) against Judah and the nations, and ends with the LORD rejoicing over his people (Zeph 3:17).",
+   "sections": [
+    {
+     "range": "Zeph.1-Zeph.1",
+     "label": "The day of the LORD"
+    },
+    {
+     "range": "Zeph.2-Zeph.2",
+     "label": "Against the nations"
+    },
+    {
+     "range": "Zeph.3-Zeph.3",
+     "label": "Jerusalem and the remnant"
+    }
+   ],
+   "people": [
+    "Zephaniah",
+    "Josiah"
+   ],
+   "refs": [
+    "Zeph.1.1",
+    "Zeph.1.14",
+    "Zeph.3.17"
+   ]
+  },
+  "Hag": {
+   "summary": "In the second year of Darius the word of the LORD comes by Haggai to Zerubbabel and Joshua the high priest (Hag 1:1), asking why the people dwell in their houses while the LORD's house lies waste (Hag 1:4). The people obey and begin to work (Hag 1:14), and the LORD says the glory of this latter house shall be greater than of the former (Hag 2:9).",
+   "sections": [
+    {
+     "range": "Hag.1-Hag.1",
+     "label": "Build the house"
+    },
+    {
+     "range": "Hag.2-Hag.2",
+     "label": "The glory of the latter house"
+    }
+   ],
+   "people": [
+    "Haggai",
+    "Zerubbabel",
+    "Joshua",
+    "Darius"
+   ],
+   "refs": [
+    "Hag.1.1",
+    "Hag.1.4",
+    "Hag.1.14",
+    "Hag.2.9"
+   ]
+  },
+  "Zech": {
+   "summary": "In the reign of Darius the word of the LORD comes to Zechariah the son of Berechiah (Zech 1:1). He sees visions in the night, among them horses, a candlestick of gold (Zech 4:2) and a flying roll, which bear on rebuilding the temple, and he is told to crown Joshua the high priest (Zech 6:11). Later oracles speak of a king coming “riding upon an ass” (Zech 9:9) and of the day of the LORD over Jerusalem (Zech 14:1).",
+   "sections": [
+    {
+     "range": "Zech.1-Zech.6",
+     "label": "Night visions"
+    },
+    {
+     "range": "Zech.7-Zech.8",
+     "label": "Questions about fasting"
+    },
+    {
+     "range": "Zech.9-Zech.14",
+     "label": "Burdens: the coming king and the day of the LORD"
+    }
+   ],
+   "people": [
+    "Zechariah",
+    "Darius",
+    "Joshua",
+    "Zerubbabel"
+   ],
+   "refs": [
+    "Zech.1.1",
+    "Zech.4.2",
+    "Zech.6.11",
+    "Zech.9.9",
+    "Zech.14.1"
+   ]
+  },
+  "Mal": {
+   "summary": "“The burden of the word of the Lord to Israel by Malachi” (Mal 1:1). In a series of questions and answers the LORD rebukes priests for polluted offerings, and the people for faithlessness in marriage and for withholding tithes (Mal 3:10). It ends with the promise to send Elijah the prophet before the great and dreadful day of the LORD (Mal 4:5).",
+   "sections": [
+    {
+     "range": "Mal.1-Mal.2",
+     "label": "The LORD's case against priests and people"
+    },
+    {
+     "range": "Mal.3-Mal.4",
+     "label": "The messenger and the day of the LORD"
+    }
+   ],
+   "people": [
+    "Malachi",
+    "Jacob",
+    "Esau",
+    "Elijah"
+   ],
+   "refs": [
+    "Mal.1.1",
+    "Mal.1.7",
+    "Mal.3.10",
+    "Mal.4.5"
+   ]
+  },
+  "Matt": {
+   "summary": "Matthew opens with “the generation of Jesus Christ, the son of David, the son of Abraham” (Matt 1:1) and tells of Jesus' birth in Bethlehem (Matt 2:1). Jesus is baptized by John, teaches the sermon on the mount (Matt 5-7), heals, and sends out twelve disciples (Matt 10:1); the book often notes what was spoken by the prophets. He goes up to Jerusalem, is crucified (Matt 27:35), is raised, and sends his disciples to teach all nations (Matt 28:19).",
+   "sections": [
+    {
+     "range": "Matt.1-Matt.4",
+     "label": "Birth and beginnings"
+    },
+    {
+     "range": "Matt.5-Matt.7",
+     "label": "The sermon on the mount"
+    },
+    {
+     "range": "Matt.8-Matt.18",
+     "label": "Ministry in Galilee"
+    },
+    {
+     "range": "Matt.19-Matt.25",
+     "label": "To Jerusalem"
+    },
+    {
+     "range": "Matt.26-Matt.28",
+     "label": "Death and resurrection"
+    }
+   ],
+   "people": [
+    "Jesus",
+    "Mary",
+    "Joseph",
+    "Herod",
+    "John the Baptist",
+    "Peter",
+    "Judas",
+    "Pilate",
+    "Mary Magdalene"
+   ],
+   "refs": [
+    "Matt.1.1",
+    "Matt.2.1",
+    "Matt.3.13",
+    "Matt.5.3",
+    "Matt.10.1",
+    "Matt.27.35",
+    "Matt.28.19"
+   ]
+  },
+  "Mark": {
+   "summary": "Mark opens “The beginning of the gospel of Jesus Christ, the Son of God” (Mark 1:1). John baptizes Jesus, who proclaims that the kingdom of God is at hand (Mark 1:15), heals, casts out devils, stills the sea (Mark 4:39) and teaches in parables. After Peter says “Thou art the Christ” (Mark 8:29), Jesus speaks of his coming death, goes to Jerusalem and is crucified; women find the tomb open and are told “he is risen” (Mark 16:6).",
+   "sections": [
+    {
+     "range": "Mark.1-Mark.8",
+     "label": "Ministry in Galilee"
+    },
+    {
+     "range": "Mark.8-Mark.10",
+     "label": "On the way to Jerusalem"
+    },
+    {
+     "range": "Mark.11-Mark.16",
+     "label": "Jerusalem, death and resurrection"
+    }
+   ],
+   "people": [
+    "Jesus",
+    "John the Baptist",
+    "Peter",
+    "James",
+    "John",
+    "Judas Iscariot",
+    "Pilate",
+    "Mary Magdalene"
+   ],
+   "refs": [
+    "Mark.1.1",
+    "Mark.1.15",
+    "Mark.4.39",
+    "Mark.8.29",
+    "Mark.15.24",
+    "Mark.16.6"
+   ]
+  },
+  "Luke": {
+   "summary": "Addressed to Theophilus (Luke 1:3), Luke tells of the births of John and of Jesus, the angel Gabriel sent to Mary (Luke 1:26-31) and the shepherds at Bethlehem (Luke 2:8-16). Jesus' ministry and journey to Jerusalem include parables such as the good Samaritan (Luke 10:33) and the younger son who comes home (Luke 15:11-32). After the crucifixion, the risen Jesus walks with two disciples to Emmaus (Luke 24:13) and is carried up into heaven (Luke 24:51).",
+   "sections": [
+    {
+     "range": "Luke.1-Luke.2",
+     "label": "Births of John and Jesus"
+    },
+    {
+     "range": "Luke.3-Luke.9",
+     "label": "Ministry in Galilee"
+    },
+    {
+     "range": "Luke.9-Luke.19",
+     "label": "The journey to Jerusalem"
+    },
+    {
+     "range": "Luke.19-Luke.24",
+     "label": "Jerusalem, death and resurrection"
+    }
+   ],
+   "people": [
+    "Theophilus",
+    "Zacharias",
+    "Elisabeth",
+    "Mary",
+    "Gabriel",
+    "Jesus",
+    "John",
+    "Peter",
+    "Zacchaeus",
+    "Pilate",
+    "Herod"
+   ],
+   "refs": [
+    "Luke.1.3",
+    "Luke.1.26",
+    "Luke.2.8",
+    "Luke.10.33",
+    "Luke.15.13",
+    "Luke.24.13",
+    "Luke.24.51"
+   ]
+  },
+  "John": {
+   "summary": "John opens “In the beginning was the Word” (John 1:1) and says the Word was made flesh (John 1:14). It records signs, from water made wine at Cana (John 2:11) to the raising of Lazarus (John 11:43-44), and sayings such as “I am the bread of life” (John 6:35). After the last supper discourses and prayer (John 13-17), Jesus is crucified and rises; the book says it was written “that ye might believe that Jesus is the Christ” (John 20:31), and attributes its testimony to the disciple whom Jesus loved (John 21:20; John 21:24).",
+   "sections": [
+    {
+     "range": "John.1-John.1",
+     "label": "The Word made flesh"
+    },
+    {
+     "range": "John.2-John.12",
+     "label": "Signs and teaching"
+    },
+    {
+     "range": "John.13-John.17",
+     "label": "The last supper discourses"
+    },
+    {
+     "range": "John.18-John.21",
+     "label": "Death and resurrection"
+    }
+   ],
+   "people": [
+    "Jesus",
+    "John",
+    "Nicodemus",
+    "Lazarus",
+    "Martha",
+    "Mary",
+    "Thomas",
+    "Peter",
+    "Pilate",
+    "Mary Magdalene"
+   ],
+   "refs": [
+    "John.1.1",
+    "John.1.14",
+    "John.2.11",
+    "John.11.43",
+    "John.6.35",
+    "John.20.31",
+    "John.21.20",
+    "John.21.24"
+   ]
+  },
+  "Acts": {
+   "summary": "Addressed to Theophilus (Acts 1:1), Acts begins with Jesus taken up (Acts 1:9) and the Holy Ghost coming on the disciples on the day of Pentecost (Acts 2:1-4). The apostles preach in Jerusalem; Stephen is stoned (Acts 7:59), and Saul, who persecuted the church, is stopped on the road to Damascus (Acts 9:3-6). Peter goes to the Gentile Cornelius (Acts 10), and Paul's journeys carry the message through Asia, Macedonia and Achaia (Acts 19:21) until he is in Rome preaching the kingdom of God (Acts 28:30-31).",
+   "sections": [
+    {
+     "range": "Acts.1-Acts.7",
+     "label": "The church in Jerusalem"
+    },
+    {
+     "range": "Acts.8-Acts.12",
+     "label": "Judaea, Samaria, Saul and Cornelius"
+    },
+    {
+     "range": "Acts.13-Acts.20",
+     "label": "Paul's journeys"
+    },
+    {
+     "range": "Acts.21-Acts.28",
+     "label": "Paul's arrest and voyage to Rome"
+    }
+   ],
+   "people": [
+    "Theophilus",
+    "Peter",
+    "John",
+    "Stephen",
+    "Philip",
+    "Saul",
+    "Paul",
+    "Barnabas",
+    "Cornelius",
+    "Silas",
+    "Timothy",
+    "Felix",
+    "Festus",
+    "Agrippa"
+   ],
+   "refs": [
+    "Acts.1.1",
+    "Acts.1.9",
+    "Acts.2.1",
+    "Acts.7.59",
+    "Acts.9.3",
+    "Acts.10.1",
+    "Acts.19.21",
+    "Acts.28.31"
+   ]
+  },
+  "Rom": {
+   "summary": "The letter names its writer as “Paul, a servant of Jesus Christ” and is addressed to all in Rome (Rom 1:1; Rom 1:7). It argues that “all have sinned” (Rom 3:23) and that a man is justified by faith (Rom 3:28), speaks of life in the Spirit (Rom 8), of Israel's place (Rom 9-11), and urges believers to present themselves a living sacrifice and to love one another (Rom 12:1; Rom 13:8).",
+   "sections": [
+    {
+     "range": "Rom.1-Rom.3",
+     "label": "All have sinned"
+    },
+    {
+     "range": "Rom.3-Rom.5",
+     "label": "Justified by faith"
+    },
+    {
+     "range": "Rom.6-Rom.8",
+     "label": "New life in the Spirit"
+    },
+    {
+     "range": "Rom.9-Rom.11",
+     "label": "Israel"
+    },
+    {
+     "range": "Rom.12-Rom.16",
+     "label": "Living it out; greetings"
+    }
+   ],
+   "people": [
+    "Paul",
+    "Abraham",
+    "Adam",
+    "Phebe",
+    "Priscilla",
+    "Aquila"
+   ],
+   "refs": [
+    "Rom.1.1",
+    "Rom.1.7",
+    "Rom.3.23",
+    "Rom.3.28",
+    "Rom.12.1",
+    "Rom.13.8"
+   ]
+  },
+  "1Cor": {
+   "summary": "A letter from Paul and Sosthenes to the church of God at Corinth (1Cor 1:1-2). Paul addresses divisions, immorality, lawsuits, marriage, meat offered to idols, the Lord's supper and spiritual gifts; it includes the chapter ending “the greatest of these is charity” (1Cor 13:13) and a long passage on the resurrection of the dead (1Cor 15:20).",
+   "sections": [
+    {
+     "range": "1Cor.1-1Cor.4",
+     "label": "Divisions"
+    },
+    {
+     "range": "1Cor.5-1Cor.7",
+     "label": "Immorality, lawsuits and marriage"
+    },
+    {
+     "range": "1Cor.8-1Cor.10",
+     "label": "Meat offered to idols"
+    },
+    {
+     "range": "1Cor.11-1Cor.14",
+     "label": "Worship and spiritual gifts"
+    },
+    {
+     "range": "1Cor.15-1Cor.16",
+     "label": "The resurrection; closing"
+    }
+   ],
+   "people": [
+    "Paul",
+    "Sosthenes",
+    "Apollos",
+    "Cephas",
+    "Chloe",
+    "Timothy"
+   ],
+   "refs": [
+    "1Cor.1.1",
+    "1Cor.1.2",
+    "1Cor.13.13",
+    "1Cor.15.20"
+   ]
+  },
+  "2Cor": {
+   "summary": "From Paul and Timothy to the church of God at Corinth (2Cor 1:1). Paul writes of comfort in trouble, defends his ministry, speaks of treasure in earthen vessels (2Cor 4:7) and of anyone in Christ as a new creature (2Cor 5:17), asks for the collection for the saints (2Cor 8-9), and tells of his thorn in the flesh (2Cor 12:7-9).",
+   "sections": [
+    {
+     "range": "2Cor.1-2Cor.7",
+     "label": "Paul's ministry"
+    },
+    {
+     "range": "2Cor.8-2Cor.9",
+     "label": "The collection"
+    },
+    {
+     "range": "2Cor.10-2Cor.13",
+     "label": "Paul defends his apostleship"
+    }
+   ],
+   "people": [
+    "Paul",
+    "Timothy",
+    "Titus"
+   ],
+   "refs": [
+    "2Cor.1.1",
+    "2Cor.4.7",
+    "2Cor.5.17",
+    "2Cor.8.6",
+    "2Cor.12.7"
+   ]
+  },
+  "Gal": {
+   "summary": "From Paul to the churches of Galatia (Gal 1:1-2). He recounts his calling and how he withstood Peter at Antioch (Gal 2:11), argues that a man is not justified by the works of the law but by the faith of Jesus Christ (Gal 2:16), and lists the fruit of the Spirit (Gal 5:22-23).",
+   "sections": [
+    {
+     "range": "Gal.1-Gal.2",
+     "label": "Paul's gospel and calling"
+    },
+    {
+     "range": "Gal.3-Gal.4",
+     "label": "Faith and the law"
+    },
+    {
+     "range": "Gal.5-Gal.6",
+     "label": "Freedom and the Spirit"
+    }
+   ],
+   "people": [
+    "Paul",
+    "Peter",
+    "Barnabas",
+    "Titus",
+    "Abraham"
+   ],
+   "refs": [
+    "Gal.1.2",
+    "Gal.2.11",
+    "Gal.2.16",
+    "Gal.5.22"
+   ]
+  },
+  "Eph": {
+   "summary": "From Paul to the saints at Ephesus (Eph 1:1). It speaks of believers saved by grace through faith (Eph 2:8), of Jew and Gentile made one (Eph 2:14), gives instructions for households, and ends with the whole armour of God (Eph 6:11).",
+   "sections": [
+    {
+     "range": "Eph.1-Eph.3",
+     "label": "Chosen and made one in Christ"
+    },
+    {
+     "range": "Eph.4-Eph.6",
+     "label": "Walking worthy; the armour of God"
+    }
+   ],
+   "people": [
+    "Paul",
+    "Tychicus"
+   ],
+   "refs": [
+    "Eph.1.1",
+    "Eph.2.8",
+    "Eph.2.14",
+    "Eph.6.11"
+   ]
+  },
+  "Phil": {
+   "summary": "From Paul and Timothy to the saints at Philippi (Phil 1:1), written while Paul is in bonds (Phil 1:13). It calls for joy and unity, describes Christ who humbled himself unto death (Phil 2:5-8), and says “I can do all things through Christ which strengtheneth me” (Phil 4:13).",
+   "sections": [
+    {
+     "range": "Phil.1-Phil.2",
+     "label": "Joy in bonds; the mind of Christ"
+    },
+    {
+     "range": "Phil.3-Phil.4",
+     "label": "Pressing on; rejoice in the Lord"
+    }
+   ],
+   "people": [
+    "Paul",
+    "Timothy",
+    "Epaphroditus",
+    "Euodias",
+    "Syntyche"
+   ],
+   "refs": [
+    "Phil.1.1",
+    "Phil.1.13",
+    "Phil.2.8",
+    "Phil.4.13"
+   ]
+  },
+  "Col": {
+   "summary": "From Paul and Timothy to the saints at Colosse (Col 1:1-2). It calls Christ “the image of the invisible God” (Col 1:15), warns against “philosophy and vain deceit” (Col 2:8), and gives instructions for households, with greetings from Luke, “the beloved physician” (Col 4:14).",
+   "sections": [
+    {
+     "range": "Col.1-Col.2",
+     "label": "The supremacy of Christ"
+    },
+    {
+     "range": "Col.3-Col.4",
+     "label": "New life; households; greetings"
+    }
+   ],
+   "people": [
+    "Paul",
+    "Timothy",
+    "Epaphras",
+    "Tychicus",
+    "Onesimus",
+    "Luke"
+   ],
+   "refs": [
+    "Col.1.2",
+    "Col.1.15",
+    "Col.2.8",
+    "Col.4.14"
+   ]
+  },
+  "1Thess": {
+   "summary": "From Paul, Silvanus and Timothy to the church of the Thessalonians (1Thess 1:1). Paul recalls his time with them and their faith under affliction, and describes the coming of the Lord, when “the dead in Christ shall rise first” (1Thess 4:16).",
+   "sections": [
+    {
+     "range": "1Thess.1-1Thess.3",
+     "label": "Thanksgiving and Paul's visit"
+    },
+    {
+     "range": "1Thess.4-1Thess.5",
+     "label": "Living to please God; the coming of the Lord"
+    }
+   ],
+   "people": [
+    "Paul",
+    "Silvanus",
+    "Timothy"
+   ],
+   "refs": [
+    "1Thess.1.1",
+    "1Thess.4.16"
+   ]
+  },
+  "2Thess": {
+   "summary": "From Paul, Silvanus and Timothy to the church of the Thessalonians (2Thess 1:1). It encourages them under persecution, says the day of Christ will not come before a falling away and the revealing of “that man of sin” (2Thess 2:3), and says “if any would not work, neither should he eat” (2Thess 3:10).",
+   "sections": [
+    {
+     "range": "2Thess.1-2Thess.1",
+     "label": "Encouragement in persecution"
+    },
+    {
+     "range": "2Thess.2-2Thess.2",
+     "label": "The man of sin"
+    },
+    {
+     "range": "2Thess.3-2Thess.3",
+     "label": "Against idleness"
+    }
+   ],
+   "people": [
+    "Paul",
+    "Silvanus",
+    "Timothy"
+   ],
+   "refs": [
+    "2Thess.1.1",
+    "2Thess.2.3",
+    "2Thess.3.10"
+   ]
+  },
+  "1Tim": {
+   "summary": "From Paul to Timothy, “my own son in the faith” (1Tim 1:2). It gives instructions about false teaching, prayer, the qualifications of bishops and deacons (1Tim 3), widows and elders, and warns that “the love of money is the root of all evil” (1Tim 6:10).",
+   "sections": [
+    {
+     "range": "1Tim.1-1Tim.1",
+     "label": "Against false teaching"
+    },
+    {
+     "range": "1Tim.2-1Tim.3",
+     "label": "Prayer, bishops and deacons"
+    },
+    {
+     "range": "1Tim.4-1Tim.6",
+     "label": "Timothy's charge; widows, elders, riches"
+    }
+   ],
+   "people": [
+    "Paul",
+    "Timothy",
+    "Hymenaeus",
+    "Alexander"
+   ],
+   "refs": [
+    "1Tim.1.2",
+    "1Tim.3.2",
+    "1Tim.6.10"
+   ]
+  },
+  "2Tim": {
+   "summary": "From Paul to Timothy, “my dearly beloved son” (2Tim 1:2). Paul, suffering as an evildoer “unto bonds” (2Tim 2:9), urges Timothy to endure, says that all scripture is given by inspiration of God (2Tim 3:16), and writes “I have fought a good fight, I have finished my course” (2Tim 4:7).",
+   "sections": [
+    {
+     "range": "2Tim.1-2Tim.2",
+     "label": "Endure hardness"
+    },
+    {
+     "range": "2Tim.3-2Tim.4",
+     "label": "Scripture and Paul's last charge"
+    }
+   ],
+   "people": [
+    "Paul",
+    "Timothy",
+    "Lois",
+    "Eunice",
+    "Demas",
+    "Luke",
+    "Mark"
+   ],
+   "refs": [
+    "2Tim.1.2",
+    "2Tim.2.9",
+    "2Tim.3.16",
+    "2Tim.4.7"
+   ]
+  },
+  "Titus": {
+   "summary": "From Paul to Titus (Titus 1:4), whom he left in Crete to ordain elders in every city (Titus 1:5). It sets out what elders must be and what to teach in households, grounded in “the grace of God that bringeth salvation” (Titus 2:11).",
+   "sections": [
+    {
+     "range": "Titus.1-Titus.1",
+     "label": "Elders in Crete"
+    },
+    {
+     "range": "Titus.2-Titus.3",
+     "label": "Sound teaching and good works"
+    }
+   ],
+   "people": [
+    "Paul",
+    "Titus"
+   ],
+   "refs": [
+    "Titus.1.4",
+    "Titus.1.5",
+    "Titus.2.11"
+   ]
+  },
+  "Phlm": {
+   "summary": "From Paul, “a prisoner of Jesus Christ”, and Timothy to Philemon (Phlm 1:1). Paul appeals for Onesimus (Phlm 1:10), asking Philemon to receive him as “a brother beloved” and as he would receive Paul himself (Phlm 1:16-17).",
+   "sections": [
+    {
+     "range": "Phlm.1.1-Phlm.1.25",
+     "label": "Paul's appeal for Onesimus"
+    }
+   ],
+   "people": [
+    "Paul",
+    "Timothy",
+    "Philemon",
+    "Apphia",
+    "Archippus",
+    "Onesimus"
+   ],
+   "refs": [
+    "Phlm.1.1",
+    "Phlm.1.10",
+    "Phlm.1.16"
+   ]
+  },
+  "Heb": {
+   "summary": "The letter does not name its writer. It opens with God, who “Hath in these last days spoken unto us by his Son” (Heb 1:2), and argues that the Son is above the angels and Moses and is a high priest “after the order of Melchisedec” (Heb 5:6) who offered one sacrifice for sins for ever (Heb 10:12). Chapter 11 recounts those who lived by faith, and the letter urges running with patience the race set before us (Heb 12:1).",
+   "sections": [
+    {
+     "range": "Heb.1-Heb.4",
+     "label": "The Son above angels and Moses"
+    },
+    {
+     "range": "Heb.5-Heb.10",
+     "label": "The high priest and the new covenant"
+    },
+    {
+     "range": "Heb.11-Heb.11",
+     "label": "By faith"
+    },
+    {
+     "range": "Heb.12-Heb.13",
+     "label": "Endurance and closing"
+    }
+   ],
+   "people": [
+    "Moses",
+    "Melchisedec",
+    "Abraham",
+    "Abel",
+    "Enoch",
+    "Noah",
+    "Timothy"
+   ],
+   "refs": [
+    "Heb.1.2",
+    "Heb.5.6",
+    "Heb.10.12",
+    "Heb.11.4",
+    "Heb.12.1"
+   ]
+  },
+  "Jas": {
+   "summary": "“James, a servant of God and of the Lord Jesus Christ, to the twelve tribes which are scattered abroad” (Jas 1:1). It calls for joy in trials, being “doers of the word, and not hearers only” (Jas 1:22), no favouring of the rich, and care with the tongue, and says that faith without works is dead (Jas 2:26).",
+   "sections": [
+    {
+     "range": "Jas.1-Jas.1",
+     "label": "Trials and doing the word"
+    },
+    {
+     "range": "Jas.2-Jas.2",
+     "label": "Favouritism; faith and works"
+    },
+    {
+     "range": "Jas.3-Jas.5",
+     "label": "The tongue, wisdom, riches and prayer"
+    }
+   ],
+   "people": [
+    "James",
+    "Abraham",
+    "Rahab",
+    "Job",
+    "Elijah"
+   ],
+   "refs": [
+    "Jas.1.1",
+    "Jas.1.22",
+    "Jas.2.26",
+    "Jas.3.5"
+   ]
+  },
+  "1Pet": {
+   "summary": "“Peter, an apostle of Jesus Christ”, writes to the strangers scattered throughout Pontus, Galatia, Cappadocia, Asia and Bithynia (1Pet 1:1). He encourages them in suffering, calls them “a chosen generation, a royal priesthood” (1Pet 2:9), and warns that the devil walks about as a roaring lion (1Pet 5:8).",
+   "sections": [
+    {
+     "range": "1Pet.1-1Pet.2",
+     "label": "A living hope; a chosen people"
+    },
+    {
+     "range": "1Pet.3-1Pet.5",
+     "label": "Suffering for doing good"
+    }
+   ],
+   "people": [
+    "Peter",
+    "Silvanus",
+    "Marcus",
+    "Noah",
+    "Sarah"
+   ],
+   "refs": [
+    "1Pet.1.1",
+    "1Pet.2.9",
+    "1Pet.5.8"
+   ]
+  },
+  "2Pet": {
+   "summary": "“Simon Peter, a servant and an apostle of Jesus Christ” (2Pet 1:1) recalls the voice from heaven heard “in the holy mount” (2Pet 1:18), warns against false teachers, and says that the day of the Lord will come as a thief in the night (2Pet 3:10).",
+   "sections": [
+    {
+     "range": "2Pet.1-2Pet.1",
+     "label": "Make your calling sure"
+    },
+    {
+     "range": "2Pet.2-2Pet.2",
+     "label": "False teachers"
+    },
+    {
+     "range": "2Pet.3-2Pet.3",
+     "label": "The day of the Lord"
+    }
+   ],
+   "people": [
+    "Simon Peter",
+    "Noah",
+    "Lot",
+    "Balaam",
+    "Paul"
+   ],
+   "refs": [
+    "2Pet.1.1",
+    "2Pet.1.18",
+    "2Pet.3.10"
+   ]
+  },
+  "1John": {
+   "summary": "The letter does not name its writer; it begins with “That which was from the beginning, which we have heard, which we have seen with our eyes” (1John 1:1). It says that “God is light” (1John 1:5) and “God is love” (1John 4:8), and tests faith by keeping his commandments and loving one another (1John 3:23).",
+   "sections": [
+    {
+     "range": "1John.1-1John.2",
+     "label": "Walking in the light"
+    },
+    {
+     "range": "1John.3-1John.4",
+     "label": "Children of God; God is love"
+    },
+    {
+     "range": "1John.5-1John.5",
+     "label": "Faith that overcomes"
+    }
+   ],
+   "people": [
+    "Jesus",
+    "Cain"
+   ],
+   "refs": [
+    "1John.1.1",
+    "1John.1.5",
+    "1John.4.8",
+    "1John.3.23"
+   ]
+  },
+  "2John": {
+   "summary": "From “The elder unto the elect lady and her children” (2John 1:1). It urges them to walk in love and warns against deceivers “who confess not that Jesus Christ is come in the flesh” (2John 1:7).",
+   "sections": [
+    {
+     "range": "2John.1.1-2John.1.13",
+     "label": "Love and truth"
+    }
+   ],
+   "people": [],
+   "refs": [
+    "2John.1.1",
+    "2John.1.7"
+   ]
+  },
+  "3John": {
+   "summary": "From “The elder unto the wellbeloved Gaius” (3John 1:1). It praises Gaius for receiving travelling brethren, rebukes Diotrephes, “who loveth to have the preeminence” (3John 1:9), and commends Demetrius (3John 1:12).",
+   "sections": [
+    {
+     "range": "3John.1.1-3John.1.14",
+     "label": "Gaius, Diotrephes and Demetrius"
+    }
+   ],
+   "people": [
+    "Gaius",
+    "Diotrephes",
+    "Demetrius"
+   ],
+   "refs": [
+    "3John.1.1",
+    "3John.1.9",
+    "3John.1.12"
+   ]
+  },
+  "Jude": {
+   "summary": "“Jude, the servant of Jesus Christ, and brother of James” (Jude 1:1) urges readers to “earnestly contend for the faith” (Jude 1:3) against ungodly men who have crept in, pointing to Cain, Balaam and the gainsaying of Core (Jude 1:11) and to the prophecy of Enoch (Jude 1:14).",
+   "sections": [
+    {
+     "range": "Jude.1.1-Jude.1.25",
+     "label": "Contend for the faith"
+    }
+   ],
+   "people": [
+    "Jude",
+    "James",
+    "Michael",
+    "Moses",
+    "Cain",
+    "Balaam",
+    "Enoch"
+   ],
+   "refs": [
+    "Jude.1.1",
+    "Jude.1.3",
+    "Jude.1.11",
+    "Jude.1.14"
+   ]
+  },
+  "Rev": {
+   "summary": "“The Revelation of Jesus Christ”, shown to his servant John (Rev 1:1), who was on the isle called Patmos (Rev 1:9). It contains messages to seven churches in Asia (Rev 2-3), the throne in heaven and the Lamb who takes the sealed book (Rev 5:7), trumpets and plagues, the dragon and the beast whose number is “Six hundred threescore and six” (Rev 13:18), and the fall of Babylon (Rev 18:2). It ends with a new heaven and a new earth and the holy city, new Jerusalem (Rev 21:1-2), and “Surely I come quickly” (Rev 22:20).",
+   "sections": [
+    {
+     "range": "Rev.1-Rev.3",
+     "label": "John's vision and the seven churches"
+    },
+    {
+     "range": "Rev.4-Rev.11",
+     "label": "The throne, the seals and the trumpets"
+    },
+    {
+     "range": "Rev.12-Rev.14",
+     "label": "The dragon and the beasts"
+    },
+    {
+     "range": "Rev.15-Rev.20",
+     "label": "The vials, Babylon and the final battle"
+    },
+    {
+     "range": "Rev.21-Rev.22",
+     "label": "New heaven, new earth, new Jerusalem"
+    }
+   ],
+   "people": [
+    "John",
+    "Jesus",
+    "Michael",
+    "Satan",
+    "Balaam",
+    "Jezebel"
+   ],
+   "refs": [
+    "Rev.1.1",
+    "Rev.1.9",
+    "Rev.5.7",
+    "Rev.13.18",
+    "Rev.18.2",
+    "Rev.21.1",
+    "Rev.21.2",
+    "Rev.22.20"
+   ]
+  }
+ },
+ "note": "Summaries written for this site, not scripture. Every named person was checked to appear in that book's text (KJV, ASV or WEB); each cited verse was checked to contain a key word of the claim; quoted words are KJV (1769) as printed in bible/<id>.json."
+}
