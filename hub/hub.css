@@ -2,7 +2,7 @@
    hub.js puts it at the top of the page. Green on black, like the board. */
 @font-face { font-family: "Chakra Petch"; font-weight: 600 700; font-display: swap; src: url(../fonts/chakra-petch-700.woff2) format("woff2"); }
 @font-face { font-family: "Share Tech Mono"; font-display: swap; src: url(../fonts/share-tech-mono.woff2) format("woff2"); }
-.rd-bar { --rd-g: #4ef08a; --rd-m: #8e9b96; position: relative; z-index: 2147483000; display: flex; align-items: stretch; gap: 0; height: 38px; margin: 0; padding: 0 0 0 12px; background: #000; border-bottom: 1px solid #2a3a33; font: 12px/1 "Share Tech Mono", ui-monospace, Menlo, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--rd-m); box-sizing: border-box; -webkit-text-size-adjust: 100%; }
+.rd-bar { --rd-g: #4ef08a; --rd-m: #8e9b96; position: relative; z-index: 2147483000; display: flex; align-items: stretch; gap: 0; height: 38px; margin: 0; padding: 0 0 0 12px; background: #000; border-bottom: 1px solid #2a3a33; font: 12px/1 "Share Tech Mono", ui-monospace, Menlo, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--rd-m); box-sizing: border-box; -webkit-text-size-adjust: 100%; }
 .rd-bar * { box-sizing: border-box; }
 .rd-bar a { color: inherit; text-decoration: none; border: 0; background: none; box-shadow: none; margin: 0; padding: 0; display: flex; align-items: center; white-space: nowrap; }
 .rd-bar .rd-home { flex: none; gap: 8px; padding-right: 14px; color: #e6ece9; font: 700 14px/1 "Chakra Petch", system-ui, sans-serif; letter-spacing: .06em; }
@@ -10,7 +10,7 @@
 .rd-bar .rd-home img { width: 22px; height: 22px; }
 .rd-bar nav { flex: 1; min-width: 0; display: flex; margin: 0; padding: 0; background: none; border: 0; overflow-x: auto; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 18px), transparent); mask: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 18px), transparent); }
 .rd-bar nav::-webkit-scrollbar { display: none; }
-.rd-bar nav a { flex: none; min-width: auto; padding: 0 12px; border-bottom: 2px solid transparent; border-radius: 0; margin-bottom: -1px; }
+.rd-bar nav a { flex: none; min-width: auto; padding: 0 10px; border-bottom: 2px solid transparent; border-radius: 0; margin-bottom: -1px; }
 .rd-bar nav a:hover { color: var(--rd-g); }
 .rd-bar nav a[aria-current] { color: var(--rd-g); border-bottom-color: var(--rd-g); }
 .rd-bar nav a.rd-group { position: relative; margin-left: 9px; }

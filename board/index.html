@@ -52,10 +52,7 @@ header img { width: 44px; height: 44px; flex: none; }
 header h1 { position: relative; margin: 0; font: 700 24px/1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; }
 header .unit { margin: 6px 0 0; font: 13px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 header .unit::before { content: "> "; color: var(--green); }
-header nav { margin-left: auto; display: flex; gap: 6px 20px; font: 13px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; text-align: right; }
-header nav a { text-decoration: none; }
-header nav a:hover { text-decoration: underline; }
-@media (max-width: 520px) { header nav { flex-direction: column; } header h1 { font-size: 21px; } }
+@media (max-width: 520px) { header h1 { font-size: 21px; } }
 
 /* The name glitches when the page opens, now and then after that, and when you tap it:
    magenta and cyan copies tear sideways behind it for a moment, as on the profile. */
@@ -553,7 +550,6 @@ html.fw-dozing body > :not(.fw-sleep) { visibility: hidden; } /* the page undern
 <header><div class="wrap">
   <img src="uplink.png?v=2" alt="">
   <div><h1 data-text="Outer Heaven">Outer Heaven</h1><p class="unit">Remnant Division</p></div>
-  <nav aria-label="Outer Heaven"><a href="../ccn/">Server site</a><a href="https://discord.gg/By6V7quSFK">Join the Discord</a></nav>
 </div></header>
 <div class="orders idle" id="orders"></div>
 <div id="board">

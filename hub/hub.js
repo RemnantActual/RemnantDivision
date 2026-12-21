@@ -49,9 +49,12 @@
     if (group) a.className = "rd-group";
     nav.append(a);
   }
-  const me2 = document.createElement("a");
-  me2.className = "rd-ext rd-group"; me2.href = "https://remnantactual.github.io/"; me2.textContent = "Remnant Actual";
-  nav.append(me2);
+  // Links that leave the site, marked with an arrow.
+  for (const [name, href, group] of [["Discord", "https://discord.gg/By6V7quSFK", true], ["Remnant Actual", "https://remnantactual.github.io/"]]) {
+    const a = document.createElement("a");
+    a.className = group ? "rd-ext rd-group" : "rd-ext"; a.href = href; a.textContent = name;
+    nav.append(a);
+  }
   if (here === "board") bar.classList.add("rd-sticky");
   if (me.dataset.app != null) {
     document.documentElement.classList.add("rd-app");
