@@ -23,7 +23,7 @@ The old repos are not touched. The copies here won't pick up later changes made 
 ## Adding a section to a home screen
 
 Every item in the bar can be added to a phone's home screen (or installed from the browser) as an app of its own:
-Notices (`board/`), War, Projects, Song of the Day, Lore and Null Route (`board/war.html`, `projects.html`,
+Notices (`board/`), War, Projects, Song of the Day, Lore and Null Route (Lore's page is in the bar under the one Lore item it shares with Canon) (`board/war.html`, `projects.html`,
 `songs.html`, `lore.html`, `nullroute.html`), CCN, ORIS, Detective Board and Canon. Each has its own manifest and `id`.
 The board's tab pages are copies of `board/index.html` made on each publish by `scripts/board-pages.js` (they're not
 kept in the repo: edit `board/index.html`); their manifests are `board/<tab>.webmanifest`. `board/#war` and the

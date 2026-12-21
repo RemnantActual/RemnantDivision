@@ -6,19 +6,19 @@
   const me = document.currentScript;
   const root = new URL("..", me.src).href; // the site's top folder
   const here = me.dataset.section || "";
-  // [id, name, path, starts a new group]
+  // [id, name, path, starts a new group, other pages it also stands for]
   const SECTIONS = [
     ["board", "Notices", "board/"],
     // Each board tab has its own page, so it can be added to a home screen as an app by itself.
     ["war", "War", "board/war.html"],
     ["projects", "Projects", "board/projects.html"],
     ["songs", "Song of the Day", "board/songs.html"],
-    ["lore", "Lore", "board/lore.html"],
     ["game", "Null Route", "board/nullroute.html"],
     ["ccn", "CCN", "ccn/", true],
     ["oris", "ORIS", "oris/"],
     ["detective", "Detective Board", "detective/"],
-    ["canon", "Canon", "canon/"],
+    // Lore and Canon are one item: the board's Lore entries (board/lore.html) and the Canon reference link to each other.
+    ["canon", "Lore", "canon/", false, ["lore"]],
   ];
   if (!document.querySelector('link[href$="hub/hub.css"]')) {
     const css = document.createElement("link");
@@ -38,15 +38,16 @@
     const now = here === "board" ? boardPage(location.hash) : here;
     let on = null;
     for (const a of nav.children) {
-      const is = a.dataset.s === now;
+      const is = a.dataset.s === now || (a.dataset.also || "").split(" ").includes(now);
       if (is) { a.setAttribute("aria-current", "page"); on = a; } else a.removeAttribute("aria-current");
     }
     // On a phone the row slides sideways: bring the open one into view without moving the page.
     if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2);
   };
-  for (const [id, name, path, group] of SECTIONS) {
+  for (const [id, name, path, group, also] of SECTIONS) {
     const a = document.createElement("a");
     a.dataset.s = id; a.textContent = name;
+    if (also) a.dataset.also = also.join(" ");
     // On the board's own Notices page, "Notices" is "#", so it only switches back instead of reloading.
     a.href = here === "board" && !pageTab && id === "board" ? "#" : root + path;
     if (group) a.className = "rd-group";

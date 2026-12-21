@@ -159,6 +159,10 @@ a.today[aria-expanded="true"] .art::after { width: 18px; height: 18px; }
 .lore summary::before { content: ">"; flex: none; font: 18px/1 var(--mono); color: var(--green); transition: transform 0.2s; }
 .lore[open] summary::before { transform: rotate(90deg); }
 .lore summary:hover { color: var(--green); }
+.canon-link { display: block; margin: 22px 0; padding: 14px 16px; border: 1px solid var(--rule-hi); border-left: 2px solid var(--green); color: var(--text); text-decoration: none; }
+.canon-link:hover { border-color: var(--green); }
+.canon-link small { display: block; font: 12px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.canon-link b { display: block; margin-top: 4px; font: 600 18px/1.3 var(--display); text-transform: uppercase; color: var(--green); }
 .lore .body { padding: 0 0 24px 24px; border-left: 1px solid var(--rule-hi); margin-left: 4px; }
 
 /* Projects are see-through cards in HUD brackets that open to show the details. */
@@ -934,7 +938,9 @@ function applyFront(f) {
 function renderLore(lore) {
   const box = document.getElementById("lore-list");
   const open = new Set([...box.querySelectorAll("details[open]")].map((d) => d.id)); // keep your place on a refresh
-  box.innerHTML = (lore.length ? `<p class="label">Lore <small>${lore.length} ${lore.length === 1 ? "entry" : "entries"}</small></p>` : "") + lore.map((p) => `<details class="lore" id="lore-${p.id}"${lore.length === 1 || open.has(`lore-${p.id}`) ? " open" : ""}>
+  // Lore and Canon share one item in the bar: this links across to the Canon reference.
+  const canon = `<a class="canon-link" href="../canon/"><small>// Canon</small><b>The canon reference &rarr;</b>What is true in the verse, the Bible, and the Verse and Bible boards.</a>`;
+  box.innerHTML = canon + (lore.length ? `<p class="label">Lore <small>${lore.length} ${lore.length === 1 ? "entry" : "entries"}</small></p>` : "") + lore.map((p) => `<details class="lore" id="lore-${p.id}"${lore.length === 1 || open.has(`lore-${p.id}`) ? " open" : ""}>
     <summary>${esc(p.title.replace(LORE, ""))}</summary><div class="body">${p.html}</div></details>`).join("") || `<p class="note">No lore yet.</p>`;
 }
 
