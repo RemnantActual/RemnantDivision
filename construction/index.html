@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Under construction · Remnant Division</title>
+<meta name="description" content="This part of Outer Heaven [Remnant Division] is under construction.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<!-- A holding page for any section that isn't ready. Point a link at construction/?s=Name and the page
+     names that section; without ?s= it says "This section". Not in the bar. -->
+<style>
+@font-face { font-family: "Chakra Petch"; font-weight: 600 700; font-display: swap; src: url(../fonts/chakra-petch-700.woff2) format("woff2"); }
+@font-face { font-family: "Share Tech Mono"; font-display: swap; src: url(../fonts/share-tech-mono.woff2) format("woff2"); }
+:root {
+  color-scheme: dark;
+  --bg: #000; --rule: #1c2622; --rule-hi: #2a3a33; --text: #e6ece9; --muted: #8e9b96; --green: #4ef08a; --amber: #ffb22e;
+  --display: "Chakra Petch", Bahnschrift, "Arial Narrow", system-ui, sans-serif;
+  --mono: "Share Tech Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; color: var(--text); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-image: linear-gradient(rgba(78,240,138,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(78,240,138,.035) 1px, transparent 1px);
+  background-size: 40px 40px; }
+a { color: var(--green); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+.tape { height: 22px; background: repeating-linear-gradient(-45deg, var(--amber) 0 18px, #000 18px 36px); opacity: .9; }
+main { max-width: 760px; margin: 0 auto; padding: 56px 20px 72px; }
+.panel { position: relative; padding: 30px 28px 28px; border: 1px solid var(--rule-hi); background: rgba(255, 178, 46, .03); }
+.panel::before, .panel::after { content: ""; position: absolute; width: 14px; height: 14px; border: solid var(--amber); }
+.panel::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.panel::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+.kicker { margin: 0; font: 13px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--amber); }
+.kicker::before { content: "// "; }
+h1 { margin: 14px 0 6px; font: 700 clamp(34px, 8vw, 58px)/1 var(--display); letter-spacing: .02em; text-transform: uppercase; overflow-wrap: anywhere; }
+h1 .cursor { display: inline-block; width: .5em; height: .8em; margin-left: .08em; background: var(--amber); vertical-align: -.02em; animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { h1 .cursor { animation: none; } }
+.sub { margin: 0 0 26px; font: 14px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sub::before { content: "> "; color: var(--amber); }
+pre { margin: 0 0 26px; padding: 18px 20px; font: 15px/1.9 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text);
+  background: #020403; border: 1px solid var(--rule); white-space: pre-wrap; overflow-wrap: anywhere; }
+pre b { font-weight: 400; color: var(--amber); }
+pre i { font-style: normal; color: var(--green); }
+.bar { height: 6px; margin: -10px 0 28px; background: var(--rule); overflow: hidden; }
+.bar span { display: block; width: 34%; height: 100%; background: var(--amber); animation: sweep 2.4s ease-in-out infinite; }
+@keyframes sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) { .bar span { animation: none; width: 100%; opacity: .35; } }
+p.note { margin: 0 0 24px; color: var(--muted); }
+.go { display: flex; flex-wrap: wrap; gap: 12px; }
+.go a { padding: 13px 18px; font: 600 13px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; text-decoration: none; color: var(--text); border: 1px solid var(--rule-hi); }
+.go a:hover { border-color: var(--green); color: var(--green); }
+.go a.main { background: var(--green); border-color: var(--green); color: #000; }
+.go a.main:hover { color: #000; background: #8af5b2; }
+@media (max-width: 520px) { .panel { padding: 24px 18px 20px; } pre { font-size: 13px; padding: 14px; } }
+</style>
+</head>
+<body>
+<div class="tape" aria-hidden="true"></div>
+<main>
+  <div class="panel">
+    <p class="kicker">Remnant Division // Works</p>
+    <h1><span id="name">This section</span><span class="cursor" aria-hidden="true"></span></h1>
+    <p class="sub">Under construction</p>
+    <pre aria-label="Status"><span id="line-s">SECTION ........ <b>THIS SECTION</b></span>
+STATUS ......... <b>UNDER CONSTRUCTION</b>
+ACCESS ......... <b>NOT YET OPEN</b>
+DIVISION NET ... <i>ONLINE</i></pre>
+    <div class="bar" aria-hidden="true"><span></span></div>
+    <p class="note">This part of the site is still being built. Check back later, or watch the board and Discord for when it opens.</p>
+    <div class="go">
+      <a class="main" href="../">Back to Division Net</a>
+      <a href="../board/">The board</a>
+      <a href="https://discord.gg/By6V7quSFK">Discord &#8599;</a>
+    </div>
+  </div>
+</main>
+<script>
+// construction/?s=Name puts the section's name on the page. Only as text, never as HTML.
+(() => {
+  const s = (new URLSearchParams(location.search).get("s") || "").replace(/\s+/g, " ").trim().slice(0, 40);
+  if (!s) return;
+  document.getElementById("name").textContent = s;
+  document.querySelector("#line-s b").textContent = s.toUpperCase();
+  document.title = `${s} · Under construction · Remnant Division`;
+})();
+</script>
+<script src="../hub/hub.js" data-section="construction"></script>
+</body>
+</html>
