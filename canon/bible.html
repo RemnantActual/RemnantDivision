@@ -498,7 +498,7 @@ function showOverview(){
   els.reader.hidden=true; els.about.hidden=true; els.overview.hidden=false; els.ovbtn.setAttribute('aria-pressed','true');
   if(!overviewShown){renderOverview();overviewShown=true;}
   document.title='Overview — The Bible — Palingenesis';
-  const top=els.overview.getBoundingClientRect().top+scrollY-(document.querySelector('.bar').offsetHeight+16);
+  const top=els.overview.getBoundingClientRect().top+scrollY-(document.querySelector('.bar').offsetHeight+16+38); // 38: the site bar, pinned above
   if(scrollY>top) scrollTo({top,behavior:'auto'});
 }
 function showReader(){
@@ -561,7 +561,7 @@ async function route(){
   }else if(r.v){
     showStatus(meta.name+' '+ch+' has no verse '+r.v+'.',true);
   }else if(parseHash()){
-    const top=els.ctitle.getBoundingClientRect().top+scrollY-80;
+    const top=els.ctitle.getBoundingClientRect().top+scrollY-80-38;
     if(scrollY>top) scrollTo({top,behavior:reduceMotion.matches?'auto':'smooth'});
   }
 }

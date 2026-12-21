@@ -9,8 +9,7 @@
 .rd-bar .rd-home i { font-style: normal; color: var(--rd-g); }
 .rd-bar .rd-home img { width: 22px; height: 22px; }
 .rd-bar nav { flex: 1; min-width: 0; display: flex; margin: 0 0 -1px; padding: 0; background: none; border: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
-/* The fade at the right edge, a hint that the row scrolls. It is a black gradient laid over the bar, not a mask on the row:
-   Safari on iPhone draws a masked scrolling row soft and washed out. */
+/* The fade at the right edge, a hint that the row scrolls. It is a black gradient laid over the bar. */
 .rd-bar::after { content: ""; position: absolute; top: 0; right: 0; bottom: 1px; width: 22px; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0), #000); }
 .rd-bar nav::-webkit-scrollbar { display: none; }
 /* The row covers the bar's bottom rule, so the open link's underline sits on it. It scrolls only sideways, and never drags the page along. */
@@ -25,5 +24,9 @@
 @media (max-width: 560px) { .rd-bar .rd-home span { display: none; } }
 /* Sections that fill the whole screen (ORIS, Detective Board) get the bar fixed on top and are pushed down under it. */
 html.rd-app .rd-bar { position: fixed; top: 0; left: 0; right: 0; }
-/* On the board the bar is the menu, so it stays at the top as you scroll. */
+/* Pinned: the bar stays at the top as you scroll (hub.js says on which sections). */
 .rd-bar.rd-sticky { position: sticky; top: 0; z-index: 900; } /* under the War tab's full-screen sleep view (1000) */
+/* The Canon pages have a pinned contents list and search bar of their own: keep them, and links within the page, clear of the bar. */
+html.rd-canon { scroll-padding-top: calc(1.5rem + 38px); }
+@media (min-width: 961px) { html.rd-canon nav.toc { top: calc(1.5rem + 38px); max-height: calc(100vh - 3rem - 38px); } }
+html.rd-canon .bar { top: 38px; }

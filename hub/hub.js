@@ -59,7 +59,10 @@
     a.className = group ? "rd-ext rd-group" : "rd-ext"; a.href = href; a.textContent = name;
     nav.append(a);
   }
-  if (here === "board") bar.classList.add("rd-sticky");
+  // Pinned to the top on these sections. iPhone Safari blurs and dims whatever sits under the clock, but not a pinned solid bar.
+  // CCN is left out: its pages come from another repository and may have pinned headers of their own.
+  if (["board", "home", "canon", "construction"].includes(here)) bar.classList.add("rd-sticky");
+  if (here === "canon") document.documentElement.classList.add("rd-canon");
   if (me.dataset.app != null) {
     document.documentElement.classList.add("rd-app");
     const s = document.createElement("style");
