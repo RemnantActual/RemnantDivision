@@ -94,7 +94,7 @@ h1.glitching::after { animation: name-tear-b 0.45s steps(1, end); }
 footer.wrap { padding-top: 32px; padding-bottom: 48px; font: 13px/1.6 var(--mono); letter-spacing: 0.06em; color: var(--muted); }
 footer.wrap::before { content: "// "; color: var(--green); }
 
-/* The bar between the header and the tabs: active orders, or IDLE_TEXT when there are none.
+/* The bar under the header: active orders, or IDLE_TEXT when there are none.
    A fixed tag on the left says which; the text scrolls in under it. */
 .orders { position: relative; display: block; width: 100%; padding: 11px 0; border: solid var(--rule-hi); border-width: 1px 0; background: #040c07; color: var(--green); font: 15px/1.5 var(--mono); letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; --barbg: #040c07; }
 :root[data-front] .orders:not(.tint) { --barbg: inherit; background: var(--barbg); }
@@ -113,13 +113,6 @@ footer.wrap::before { content: "// "; color: var(--green); }
   .orders > span > span { padding-right: 40px; }
 }
 
-/* The tabs stay at the top as you scroll, and the page shows faintly through them. */
-.tabs { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--rule); background: rgba(0, 0, 0, 0.62); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); transform: translateZ(0); }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tabs { background: var(--bg); } }
-.tabs .wrap { display: flex; gap: 26px; }
-.tabs a { padding: 12px 0; margin-bottom: -1px; color: var(--muted); font: 600 17px/1.3 var(--display); white-space: nowrap; text-decoration: none; border-bottom: 2px solid transparent; }
-.tabs a:hover { color: var(--text); }
-.tabs a[aria-current="page"] { color: var(--text); border-color: var(--green); }
 /* Switching tabs glitches the new one in. */
 .glitch-in { animation: glitch 0.34s steps(1, end); will-change: transform, clip-path, filter; }
 
@@ -201,14 +194,7 @@ a.today[aria-expanded="true"] .art::after { width: 18px; height: 18px; }
 a.song:hover b, a.today:hover h2 { color: var(--green); }
 a.song[aria-expanded="true"] b::after { content: " // playing"; font: 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); }
 .songs .caption { margin: 6px 0 2px 66px; font-size: 15px; line-height: 1.5; }
-@media (max-width: 520px) { .tabs .wrap { gap: 16px; } .tabs a { font-size: 15px; } .today { grid-template-columns: 112px minmax(0, 1fr); gap: 16px; } }
-@media (max-width: 370px) { .tabs .wrap { gap: 12px; } .tabs a { font-size: 14px; } }
-/* Six tabs don't fit across a phone, so on narrow screens the row slides sideways. */
-@media (max-width: 760px) {
-  .tabs .wrap { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .tabs .wrap::-webkit-scrollbar { display: none; }
-  .tabs a { margin-bottom: 0; }
-}
+@media (max-width: 520px) { .today { grid-template-columns: 112px minmax(0, 1fr); gap: 16px; } }
 
 /* The latest notice reads like a terminal readout: a header row with "// NOTICE" and the date,
    a bold headline, then the message in plain text. The notice's colour runs down its left edge. */
@@ -570,7 +556,6 @@ html.fw-dozing body > :not(.fw-sleep) { visibility: hidden; } /* the page undern
   <nav aria-label="Outer Heaven"><a href="../ccn/">Server site</a><a href="https://discord.gg/By6V7quSFK">Join the Discord</a></nav>
 </div></header>
 <div class="orders idle" id="orders"></div>
-<nav class="tabs" aria-label="Pages"><div class="wrap"><a href="#" id="tab-board">Notices</a><a href="#war" id="tab-war">War</a><a href="#projects" id="tab-projects">Projects</a><a href="#songs" id="tab-songs">Song of the Day</a><a href="#lore" id="tab-lore">Lore</a><a href="#nullroute" id="tab-game">Null Route</a></div></nav>
 <div id="board">
   <section class="notice" id="notice" hidden></section>
   <main class="wrap" id="feed"><p class="note">Loading…</p></main>
@@ -791,7 +776,6 @@ function showTab() {
   const now = location.hash === "#songs" ? "songs" : /^#war(\/.*)?$/.test(location.hash) ? "war" : location.hash === "#nullroute" ? "game" : /^#project(s|-\d+)$/.test(location.hash) ? "projects" : /^#lore(-\d+)?$/.test(location.hash) ? "lore" : "board";
   for (const [tab, box] of [["board", "board"], ["war", "war-box"], ["projects", "project-list"], ["songs", "song-list"], ["lore", "lore-list"], ["game", "game-box"]]) {
     document.getElementById(box).hidden = tab !== now;
-    document.getElementById(`tab-${tab}`).setAttribute("aria-current", tab === now ? "page" : "false");
   }
   // Switching tabs glitches the new one in; opening the page doesn't.
   const box = document.getElementById({ board: "board", war: "war-box", projects: "project-list", songs: "song-list", lore: "lore-list", game: "game-box" }[now]);
@@ -807,9 +791,6 @@ function showTab() {
     }
   } else if (window.NullRoute) NullRoute.hide();
   if (now === "war") showWar();
-  // On a phone the tab row slides sideways, so bring the open tab into view.
-  const row = document.querySelector(".tabs .wrap"), link = document.getElementById(`tab-${now}`);
-  if (row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, link.offsetLeft - row.offsetLeft - (row.clientWidth - link.offsetWidth) / 2);
   if (shownTab && shownTab !== now && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     box.classList.remove("glitch-in");
     void box.offsetWidth;

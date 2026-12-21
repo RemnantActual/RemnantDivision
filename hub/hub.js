@@ -1,14 +1,20 @@
 // The Remnant Division bar. Each section loads this at the end of its page:
 //   <script src="../hub/hub.js" data-section="board"></script>
-// It adds the bar at the top with a link to every section, the current one marked.
+// It adds the bar at the top with a link to every section, the current one marked. The board's own
+// pages (Notices, War, Projects, ...) are in the bar too, so the whole site has one menu.
 (() => {
   const me = document.currentScript;
   const root = new URL("..", me.src).href; // the site's top folder
   const here = me.dataset.section || "";
+  // [id, name, path, starts a new group]
   const SECTIONS = [
-    ["board", "Board", "board/"],
+    ["board", "Notices", "board/"],
     ["war", "War", "board/#war"],
-    ["ccn", "CCN", "ccn/"],
+    ["projects", "Projects", "board/#projects"],
+    ["songs", "Song of the Day", "board/#songs"],
+    ["lore", "Lore", "board/#lore"],
+    ["game", "Null Route", "board/#nullroute"],
+    ["ccn", "CCN", "ccn/", true],
     ["oris", "ORIS", "oris/"],
     ["detective", "Detective Board", "detective/"],
     ["canon", "Canon", "canon/"],
@@ -22,20 +28,31 @@
   bar.className = "rd-bar";
   bar.innerHTML = `<a class="rd-home" href="${root}"><img src="${root}uplink.png" alt=""><span><i>//</i> Remnant Division</span></a><nav aria-label="Remnant Division"></nav>`;
   const nav = bar.querySelector("nav");
+  // On the board, the open page comes from the address, the same way the board picks it.
+  const boardPage = (h) => h === "#songs" ? "songs" : /^#war(\/.*)?$/.test(h) ? "war" : h === "#nullroute" ? "game"
+    : /^#project(s|-\d+)$/.test(h) ? "projects" : /^#lore(-\d+)?$/.test(h) ? "lore" : "board";
   const mark = () => {
-    const war = /^#war(\/.*)?$/.test(location.hash);
-    for (const a of nav.children) a.toggleAttribute("aria-current", a.dataset.s === (here === "board" && war ? "war" : here));
+    const now = here === "board" ? boardPage(location.hash) : here;
+    let on = null;
+    for (const a of nav.children) {
+      const is = a.dataset.s === now;
+      if (is) { a.setAttribute("aria-current", "page"); on = a; } else a.removeAttribute("aria-current");
+    }
+    // On a phone the row slides sideways: bring the open one into view without moving the page.
+    if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2);
   };
-  for (const [id, name, path] of SECTIONS) {
+  for (const [id, name, path, group] of SECTIONS) {
     const a = document.createElement("a");
-    a.dataset.s = id; a.href = root + path; a.textContent = name;
+    a.dataset.s = id; a.textContent = name;
+    // On the board itself "Notices" is "#", so it only switches pages instead of reloading.
+    a.href = here === "board" && id === "board" ? "#" : root + path;
+    if (group) a.className = "rd-group";
     nav.append(a);
   }
   const me2 = document.createElement("a");
-  me2.className = "rd-ext"; me2.href = "https://remnantactual.github.io/"; me2.textContent = "Remnant Actual";
+  me2.className = "rd-ext rd-group"; me2.href = "https://remnantactual.github.io/"; me2.textContent = "Remnant Actual";
   nav.append(me2);
-  mark();
-  addEventListener("hashchange", mark);
+  if (here === "board") bar.classList.add("rd-sticky");
   if (me.dataset.app != null) {
     document.documentElement.classList.add("rd-app");
     const s = document.createElement("style");
@@ -43,5 +60,9 @@
     document.head.append(s);
   }
   document.body.prepend(bar);
-  nav.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  mark();
+  addEventListener("hashchange", mark);
+  // The bar's stylesheet and fonts may still be loading on the first mark, so place the row again once they are.
+  addEventListener("load", mark, { once: true });
+  document.fonts?.ready.then(mark);
 })();

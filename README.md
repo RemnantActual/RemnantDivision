@@ -15,7 +15,7 @@ Live (once Pages is on): https://remnantactual.github.io/RemnantDivision/
 | `oris/` | ORIS studio | ORIS `web/` |
 | `detective/` | Detective Board | DetectiveBoard |
 | `canon/` | Palingenesis | palingenesis |
-| `hub/` | The bar (`hub.js`, `hub.css`). Each page loads `hub.js` at the end of its `<body>` | new |
+| `hub/` | The bar (`hub.js`, `hub.css`): the one menu for the whole site, the board's pages included. Each page loads `hub.js` at the end of its `<body>` | new |
 
 The old repos are not touched. The copies here won't pick up later changes made there.
 

@@ -13,8 +13,12 @@
 .rd-bar nav a { flex: none; min-width: auto; padding: 0 12px; border-bottom: 2px solid transparent; border-radius: 0; margin-bottom: -1px; }
 .rd-bar nav a:hover { color: var(--rd-g); }
 .rd-bar nav a[aria-current] { color: var(--rd-g); border-bottom-color: var(--rd-g); }
+.rd-bar nav a.rd-group { position: relative; margin-left: 9px; }
+.rd-bar nav a.rd-group::before { content: ""; position: absolute; left: -5px; top: 12px; bottom: 12px; width: 1px; background: #2a3a33; }
 .rd-bar nav a.rd-ext::after { content: "\2197"; margin-left: 4px; }
 .rd-bar a:focus-visible { outline: 2px solid var(--rd-g); outline-offset: -2px; }
 @media (max-width: 560px) { .rd-bar .rd-home span { display: none; } }
 /* Sections that fill the whole screen (ORIS, Detective Board) get the bar fixed on top and are pushed down under it. */
 html.rd-app .rd-bar { position: fixed; top: 0; left: 0; right: 0; }
+/* On the board the bar is the menu, so it stays at the top as you scroll. */
+.rd-bar.rd-sticky { position: sticky; top: 0; z-index: 900; } /* under the War tab's full-screen sleep view (1000) */
