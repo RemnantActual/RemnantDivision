@@ -52,7 +52,3 @@ code{color:var(--amber)}
   background:linear-gradient(var(--gold),var(--gold)) 0 0/14px 1px,linear-gradient(var(--gold),var(--gold)) 0 0/1px 14px,
   linear-gradient(var(--gold),var(--gold)) 100% 100%/14px 1px,linear-gradient(var(--gold),var(--gold)) 100% 100%/1px 14px;background-repeat:no-repeat;opacity:.7}
 
-/* The webs: lines in a dimmer green, so the circles and labels stay readable, like strings on the Detective Board. */
-.ol.solid{stroke:rgba(78,240,138,.5)}
-.cl .ring{stroke:rgba(78,240,138,.45)}
-.cl:hover .ring,.cl:focus-visible .ring{stroke:var(--gold)}

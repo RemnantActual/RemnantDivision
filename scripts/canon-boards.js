@@ -2,8 +2,9 @@
 //   node scripts/canon-boards.js
 // - The Verse (canon/verse-board.json), from canon/verse-web.json: every event in the verse and what it
 //   touches. It replaced the old connection web page; detective/?board=verse opens it.
-// - The Bible (canon/bible-board.json), from the <script id="data"> in canon/bible-web.html, scripture only
-//   (the Bible web's lore row is on the Verse board). detective/?board=bible opens it.
+// - The Bible (canon/bible-board.json), from canon/bible-web.json (the old Bible web's data), scripture
+//   only (its lore row is on the Verse board). It replaced the Bible web page;
+//   detective/?board=bible opens it.
 // Every section becomes a group, every event a card in it, every named character a person card, and every
 // link a string. Nothing is written by hand: titles, summaries and quotes are the data's own.
 "use strict";
@@ -130,17 +131,14 @@ const STRINGS = "> Strings: leads to, causes, quotes, echoes. Dashed means the l
 
 // The Bible: scripture only.
 {
-  const html = fs.readFileSync(path.join(top, "canon/bible-web.html"), "utf8");
-  const m = /<script id="data" type="application\/json">([\s\S]*?)<\/script>/.exec(html);
-  if (!m) throw new Error("No data in canon/bible-web.html");
-  const WEB = JSON.parse(m[1]);
+  const WEB = JSON.parse(fs.readFileSync(path.join(top, "canon/bible-web.json"), "utf8"));
   const D = { lanes: WEB.lanes.filter((l) => l.id !== "lore"), links: WEB.links };
   D.clusters = WEB.clusters.filter((c) => D.lanes.some((l) => l.id === c.lane));
   D.events = WEB.events.filter((e) => D.clusters.some((c) => c.id === e.cluster));
   build(D, {
-    id: "canon-bible", name: "The Bible", file: "canon/bible-board.json", source: "the Bible web",
+    id: "canon-bible", name: "The Bible", file: "canon/bible-board.json", source: "the Bible board",
     laneColor: () => GREEN,
     how: "THE BIBLE, AS A CASE BOARD\n> Each row is a stretch of the storyline, Genesis to Revelation.\n> Each box is a section; each card an event, with its King James quote and a link to the verse.\n"
-      + STRINGS + "\n\nBuilt from the Bible web, scripture only. Edit freely: it's your copy.",
+      + STRINGS + "\n\nBuilt from Canon's Bible data, scripture only. Edit freely: it's your copy.",
   });
 }
