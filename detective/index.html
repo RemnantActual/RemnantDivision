@@ -2115,6 +2115,14 @@ function exampleBoard(){
   let last=null;
   if(!boards.length){const b=exampleBoard();boards=[b];B=b;if(idbOK)await IDB.put(b).catch(()=>{})}
   else{if(idbOK)last=await IDB.getMeta('last').catch(()=>null);boards.sort((a,b)=>(a.created||0)-(b.created||0))}
+  // Boards the site builds, opened by address: detective/?board=bible. The first visit adds it; later visits open your copy.
+  const want=new URLSearchParams(location.search).get('board'),BUILT={bible:'../canon/bible-board.json'};
+  if(want&&BUILT[want]){
+    try{const r=await fetch(BUILT[want],{cache:'no-cache'});if(!r.ok)throw new Error(r.status);const b=sanitize(await r.json(),true);const have=boards.find(x=>x.id===b.id);
+      if(have)last=have.id;else{boards.push(b);last=b.id;if(idbOK)await IDB.put(b).catch(()=>{});setTimeout(()=>toast(`Added “${b.name}”`),1200)}}
+    catch(err){console.warn(err);setTimeout(()=>toast('Couldn’t load that board'),1200)}
+    history.replaceState(null,'',location.pathname+location.hash);
+  }
   renderTplMenu();
   const booting=bootIntro();
   await loadBoard(last&&boards.some(b=>b.id===last)?last:boards[0].id);

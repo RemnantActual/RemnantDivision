@@ -13,15 +13,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Canon">
-<meta name="theme-color" content="#0b0a08">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#000">
 <style>
 :root{
-  --bg:#0b0a08; --panel:#12100c; --panel2:#18150f; --ink:#e7dfca; --muted:#9b917b; --faint:#5f5747;
-  --gold:#c9a457; --gold2:#e6c886; --red:#b8382c; --rule:#2b261c; --paper:#e9e0c8; --paper-ink:#221c12;
-  --amber:#f0b54a;
+  --bg:#000; --panel:#050c08; --panel2:#08140d; --ink:#e6ece9; --muted:#8e9b96; --faint:#56625d;
+  --gold:#4ef08a; --gold2:#8af5b2; --red:#ff4d4d; --rule:#1c2622; --paper:#e6ece9; --paper-ink:#050c08;
+  --amber:#ffb22e;
   --serif:"EB Garamond",Garamond,"Times New Roman",serif; --display:"Cinzel","Trajan Pro",serif;
   --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
 }
@@ -29,9 +26,9 @@
 html{scroll-behavior:smooth;scroll-padding-top:1.5rem}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1.18rem/1.65 var(--serif);
-  background-image:radial-gradient(ellipse at 50% -10%,rgba(201,164,87,.10),transparent 55%),
+  background-image:radial-gradient(ellipse at 50% -10%,rgba(78,240,138,.10),transparent 55%),
                    repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px);}
-a{color:var(--gold2);text-decoration:none;border-bottom:1px solid rgba(201,164,87,.35)}
+a{color:var(--gold2);text-decoration:none;border-bottom:1px solid rgba(78,240,138,.35)}
 a:hover{color:#fff;border-bottom-color:var(--gold)}
 ::selection{background:var(--red);color:#fff}
 :focus-visible{outline:1px solid var(--gold);outline-offset:2px}
@@ -43,7 +40,7 @@ header.head{max-width:84rem;margin:0 auto;padding:22px 2rem 2rem;border-bottom:1
 .back{font:600 13px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;border:0;color:var(--muted)}
 .back:hover{color:var(--gold2)}
 .back{display:inline-block;white-space:nowrap;margin:0 22px 6px 0}
-.head-kicker{display:block;margin-top:18px;font:600 13px/1 var(--mono);letter-spacing:.32em;color:#ea6a5c;text-transform:uppercase}
+.head-kicker{display:block;margin-top:18px;font:600 13px/1 var(--mono);letter-spacing:.32em;color:#ff6b6b;text-transform:uppercase}
 header.head h1{font:700 clamp(32px,7vw,52px)/1.05 var(--display);letter-spacing:.08em;margin:10px 0 8px;color:var(--ink)}
 header.head .lede{max-width:48rem;color:var(--muted);margin:0 0 .6rem}
 header.head .lede strong{color:var(--ink);font-weight:600}
@@ -51,7 +48,7 @@ header.head .lede strong{color:var(--ink);font-weight:600}
 .trans b{color:var(--amber);font-weight:600}
 
 /* controls */
-.bar{position:sticky;top:0;z-index:5;background:rgba(11,10,8,.94);border-bottom:1px solid var(--rule);backdrop-filter:blur(4px)}
+.bar{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.94);border-bottom:1px solid var(--rule);backdrop-filter:blur(4px)}
 .bar-in{max-width:84rem;margin:0 auto;padding:.7rem 2rem;display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
 .ctl{display:flex;gap:.45rem;align-items:center}
 .ctl label,.lbl{font:600 .66rem/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
@@ -71,7 +68,7 @@ button[aria-pressed=true]{background:var(--gold);color:var(--bg);border-color:va
 .chead h2{font:700 clamp(1.6rem,3.6vw,2.4rem)/1.15 var(--display);letter-spacing:.07em;margin:0}
 .chead .meta{font:400 .78rem/1.4 var(--mono);color:var(--faint);letter-spacing:.1em}
 .status{font:400 .85rem/1.5 var(--mono);color:var(--muted);padding:1rem 0}
-.status.err{color:#ea6a5c}
+.status.err{color:#ff6b6b}
 
 /* notes panel */
 details.panel{border:1px solid var(--rule);background:var(--panel);margin:0 0 1.6rem}
@@ -88,8 +85,8 @@ details.panel[open] summary{border-bottom:1px solid var(--rule)}
 .tier{display:inline-block;width:.62rem;height:.62rem;border-radius:50%;vertical-align:middle;flex:none}
 .tier.agree{background:var(--gold)}
 .tier.close{background:linear-gradient(90deg,var(--gold) 50%,transparent 50%);box-shadow:inset 0 0 0 1px var(--gold)}
-.tier.differ{box-shadow:inset 0 0 0 1.5px #ea6a5c}
-.tier.missing{border-radius:0;height:2px;background:#ea6a5c}
+.tier.differ{box-shadow:inset 0 0 0 1.5px #ff6b6b}
+.tier.missing{border-radius:0;height:2px;background:#ff6b6b}
 
 /* verses */
 .cols,.v{display:grid;grid-template-columns:3.4rem repeat(3,minmax(0,1fr));gap:0 1.6rem}
@@ -102,9 +99,9 @@ details.panel[open] summary{border-bottom:1px solid var(--rule)}
 .v .t{min-width:0}
 .v .t .lab{display:none}
 .v .t.none{color:var(--faint);font:italic 400 .95rem/1.6 var(--serif)}
-.v.hit{background:linear-gradient(90deg,rgba(201,164,87,.16),rgba(201,164,87,.04));box-shadow:inset 2px 0 0 var(--gold)}
-.v.differ .num a,.v.missing .num a{color:#ea6a5c}
-.core{color:var(--gold2);background:rgba(201,164,87,.07);border-radius:2px}
+.v.hit{background:linear-gradient(90deg,rgba(78,240,138,.16),rgba(78,240,138,.04));box-shadow:inset 2px 0 0 var(--gold)}
+.v.differ .num a,.v.missing .num a{color:#ff6b6b}
+.core{color:var(--gold2);background:rgba(78,240,138,.07);border-radius:2px}
 .heb{font-family:"SBL Hebrew","Ezra SIL","Times New Roman",serif;unicode-bidi:isolate;display:inline-block;margin:0 .15em 0 .05em;color:var(--muted)}
 body.hl-off .core{color:inherit;background:none}
 .sup{font-style:italic;color:var(--muted)}
@@ -159,11 +156,11 @@ details.panel.syn[open] summary::before,details.panel.lorep[open] summary::befor
 .lore-list li{margin:0;padding:.65rem 0;border-top:1px solid var(--rule)}
 .lore-list li:first-child{border-top:0;padding-top:.2rem}
 .lore-list .lr{font:600 .74rem/1 var(--mono);letter-spacing:.05em;border:0;margin-right:.55rem}
-.kind{display:inline-block;font:600 .58rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--amber);border:1px solid rgba(240,181,74,.45);padding:.22rem .4rem;margin-right:.5rem;vertical-align:.12em}
+.kind{display:inline-block;font:600 .58rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--amber);border:1px solid rgba(255,178,46,.45);padding:.22rem .4rem;margin-right:.5rem;vertical-align:.12em}
 .lore-list .lt{color:var(--ink)}
 .lore-list q{display:block;margin:.35rem 0 0;color:var(--muted);font-style:italic}
 .lore-list .go{font:600 .66rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;border:0;margin-left:.4rem;white-space:nowrap}
-.lore-mark{font:600 .66rem/1 var(--mono)!important;color:var(--amber)!important;border:1px solid rgba(240,181,74,.5)!important;padding:.18rem .3rem;letter-spacing:.08em!important}
+.lore-mark{font:600 .66rem/1 var(--mono)!important;color:var(--amber)!important;border:1px solid rgba(255,178,46,.5)!important;padding:.18rem .3rem;letter-spacing:.08em!important}
 .lore-mark:hover{background:var(--amber);color:var(--bg)!important}
 #ovw[hidden],#reader[hidden],.about[hidden]{display:none}
 .ovw-head{max-width:48rem}
@@ -204,11 +201,12 @@ details.panel.syn[open] summary::before,details.panel.lorep[open] summary::befor
   .v{scroll-margin-top:7.5rem}
 }
 </style>
+<link rel="stylesheet" href="division.css">
 </head>
 <body>
 
 <header class="head" id="top">
-  <a class="back" href="./">← The reference</a><a class="back" href="connections.html">The connection web</a><a class="back" href="bible-web.html">The Bible web →</a>
+  <a class="back" href="./">← The reference</a><a class="back" href="connections.html">The connection web</a><a class="back" href="bible-web.html">The Bible web →</a><a class="back" href="../detective/?board=bible">The Bible board →</a>
   <span class="kicker head-kicker">Palingenesis</span>
   <h1>The Bible</h1>
   <p class="lede">Three public-domain English translations side by side, all <strong>66 books</strong> of the Protestant canon: the <strong>King James Version (1769)</strong>, the <strong>American Standard Version (1901)</strong> and the <strong>World English Bible</strong>.</p>

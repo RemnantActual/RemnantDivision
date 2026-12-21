@@ -13,15 +13,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Canon">
-<meta name="theme-color" content="#0b0a08">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#000">
 <style>
 :root{
   color-scheme:dark;
-  --bg:#0b0a08; --panel:#12100c; --panel2:#18150f; --ink:#e7dfca; --muted:#9b917b; --faint:#5f5747;
-  --gold:#c9a457; --gold2:#e6c886; --red:#b8382c; --red2:#ea6a5c; --rule:#2b261c; --amber:#f0b54a;
+  --bg:#000; --panel:#050c08; --panel2:#08140d; --ink:#e6ece9; --muted:#8e9b96; --faint:#56625d;
+  --gold:#4ef08a; --gold2:#8af5b2; --red:#ff4d4d; --red2:#ff6b6b; --rule:#1c2622; --amber:#ffb22e;
   --serif:"EB Garamond",Garamond,"Times New Roman",serif; --display:"Cinzel","Trajan Pro",serif;
   --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
   --t:.28s;
@@ -29,8 +26,8 @@
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--serif);overflow-x:clip;
-  background-image:radial-gradient(ellipse at 50% -10%,rgba(201,164,87,.10),transparent 55%);}
-a{color:var(--gold2);text-decoration:none;border-bottom:1px solid rgba(201,164,87,.35)}
+  background-image:radial-gradient(ellipse at 50% -10%,rgba(78,240,138,.10),transparent 55%);}
+a{color:var(--gold2);text-decoration:none;border-bottom:1px solid rgba(78,240,138,.35)}
 a:hover{color:#fff;border-bottom-color:var(--gold)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
@@ -44,8 +41,8 @@ h1{font:700 clamp(32px,7vw,52px)/1.05 var(--display);letter-spacing:.08em;margin
 .lede{color:var(--muted);margin:0;max-width:40rem}
 .lede b{color:var(--ink);font-weight:600}
 /* sticky bar: where you are + who to follow */
-.bar{position:sticky;top:0;z-index:5;background:rgba(11,10,8,.94);border-bottom:1px solid var(--rule)}
-@supports (backdrop-filter:blur(6px)){.bar{background:rgba(11,10,8,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}}
+.bar{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.94);border-bottom:1px solid var(--rule)}
+@supports (backdrop-filter:blur(6px)){.bar{background:rgba(0,0,0,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}}
 .bar-in{max-width:1240px;margin:0 auto;padding:4px 18px 8px}
 .crumbs{display:flex;align-items:center;gap:8px;min-height:44px;font:600 13px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .crumbs button{min-height:44px;padding:0 4px;color:var(--gold2);white-space:nowrap;flex:none}
@@ -129,7 +126,7 @@ svg text{font-family:var(--serif)}
 .arc.cause{stroke:var(--red2)}
 .arc.leads-to{stroke:var(--gold)}
 .arc.part-of{stroke:var(--muted)}
-.arc.references,.arc.echo{stroke:#7d7360}
+.arc.references,.arc.echo{stroke:#6f7c77}
 .arc.inf{stroke-dasharray:5 4}
 .arc.off{opacity:.1}
 .arc.hot{stroke-width:2.6}
@@ -154,7 +151,7 @@ svg text{font-family:var(--serif)}
 .sheet.open{transform:none;visibility:visible}
 @media(max-width:959px){body.has-sheet main{padding-bottom:56vh}}
 /* find */
-.find{position:fixed;z-index:30;inset:0;background:rgba(11,10,8,.9);display:flex;justify-content:center;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) 12px 12px}
+.find{position:fixed;z-index:30;inset:0;background:rgba(0,0,0,.9);display:flex;justify-content:center;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) 12px 12px}
 .find[hidden]{display:none}
 .find-in{width:100%;max-width:640px;background:var(--panel);border:1px solid var(--gold);box-shadow:0 20px 60px rgba(0,0,0,.7);display:flex;flex-direction:column;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
 .find-top{display:flex;align-items:center;border-bottom:1px solid var(--rule)}
@@ -179,7 +176,7 @@ svg text{font-family:var(--serif)}
 .sheet .where{font:600 13px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--red2)}
 .sheet h3{font:700 24px/1.15 var(--display);letter-spacing:.03em;margin:8px 0 10px;color:var(--ink)}
 .sheet p{margin:0 0 12px}
-.sheet blockquote{margin:0 0 12px;padding:10px 14px;border-left:2px solid var(--gold);background:var(--panel2);font-style:italic;color:#efe6cf;white-space:pre-line}
+.sheet blockquote{margin:0 0 12px;padding:10px 14px;border-left:2px solid var(--gold);background:var(--panel2);font-style:italic;color:#f2f6f4;white-space:pre-line}
 .sheet .lbl{display:block;font:600 13px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
 .sheet .chips{display:flex;flex-wrap:wrap;gap:8px}
 .sheet .src{display:inline-block;margin-top:14px;font:600 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:14px 0 4px}
@@ -198,11 +195,12 @@ svg text{font-family:var(--serif)}
   .sheet{transition:none}
 }
 </style>
+<link rel="stylesheet" href="division.css">
 </head>
 <body>
 <header class="top">
   <a class="back" href="./">← The reference</a>
-  <a class="back" href="bible.html">The Bible →</a><a class="back" href="bible-web.html">The Bible web →</a>
+  <a class="back" href="bible.html">The Bible →</a><a class="back" href="bible-web.html">The Bible web →</a><a class="back" href="../detective/?board=bible">The Bible board →</a>
   <span class="kicker">Palingenesis</span>
   <h1>The connection web</h1>
   <p class="lede" id="lede">Every event in the verse and what it touches. Tap an era to open it, then tap an event to light up everything it connects to.</p>
@@ -237,7 +235,7 @@ const LANE=new Map(D.lanes.map(l=>[l.id,Object.assign(l,{cl:D.clusters.filter(c=
 const out=new Map(),inn=new Map();
 D.events.forEach(e=>{out.set(e.id,[]);inn.set(e.id,[])});
 D.links.forEach(l=>{out.get(l.from).push(l);inn.get(l.to).push(l)});
-const laneColor={bible:'#e9e0c8',record:'#c9a457',ledger:'#f0b54a',story:'#ea6a5c',unplaced:'#9b917b'};
+const laneColor={bible:'#e6ece9',record:'#4ef08a',ledger:'#ffb22e',story:'#ff6b6b',unplaced:'#8e9b96'};
 const srcHref=a=>String(a).startsWith('bible.html')?esc(a):`${REF}#${esc(a)}`;
 const srcText=a=>String(a).startsWith('bible.html')?'Read it in the Bible ↗':'Read it in the reference ↗';
 const KIND={cause:'cause','leads-to':'leads to','part-of':'part of',references:'refers to',echo:'same episode'};
@@ -419,8 +417,8 @@ function renderAll(){
   const notes=document.createElement('div');notes.className='notes';
   notes.innerHTML=`<div><h3>How to read it</h3><p>Each circle is an era, and each dot inside it is an event. Lines join eras whose events connect. Tap an era, or spread two fingers on it, to open it.</p></div>
   <div><h3>The lines</h3><ul class="key">
-   <li>${keyLine('#c9a457',false)} Stated in the text</li>
-   <li>${keyLine('#5f5747',true)} Inferred: order, or a reading not stated</li></ul></div>
+   <li>${keyLine('#4ef08a',false)} Stated in the text</li>
+   <li>${keyLine('#56625d',true)} Inferred: order, or a reading not stated</li></ul></div>
   <div><h3>What isn't joined</h3><p>No line joins the record to the story: how the two line up is unwritten. Unplaced canon stays apart for the same reason. Lines to the Bible mark where the lore quotes or retells a passage; the Bible itself is shown whole and unaltered on its own page.</p></div>`;
   stage.append(notes);
   paint();
@@ -475,7 +473,7 @@ function drawArcs(c,inner,box,svg,ol){
   svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const idx=new Map(c.ev.map((e,i)=>[e.id,i]));
   const maxD=Math.max(1,...inner.map(l=>Math.abs(idx.get(l.from)-idx.get(l.to))));
-  let s=`<defs>${['cause','leads-to'].map(k=>`<marker id="m-${k}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${k==='cause'?'#ea6a5c':'#c9a457'}"/></marker>`).join('')}</defs>`;
+  let s=`<defs>${['cause','leads-to'].map(k=>`<marker id="m-${k}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${k==='cause'?'#ff6b6b':'#4ef08a'}"/></marker>`).join('')}</defs>`;
   s+=`<line class="spine" x1="${sx}" y1="${y(0)}" x2="${sx}" y2="${y(n-1)}"/>`;
   s+=`<path class="trail-halo" d="" style="display:none"/><path class="trail" d="" style="display:none"/>`;
   inner.forEach((l,k)=>{

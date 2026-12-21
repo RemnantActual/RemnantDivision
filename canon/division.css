@@ -1,0 +1,58 @@
+/* Canon in the Division's style: the same type, colors and panels as the board, ORIS and the Detective Board.
+   Each Canon page loads this after its own <style>, so it only has to say what changes. */
+@font-face { font-family: "Chakra Petch"; font-weight: 500; font-display: swap; src: url(../fonts/chakra-petch-500.woff2) format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 600 700; font-display: swap; src: url(../fonts/chakra-petch-700.woff2) format("woff2"); }
+@font-face { font-family: "Share Tech Mono"; font-display: swap; src: url(../fonts/share-tech-mono.woff2) format("woff2"); }
+:root{
+  --bg:#000; --panel:#050c08; --panel2:#08140d; --ink:#e6ece9; --muted:#8e9b96; --faint:#56625d;
+  --gold:#4ef08a; --gold2:#8af5b2; --red:#ff4d4d; --red2:#ff6b6b; --rule:#1c2622; --rule-hi:#2a3a33; --amber:#ffb22e;
+  --paper:#050c08; --paper-ink:#e6ece9;
+  --serif:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --display:"Chakra Petch",Bahnschrift,"Arial Narrow",system-ui,sans-serif;
+  --mono:"Share Tech Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+body{background-color:#000;
+  background-image:linear-gradient(rgba(78,240,138,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(78,240,138,.035) 1px,transparent 1px);
+  background-size:40px 40px;font-size:1.0625rem}
+::selection{background:var(--gold);color:#000}
+
+/* Headings: Chakra Petch in capitals, as on the board. */
+h1,h2,h3,.webcard .t,nav.toc details>ol>li>a,.fin,footer .sig,.bcard h4{text-transform:uppercase;letter-spacing:.03em!important}
+h1{letter-spacing:.02em!important}
+h4{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em}
+h4::before{content:"// "!important;color:var(--gold)}
+h5,h6{font-family:var(--mono)}
+
+/* "// " before the small red labels, like the board's "// NOTICE". */
+.kicker::before,nav.toc h2::before,main h2::before{color:var(--gold)}
+.kicker::before,nav.toc h2::before{content:"// "}
+.wrap main h2::before{content:"// PART " counter(layer,upper-roman)}
+
+/* Buttons and panels: square, hairline, green on black. */
+.begin,.webcard,details.source,blockquote,pre.terminal,pre.doc,.top,.find input,input,select,button{border-radius:0!important}
+.begin{border-color:var(--rule-hi)}
+.begin:hover{background:var(--gold);color:#000;border-color:var(--gold)}
+.begin.web{background:var(--gold);color:#000;border-color:var(--gold)}
+.begin.web:hover{background:var(--gold2);border-color:var(--gold2)}
+.webcard{border-color:var(--rule-hi);border-left:2px solid var(--gold)}
+.webcard:hover{border-color:var(--gold)}
+.webcard .go{color:#000}
+pre.terminal{color:var(--gold);text-shadow:0 0 6px rgba(78,240,138,.25);box-shadow:inset 0 0 60px rgba(78,240,138,.04)}
+pre.doc{background:var(--panel);color:var(--ink);border:1px solid var(--rule-hi);border-left:2px solid var(--muted);box-shadow:none;background-image:none;font:400 1rem/1.62 var(--serif)}
+blockquote{border-left-color:var(--gold)}
+a{border-bottom-color:rgba(78,240,138,.3)}
+code{color:var(--amber)}
+
+/* The Palingenesis title on the front page: big, square, with the board's corner brackets around the intro. */
+.hero h1{font-weight:700;letter-spacing:.06em!important;text-shadow:0 0 40px rgba(78,240,138,.14)}
+.hero .emblem{filter:grayscale(1) brightness(.7);opacity:.3}
+.hero .kicker{color:var(--red)}
+.greek{color:var(--gold);font-style:normal;font-family:var(--mono);font-size:1rem;letter-spacing:.12em}
+.hero-inner::after{content:"";position:absolute;inset:-1.5rem -1rem;pointer-events:none;
+  background:linear-gradient(var(--gold),var(--gold)) 0 0/14px 1px,linear-gradient(var(--gold),var(--gold)) 0 0/1px 14px,
+  linear-gradient(var(--gold),var(--gold)) 100% 100%/14px 1px,linear-gradient(var(--gold),var(--gold)) 100% 100%/1px 14px;background-repeat:no-repeat;opacity:.7}
+
+/* The webs: lines in a dimmer green, so the circles and labels stay readable, like strings on the Detective Board. */
+.ol.solid{stroke:rgba(78,240,138,.5)}
+.cl .ring{stroke:rgba(78,240,138,.45)}
+.cl:hover .ring,.cl:focus-visible .ring{stroke:var(--gold)}

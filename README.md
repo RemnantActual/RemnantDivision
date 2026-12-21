@@ -14,7 +14,7 @@ Live (once Pages is on): https://remnantactual.github.io/RemnantDivision/
 | `ccn/` | The CCN server site, **built on each publish** from the CCN repo (not kept here) | CCN |
 | `oris/` | ORIS studio | ORIS `web/` |
 | `detective/` | Detective Board | DetectiveBoard |
-| `canon/` | Palingenesis | palingenesis |
+| `canon/` | Palingenesis, in the site's style (`canon/division.css`). `canon/bible-board.json` is the Bible as a Detective Board, built from the Bible web by `scripts/bible-board.js`; open it at `detective/?board=bible` | palingenesis |
 | `ccn-app/` | CCN's manifest and icons; the publish copies them into `ccn/` so CCN can be added to a home screen | new |
 | `hub/` | The bar (`hub.js`, `hub.css`): the one menu for the whole site, the board's pages included. Each page loads `hub.js` at the end of its `<body>` | new |
 
