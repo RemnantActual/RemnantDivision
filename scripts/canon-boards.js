@@ -16,6 +16,14 @@ const SITE = "https://remnantactual.github.io/RemnantDivision/canon/";
 const href = (a) => SITE + (String(a).startsWith("bible.html") ? a : "#" + a);
 const GREEN = "#4ef08a", CYAN = "#1ff2ff";
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const BOOKS = new Map(JSON.parse(fs.readFileSync(path.join(top, "canon/bible/books.json"), "utf8")).map((b) => [b.id, b.name]));
+// A Bible event's reference: the one its summary ends with, e.g. "(Joshua 3:7–17)", or else its verse link.
+function refOf(e) {
+  const m = /\(([1-3]?\s?[A-Z][A-Za-z ]+ \d+(?::[\d–,: -]+)?)\)\s*$/.exec(e.summary || "");
+  if (m) return m[1].trim();
+  const a = /^bible\.html#([1-3]?[A-Za-z]+)\.(\d+)(?:\.(\d+))?/.exec(e.anchor || "");
+  return a && BOOKS.has(a[1]) ? `${BOOKS.get(a[1])} ${a[2]}${a[3] ? ":" + a[3] : ""}` : "";
+}
 const LABEL = { "leads-to": "leads to", cause: "causes", references: "quotes", echo: "echoes", "part-of": "part of" };
 
 // Sizes on the board. Cards are 240 wide; an event card is about 200 tall, a person card about 360.
@@ -46,6 +54,8 @@ function build(D, opt) {
     homeLane.set(n, [...w.lanes].sort((a, b) => b[1] - a[1] || laneOrder.indexOf(a[0]) - laneOrder.indexOf(b[0]))[0][0]);
   }
 
+  // The timeline's story order: rows in board order, events in the order the data lists them. No dates.
+  let seq = 0;
   let y = 0;
   for (const lane of D.lanes) {
     const clusters = D.clusters.filter((c) => c.lane === lane.id);
@@ -79,7 +89,8 @@ function build(D, opt) {
         const quotes = [e.quote, e.also].filter(Boolean).map((t, k) => ({ id: `q-${e.id}-${k}`, text: t, date: "" }));
         const n = {
           id: e.id, type: "event", x: x + 30 + Math.floor(i / evRows) * EV_W, y: y + 50 + (i % evRows) * EV_H, w: CW, z: z++,
-          title: e.title, text: e.summary, f: {}, quotes, sources: href(e.anchor),
+          title: e.title, text: e.summary, quotes,
+          f: { seq: String(++seq), era: lane.title, part: c.title, ...(refOf(e) ? { ref: refOf(e) } : {}) }, sources: href(e.anchor),
         };
         nodes.push(n); evById.set(e.id, n);
       });
@@ -108,13 +119,15 @@ function build(D, opt) {
     tpl: { fields: [{ label: "Events", type: "number", show: true }], statuses: ["Named"] },
   };
   const out = path.join(top, opt.file);
-  fs.writeFileSync(out, JSON.stringify({ app: "detective-board", version: 3, board }) + "\n");
+  // v changes whenever the board does, so the Detective Board knows to update copies people already have.
+  const v = require("crypto").createHash("sha1").update(JSON.stringify(board)).digest("hex").slice(0, 12);
+  fs.writeFileSync(out, JSON.stringify({ app: "detective-board", version: 3, v, board }) + "\n");
   console.log(`${opt.name}: ${nodes.length} cards (${who.size} people, ${evById.size} events), ${links.length} strings, ${groups.length} groups -> ${opt.file}`);
 }
 
 const STRINGS = "> Strings: leads to, causes, quotes, echoes. Dashed means the link isn't stated outright in one text.\n"
   + "> People are on the left of the row they appear in most. Their strings run to every event they're named in.\n"
-  + "> Use Focus or search (/) to follow one person.";
+  + "> Use Focus or search (/) to follow one person.\n> View → Timeline lists the events in story order, with their references. There are no calendar dates.";
 
 // The Verse: the old connection web. The Ledger and the Leaf sit right under the Bible, since most of their strings run to it.
 {

@@ -743,7 +743,7 @@ function cardHTML(n){
   if(n.type==='team'){const m=neighbors(n.id).filter(x=>x.type==='person').length;
     return `<div class="card">${lk}<div class="in"><div class="kick">Team</div><div class="nm">${esc(n.title||'New team')}</div>${aka(n)}<div class="meta">${m} member${m===1?'':'s'} linked</div>${src?ph:''}${n.text?`<p class="tx">${red(n,esc(n.text))}</p>`:''}${foot(n)}</div></div>`}
   if(n.type==='place')return `<div class="card">${lk}<div class="in"><div class="kick">Place</div><div class="nm">${esc(n.title)}</div>${aka(n)}${n.f.address?`<div class="meta">${esc(n.f.address)}</div>`:''}${src?ph:''}${n.text?`<p class="tx">${red(n,esc(n.text))}</p>`:''}${foot(n)}</div></div>`;
-  if(n.type==='event'){const d=parseDay(n.f.date);return `<div class="card">${lk}<div class="in"><div class="kick">Event</div><div class="nm">${esc(n.title)}</div>${aka(n)}${(n.f.date||n.f.location)?`<div class="meta">${esc([d?fmtDay(d):n.f.date,n.f.location].filter(Boolean).join(' · '))}</div>`:''}${src?ph:''}${n.text?`<p class="tx">${red(n,esc(n.text))}</p>`:''}${foot(n)}</div></div>`}
+  if(n.type==='event'){const d=parseDay(n.f.date);return `<div class="card">${lk}<div class="in"><div class="kick">Event</div><div class="nm">${esc(n.title)}</div>${aka(n)}${(n.f.date||n.f.location||n.f.ref)?`<div class="meta">${esc([d?fmtDay(d):n.f.date,n.f.ref,n.f.location].filter(Boolean).join(' · '))}</div>`:''}${src?ph:''}${n.text?`<p class="tx">${red(n,esc(n.text))}</p>`:''}${foot(n)}</div></div>`}
   if(n.type==='note')return `<div class="card">${lk}<div class="in"><div class="kick">Note</div><div class="body">${red(n,esc(n.text||'Empty note'))}</div>${foot(n)}</div></div>`;
   if(n.type==='photo')return `<div class="card">${lk}${ph}<div class="cap">${esc(n.title||'Untitled photo')}</div>${aka(n)}${n.f.date?`<div class="meta">${esc(n.f.date)}</div>`:''}${n.text?`<p class="tx">${red(n,esc(n.text))}</p>`:''}${foot(n)}</div>`;
   const vf=n.f.verified||'Unverified',vc=vf==='Verified'?'#4ef08a':vf==='Disputed'?'#ff4d4d':'#ffb22e';
@@ -1657,10 +1657,16 @@ function timelineEntries(){
   return out.sort((a,b)=>a.d-b.d);
 }
 function renderTL(){
-  const tl=$('#tl'),es=timelineEntries();let h=`<div class="wrap"><div class="ih"><div><h2>Timeline</h2><small>${es.length} dated item${es.length===1?'':'s'} · ${esc(B.name)}</small></div><button class="tb" data-tlx>Back to board</button></div>`;
-  if(!es.length)h+=`<p class="tip" style="margin-top:20px">Nothing dated yet. Dates come from event cards, people's date fields (birthdays, last seen), and evidence or photo dates.</p>`;
+  // Events with no calendar date can still have an order: f.seq (a number), with f.ref (e.g. "Genesis 1:1"),
+  // f.era (the list it belongs to) and f.part (its section). The canon boards are built this way.
+  const tl=$('#tl'),es=timelineEntries(),st=B.nodes.filter(n=>n.type==='event'&&n.f.seq&&isFinite(+n.f.seq)&&isVis(n)&&!isFog(n)).sort((a,b)=>a.f.seq-b.f.seq);
+  let h=`<div class="wrap"><div class="ih"><div><h2>Timeline</h2><small>${[es.length||!st.length?`${es.length} dated item${es.length===1?'':'s'}`:'',st.length?`${st.length} in story order`:'',esc(B.name)].filter(Boolean).join(' · ')}</small></div><button class="tb" data-tlx>Back to board</button></div>`;
+  if(!es.length&&!st.length)h+=`<p class="tip" style="margin-top:20px">Nothing dated yet. Dates come from event cards, people's date fields (birthdays, last seen), and evidence or photo dates.</p>`;
   let yr=null;for(const e of es){const y=e.d.getFullYear();if(y!==yr){yr=y;h+=`<div class="yr">${y}</div>`}
     h+=`<button class="ev" data-go="${esc(e.n.id)}" style="--c:${col(e.n)||'#4ef08a'}"><time>${esc(e.d.toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</time><div><b>${esc(nameOf(e.n))}</b><span>${esc(e.what)}</span></div></button>`}
+  if(st.length){h+=`<div class="sec"><b>// In story order</b><p class="tip">Undated events, in the order their source tells them. No calendar dates are given or implied.</p></div>`;
+    let era=null;for(const n of st){if(n.f.era!==era){era=n.f.era;h+=`<div class="yr">${esc(era||'Story')}</div>`}
+      h+=`<button class="ev" data-go="${esc(n.id)}" style="--c:${col(n)||'#4ef08a'}"><time>${esc(n.f.ref||'#'+n.f.seq)}</time><div><b>${esc(nameOf(n))}</b><span>${esc(n.f.part||'Event')}</span></div></button>`}}
   tl.innerHTML=h+'</div>';
 }
 $('#tl').addEventListener('click',e=>{if(e.target.closest('[data-tlx]')){closeOverlay();return}const b=e.target.closest('[data-go]');if(!b)return;closeOverlay();const n=getNode(b.dataset.go);if(n){select('node',n.id);centerOn(n)}});
@@ -2115,11 +2121,21 @@ function exampleBoard(){
   let last=null;
   if(!boards.length){const b=exampleBoard();boards=[b];B=b;if(idbOK)await IDB.put(b).catch(()=>{})}
   else{if(idbOK)last=await IDB.getMeta('last').catch(()=>null);boards.sort((a,b)=>(a.created||0)-(b.created||0))}
-  // Boards the site builds, opened by address: detective/?board=bible or ?board=verse. The first visit adds it; later visits open your copy.
+  // Boards the site builds, opened by address: detective/?board=bible or ?board=verse. The first visit adds it; later visits
+  // open your copy. When the site's board changes (its "v"), a copy you haven't changed is updated in place; a copy you
+  // have changed is kept, and the new version is added beside it.
   const want=new URLSearchParams(location.search).get('board'),BUILT={bible:'../canon/bible-board.json',verse:'../canon/verse-board.json'};
   if(want&&BUILT[want]){
-    try{const r=await fetch(BUILT[want],{cache:'no-cache'});if(!r.ok)throw new Error(r.status);const b=sanitize(await r.json(),true);const have=boards.find(x=>x.id===b.id);
-      if(have)last=have.id;else{boards.push(b);last=b.id;if(idbOK)await IDB.put(b).catch(()=>{});setTimeout(()=>toast(`Added “${b.name}”`),1200)}}
+    // What counts as a change: cards (place, size, words, color), strings and groups. Not the view.
+    const sigOf=b=>JSON.stringify([b.nodes.filter(n=>n.id!=='how').map(n=>[n.id,n.type,n.x,n.y,n.w,n.title,n.text,n.color]).sort(),b.links.map(l=>[l.a,l.b,l.label,l.status,l.color]).sort(),b.groups.map(g=>[g.id,g.name,g.x,g.y,g.w,g.h]).sort()]);
+    try{const r=await fetch(BUILT[want],{cache:'no-cache'});if(!r.ok)throw new Error(r.status);const raw=await r.json(),v=String(raw.v||''),b=sanitize(raw,true);
+      const have=boards.find(x=>x.id===b.id),mk='built:'+b.id,meta=idbOK?await IDB.getMeta(mk).catch(()=>null):null;
+      const remember=()=>idbOK&&IDB.setMeta(mk,{v,sig:sigOf(b)}).catch(()=>{});
+      if(!have){boards.push(b);last=b.id;if(idbOK)await IDB.put(b).catch(()=>{});remember();setTimeout(()=>toast(`Added “${b.name}”`),1200)}
+      else if(meta&&meta.v===v)last=have.id;
+      else if(sigOf(have)===(meta?meta.sig:sigOf(b))){b.view=have.view;boards[boards.indexOf(have)]=b;last=b.id;if(idbOK)await IDB.put(b).catch(()=>{});remember();setTimeout(()=>toast(`Updated “${b.name}”`),1200)}
+      else{const nb=sanitize(raw);nb.name=b.name+' (new version)';boards.push(nb);last=nb.id;if(idbOK)await IDB.put(nb).catch(()=>{});if(idbOK)IDB.setMeta(mk,{v,sig:meta?meta.sig:sigOf(b)}).catch(()=>{});
+        setTimeout(()=>toast(`Your “${b.name}” has changes, so the new version is added beside it`),1200)}}
     catch(err){console.warn(err);setTimeout(()=>toast('Couldn’t load that board'),1200)}
     history.replaceState(null,'',location.pathname+location.hash);
   }
