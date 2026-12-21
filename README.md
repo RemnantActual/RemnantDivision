@@ -15,9 +15,19 @@ Live (once Pages is on): https://remnantactual.github.io/RemnantDivision/
 | `oris/` | ORIS studio | ORIS `web/` |
 | `detective/` | Detective Board | DetectiveBoard |
 | `canon/` | Palingenesis | palingenesis |
+| `ccn-app/` | CCN's manifest and icons; the publish copies them into `ccn/` so CCN can be added to a home screen | new |
 | `hub/` | The bar (`hub.js`, `hub.css`): the one menu for the whole site, the board's pages included. Each page loads `hub.js` at the end of its `<body>` | new |
 
 The old repos are not touched. The copies here won't pick up later changes made there.
+
+## Adding a section to a home screen
+
+Every item in the bar can be added to a phone's home screen (or installed from the browser) as an app of its own:
+Notices (`board/`), War, Projects, Song of the Day, Lore and Null Route (`board/war.html`, `projects.html`,
+`songs.html`, `lore.html`, `nullroute.html`), CCN, ORIS, Detective Board and Canon. Each has its own manifest and `id`.
+The board's tab pages are copies of `board/index.html` made on each publish by `scripts/board-pages.js` (they're not
+kept in the repo: edit `board/index.html`); their manifests are `board/<tab>.webmanifest`. `board/#war` and the
+other old addresses still work.
 
 ## Setup
 

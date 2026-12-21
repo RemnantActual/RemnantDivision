@@ -9,11 +9,12 @@
   // [id, name, path, starts a new group]
   const SECTIONS = [
     ["board", "Notices", "board/"],
-    ["war", "War", "board/#war"],
-    ["projects", "Projects", "board/#projects"],
-    ["songs", "Song of the Day", "board/#songs"],
-    ["lore", "Lore", "board/#lore"],
-    ["game", "Null Route", "board/#nullroute"],
+    // Each board tab has its own page, so it can be added to a home screen as an app by itself.
+    ["war", "War", "board/war.html"],
+    ["projects", "Projects", "board/projects.html"],
+    ["songs", "Song of the Day", "board/songs.html"],
+    ["lore", "Lore", "board/lore.html"],
+    ["game", "Null Route", "board/nullroute.html"],
     ["ccn", "CCN", "ccn/", true],
     ["oris", "ORIS", "oris/"],
     ["detective", "Detective Board", "detective/"],
@@ -28,8 +29,10 @@
   bar.className = "rd-bar";
   bar.innerHTML = `<a class="rd-home" href="${root}"><img src="${root}uplink.png" alt=""><span><i>//</i> Remnant Division</span></a><nav aria-label="Remnant Division"></nav>`;
   const nav = bar.querySelector("nav");
-  // On the board, the open page comes from the address, the same way the board picks it.
-  const boardPage = (h) => h === "#songs" ? "songs" : /^#war(\/.*)?$/.test(h) ? "war" : h === "#nullroute" ? "game"
+  // On the board, the open page comes from the address, the same way the board picks it: a tab's own
+  // page (war.html, ...) says which it is in <html data-tab>, and an address after the "#" can change it.
+  const pageTab = document.documentElement.dataset.tab;
+  const boardPage = (h) => h === "" || h === "#" ? pageTab || "board" : h === "#songs" ? "songs" : /^#war(\/.*)?$/.test(h) ? "war" : h === "#nullroute" ? "game"
     : /^#project(s|-\d+)$/.test(h) ? "projects" : /^#lore(-\d+)?$/.test(h) ? "lore" : "board";
   const mark = () => {
     const now = here === "board" ? boardPage(location.hash) : here;
@@ -44,8 +47,8 @@
   for (const [id, name, path, group] of SECTIONS) {
     const a = document.createElement("a");
     a.dataset.s = id; a.textContent = name;
-    // On the board itself "Notices" is "#", so it only switches pages instead of reloading.
-    a.href = here === "board" && id === "board" ? "#" : root + path;
+    // On the board's own Notices page, "Notices" is "#", so it only switches back instead of reloading.
+    a.href = here === "board" && !pageTab && id === "board" ? "#" : root + path;
     if (group) a.className = "rd-group";
     nav.append(a);
   }

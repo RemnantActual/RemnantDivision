@@ -3,7 +3,9 @@
 #    Posts and war moves are read from SOURCE_REPO, this repo's issues (the war's older moves are in
 #    board/war/archive.json).
 #    Needs Settings -> Actions -> General -> Workflow permissions: Read and write.
-# 2. Build: copies the site and builds the CCN section from the CCN repo (read only), into ccn/.
+# 2. Build: copies the site and builds the CCN section from the CCN repo (read only), into ccn/, with its app
+#    files from ccn-app/. Makes a page for each board tab (scripts/board-pages.js), so each can be added to a
+#    home screen as an app by itself.
 # 3. Deploy.
 name: Site
 on:
@@ -77,6 +79,11 @@ jobs:
             -e 's#https://remnantactual.github.io/MessageBoard/#https://remnantactual.github.io/RemnantDivision/board/#g' \
             -e 's#https://remnantactual.github.io/CCN/#https://remnantactual.github.io/RemnantDivision/ccn/#g' {} +
           node scripts/add-bar.js ccn ccn
+          # CCN's manifest and icons, so it can be added to a home screen as an app
+          cp -r ccn-app/manifest.webmanifest ccn-app/icons ccn/
+          node scripts/add-app.js ccn CCN
+      - name: Make a page for each board tab
+        run: node scripts/board-pages.js # war.html, projects.html, ...: each can be added to a home screen by itself
       - name: Collect the site
         run: |
           mkdir _site

@@ -768,8 +768,12 @@ function playOnClick(a) {
 }
 
 let shownTab = null;
+// Each tab also has a page of its own (war.html, projects.html, ...), made from this one when the site is
+// published (scripts/board-pages.js), so it can be added to a home screen as an app by itself. Those pages
+// say which tab they open on in <html data-tab>; with no address after the "#", that tab shows.
+const HOME_TAB = document.documentElement.dataset.tab || "board";
 function showTab() {
-  const now = location.hash === "#songs" ? "songs" : /^#war(\/.*)?$/.test(location.hash) ? "war" : location.hash === "#nullroute" ? "game" : /^#project(s|-\d+)$/.test(location.hash) ? "projects" : /^#lore(-\d+)?$/.test(location.hash) ? "lore" : "board";
+  const now = location.hash === "" || location.hash === "#" ? HOME_TAB : location.hash === "#songs" ? "songs" : /^#war(\/.*)?$/.test(location.hash) ? "war" : location.hash === "#nullroute" ? "game" : /^#project(s|-\d+)$/.test(location.hash) ? "projects" : /^#lore(-\d+)?$/.test(location.hash) ? "lore" : "board";
   for (const [tab, box] of [["board", "board"], ["war", "war-box"], ["projects", "project-list"], ["songs", "song-list"], ["lore", "lore-list"], ["game", "game-box"]]) {
     document.getElementById(box).hidden = tab !== now;
   }
