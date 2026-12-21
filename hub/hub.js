@@ -12,7 +12,6 @@
     ["oris", "ORIS", "oris/"],
     ["detective", "Detective Board", "detective/"],
     ["canon", "Canon", "canon/"],
-    ["warmap", "War Map", "building.html"],
   ];
   if (!document.querySelector('link[href$="hub/hub.css"]')) {
     const css = document.createElement("link");

@@ -10,7 +10,6 @@ Live (once Pages is on): https://remnantactual.github.io/RemnantDivision/
 | Folder | What it is | Copied from |
 |---|---|---|
 | `index.html` | Home: boot screen, the newest notice, the war, links to every section | new |
-| `building.html` | Under-construction screen (War Map) | JustFiddlingAround |
 | `board/` | Notices, announcements, projects, songs, lore, Null Route and the War tab | MessageBoard |
 | `ccn/` | The CCN server site, **built on each publish** from the CCN repo (not kept here) | CCN |
 | `oris/` | ORIS studio | ORIS `web/` |
