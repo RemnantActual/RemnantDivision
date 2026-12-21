@@ -1,7 +1,7 @@
 # Publishes the Remnant Division site to GitHub Pages (Settings -> Pages -> Source: GitHub Actions).
 # 1. Tick: saves the board's posts and replays the war into board/data/ (board/scripts/tick.js).
-#    Posts and war moves are read from SOURCE_REPO. CCN still posts to MessageBoard, so that is the
-#    source for now; once CCN posts here, change it to RemnantActual/RemnantDivision.
+#    Posts and war moves are read from SOURCE_REPO, this repo's issues (the war's older moves are in
+#    board/war/archive.json).
 #    Needs Settings -> Actions -> General -> Workflow permissions: Read and write.
 # 2. Build: copies the site and builds the CCN section from the CCN repo (read only), into ccn/.
 # 3. Deploy.
@@ -25,7 +25,7 @@ concurrency:
   group: site
   cancel-in-progress: false
 env:
-  SOURCE_REPO: RemnantActual/MessageBoard
+  SOURCE_REPO: RemnantActual/RemnantDivision
 jobs:
   tick:
     runs-on: ubuntu-latest

@@ -9,9 +9,13 @@ const fs = require("fs");
 const path = require("path");
 const Front = require("../war/front");
 
-// Where the posts and war moves are read from. CCN still posts to MessageBoard, so for now that is the
-// source; once CCN posts here, set SOURCE_REPO in .github/workflows/site.yml to RemnantActual/RemnantDivision.
-const REPO = process.env.SOURCE_REPO || "RemnantActual/MessageBoard";
+// Where the posts and war moves are read from: this repo's issues.
+const REPO = process.env.SOURCE_REPO || "RemnantActual/RemnantDivision";
+// The war began on MessageBoard's "War moves" issue. Its moves, with the times GitHub gave them, are kept in
+// war/archive.json and played before this repo's War moves comments, so the war carries on exactly as it was.
+// Never edit it: the war is replayed from it.
+const ARCHIVE = path.join(__dirname, "..", "war", "archive.json");
+const archived = () => (fs.existsSync(ARCHIVE) ? JSON.parse(fs.readFileSync(ARCHIVE, "utf8")).moves ?? [] : []);
 const AUTHOR = "RemnantActual";
 const ROOT = path.join(__dirname, "..");
 
@@ -60,7 +64,7 @@ function movesFrom(comments) {
 async function frontWar(list, now) {
   const issue = list.find((i) => MOVES.test(i.title.trim()));
   if (!issue) return console.log("No War moves issue.");
-  const all = movesFrom(await moveComments(issue.number));
+  const all = [...archived(), ...movesFrom(await moveComments(issue.number))];
   // admin passwords ("lock" and "unlock" lines) aren't war moves: they go to their own file
   const LOCKS = ["lock", "unlock"], locks = new Map();
   for (const [type, at, d] of all.filter((m) => LOCKS.includes(m[0]))) {

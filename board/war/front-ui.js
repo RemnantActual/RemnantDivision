@@ -14,7 +14,7 @@
 (function () {
   "use strict";
   const W = window.FrontWar;
-  const REPO = "RemnantActual/MessageBoard", ADMIN = "RemnantActual", MOVES_TITLE = "War moves";
+  const REPO = "RemnantActual/RemnantDivision", ADMIN = "RemnantActual", MOVES_TITLE = "War moves";
   const DISCORD_URL = "https://discord.gg/By6V7quSFK"; // where players send troops (CCN's /war)
   const KEY = "fw-key", PENDING = "fw-pending", WHO = "fw-who", PLAN = "fw-plan";
   const ITER = 600000; // PBKDF2 rounds: slows down guessing a password from its public locked copy

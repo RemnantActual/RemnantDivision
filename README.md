@@ -10,7 +10,7 @@ Live (once Pages is on): https://remnantactual.github.io/RemnantDivision/
 | Folder | What it is | Copied from |
 |---|---|---|
 | `index.html` | Home: boot screen, the newest notice, the war, links to every section | new |
-| `board/` | Notices, announcements, projects, songs, lore, Null Route and the War tab | MessageBoard |
+| `board/` | Notices, announcements, projects, songs, lore, Null Route and the War tab | this repo's issues |
 | `ccn/` | The CCN server site, **built on each publish** from the CCN repo (not kept here) | CCN |
 | `oris/` | ORIS studio | ORIS `web/` |
 | `detective/` | Detective Board | DetectiveBoard |
@@ -27,14 +27,9 @@ The old repos are not touched. The copies here won't pick up later changes made 
 `.github/workflows/site.yml` runs on every push to main, every hour, and by hand. It saves the board's posts
 and the war into `board/data/`, builds `ccn/` from the CCN repo, and publishes.
 
-## Moving CCN and the war here
+## Where posts and the war come from
 
-CCN still posts notices, announcements, songs and war moves as issues on **MessageBoard**, so for now that's
-where this site reads them from. When CCN is changed to post here, change these three to
-`RemnantActual/RemnantDivision`:
-
-- `SOURCE_REPO` in `.github/workflows/site.yml`
-- `REPO` in `board/index.html`
-- `REPO` in `board/war/front-ui.js`
-
-Until then, the board here updates on the hourly run, and the War tab's clock reads new moves live.
+Posts and war moves are issues on this repo, opened by RemnantActual: Remnant Division Core Systems (`/site`, `/war`)
+and CCN (the active order) post them. The war started on MessageBoard's "War moves" issue; those moves, with their
+original times, are in `board/war/archive.json` and are played before this repo's War moves comments, so the war
+carried over unchanged. Never edit that file or the War moves comments: the war is replayed from them.
