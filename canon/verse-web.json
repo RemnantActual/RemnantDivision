@@ -1,0 +1,4984 @@
+{
+"lanes": [
+{
+"id": "bible",
+"title": "The Bible",
+"note": "Canon, whole and unaltered. The passages the lore quotes or retells; each opens on the Bible page."
+},
+{
+"id": "record",
+"title": "The record",
+"note": "The World's Record, in its own eras."
+},
+{
+"id": "ledger",
+"title": "The Ledger and the Leaf",
+"note": "Larry's audits and the texts that retell Genesis. Where they sit on the record is unwritten."
+},
+{
+"id": "story",
+"title": "The story",
+"note": "Larry, from 1915 to the end of Hell."
+},
+{
+"id": "unplaced",
+"title": "Unplaced",
+"note": "Canon with no place on either list."
+}
+],
+"clusters": [
+{
+"id": "bib-gen-1-2",
+"lane": "bible",
+"title": "Genesis 1–2: Creation",
+"note": "The six days, the seventh day, the man and the woman, the garden and its trees.",
+"anchor": "bible.html#Gen.1",
+"ordered": true,
+"seq": "gen"
+},
+{
+"id": "bib-gen-3",
+"lane": "bible",
+"title": "Genesis 3: The fall",
+"note": "The serpent, the fruit, the curses and the expulsion from Eden.",
+"anchor": "bible.html#Gen.3",
+"ordered": true,
+"seq": "gen"
+},
+{
+"id": "bib-gen-4-5",
+"lane": "bible",
+"title": "Genesis 4–5: Cain to Enoch",
+"note": "Cain and Abel, the mark, and the book of the generations of Adam.",
+"anchor": "bible.html#Gen.4",
+"ordered": true,
+"seq": "gen"
+},
+{
+"id": "bib-gen-6-9",
+"lane": "bible",
+"title": "Genesis 6–9: The Flood",
+"note": "The giants, the corrupt earth, the ark, the flood and the bow in the cloud.",
+"anchor": "bible.html#Gen.6",
+"ordered": true,
+"seq": "gen"
+},
+{
+"id": "bib-gen-10-11",
+"lane": "bible",
+"title": "Genesis 10–11: Nations and Babel",
+"note": "The nations divided after the flood, and the tower.",
+"anchor": "bible.html#Gen.10",
+"ordered": true,
+"seq": "gen"
+},
+{
+"id": "bib-gen-12-36",
+"lane": "bible",
+"title": "Genesis 12–36: The patriarchs",
+"note": "Abram called, the covenant of the pieces, Sodom, Isaac, Jacob's blessing and Peniel.",
+"anchor": "bible.html#Gen.12",
+"ordered": true,
+"seq": "gen"
+},
+{
+"id": "bib-gen-37-50",
+"lane": "bible",
+"title": "Genesis 37–50: Joseph",
+"note": "Joseph sold, the stores against famine, the cup, Judah's offer and the coffin in Egypt.",
+"anchor": "bible.html#Gen.37",
+"ordered": true,
+"seq": "gen"
+},
+{
+"id": "bib-deut-32",
+"lane": "bible",
+"title": "Deuteronomy 32",
+"note": "The song of Moses: the nations given their inheritance.",
+"anchor": "bible.html#Deut.32",
+"ordered": true,
+"seq": null
+},
+{
+"id": "bib-mark-16",
+"lane": "bible",
+"title": "Mark 16: The resurrection",
+"note": "The risen Jesus appears first to Mary Magdalene.",
+"anchor": "bible.html#Mark.16",
+"ordered": true,
+"seq": null
+},
+{
+"id": "bib-luke-1",
+"lane": "bible",
+"title": "Luke 1: The annunciation",
+"note": "The angel's answer to Mary.",
+"anchor": "bible.html#Luke.1",
+"ordered": true,
+"seq": null
+},
+{
+"id": "bib-rev5",
+"lane": "bible",
+"title": "Revelation 5: Worthy is the Lamb",
+"note": "Every creature praises the Lamb that was slain.",
+"anchor": "bible.html#Rev.5",
+"ordered": true,
+"seq": null
+},
+{
+"id": "bib-rev13",
+"lane": "bible",
+"title": "Revelation 13: The number of the beast",
+"note": "The beast's mark, and its number.",
+"anchor": "bible.html#Rev.13",
+"ordered": true,
+"seq": null
+},
+{
+"id": "bib-rev",
+"lane": "bible",
+"title": "Revelation 20: Death and hell give up their dead",
+"note": "The dead judged by their works; death and hell cast into the lake of fire.",
+"anchor": "bible.html#Rev.20",
+"ordered": true,
+"seq": null
+},
+{
+"id": "hadeon",
+"lane": "record",
+"title": "The Hadeon",
+"note": "Entry 0000. Before the first snapshot.",
+"anchor": "entries-0000-and-0003-directive-0004",
+"ordered": true,
+"seq": "rec"
+},
+{
+"id": "fraud",
+"lane": "record",
+"title": "After the Hadeon",
+"note": "Entry 0003. The Fraud, Wonderland and the five Spirals.",
+"anchor": "entries-0000-and-0003-directive-0004",
+"ordered": true,
+"seq": "rec"
+},
+{
+"id": "calm",
+"lane": "record",
+"title": "The Long Calm",
+"note": "Directive 0004, Operation Halcyon.",
+"anchor": "operation-halcyon-and-the-long-calm",
+"ordered": true,
+"seq": "rec"
+},
+{
+"id": "loop",
+"lane": "record",
+"title": "The Loop",
+"note": "A restore on the record. When is unwritten.",
+"anchor": "snapshots-drift-and-the-loop",
+"ordered": false,
+"seq": null
+},
+{
+"id": "ldg-garden",
+"lane": "ledger",
+"title": "Ledger: the garden",
+"note": "Book I audits and Book II weighings, from the opening balance to the expulsion.",
+"anchor": "the-ledger-source",
+"ordered": true,
+"seq": "ldg"
+},
+{
+"id": "ldg-after",
+"lane": "ledger",
+"title": "Ledger: Cain to Babel",
+"note": "Cain and Abel, the Flood, Babel and the substitution settlement.",
+"anchor": "the-ledger-source",
+"ordered": true,
+"seq": "ldg"
+},
+{
+"id": "ldg-files",
+"lane": "ledger",
+"title": "Larry's case files",
+"note": "Larry's Book I filings, in the order he filed them.",
+"anchor": "the-ledger-source",
+"ordered": true,
+"seq": null
+},
+{
+"id": "babel",
+"lane": "ledger",
+"title": "Babel, Entries 14 and 15",
+"note": "The tower, the finding and the scattering.",
+"anchor": "entries-14-and-15-babel",
+"ordered": true,
+"seq": null
+},
+{
+"id": "leaf-a",
+"lane": "ledger",
+"title": "Leaf: first ledgers to the Flood",
+"note": "The Leaf outline, Book I plan.",
+"anchor": "the-leaf-outline-book-i-plan",
+"ordered": true,
+"seq": "leaf"
+},
+{
+"id": "leaf-b",
+"lane": "ledger",
+"title": "Leaf: nations to Joseph",
+"note": "The Leaf outline, Book I plan.",
+"anchor": "the-leaf-outline-book-i-plan",
+"ordered": true,
+"seq": "leaf"
+},
+{
+"id": "gospel",
+"lane": "ledger",
+"title": "The Gospel of Larry",
+"note": "Larry's scripture: a person, the making of things, prayer.",
+"anchor": "the-gospel-of-larry-source",
+"ordered": false,
+"seq": null
+},
+{
+"id": "s-1915",
+"lane": "story",
+"title": "1915 to Lithia Springs",
+"note": "Larry dies, comes back, and is recovered.",
+"anchor": "the-story",
+"ordered": true,
+"seq": "story"
+},
+{
+"id": "s-gate",
+"lane": "story",
+"title": "Lost, then Nightmare's Gate",
+"note": "Years out of sight, then nineteen souls in a night.",
+"anchor": "nightmare-s-gate-and-delusional-descent",
+"ordered": true,
+"seq": "story"
+},
+{
+"id": "s-gg",
+"lane": "story",
+"title": "Genesis Global",
+"note": "The pact, Lena, Wraith, the doorway, HELD and FILLED.",
+"anchor": "genesis-global",
+"ordered": true,
+"seq": "story"
+},
+{
+"id": "endofhell",
+"lane": "story",
+"title": "The End of Hell",
+"note": "The gate, the Deed of Soul, The Blank Page and the door home.",
+"anchor": "the-end-of-hell",
+"ordered": true,
+"seq": "story"
+},
+{
+"id": "s-undated",
+"lane": "story",
+"title": "Story, undated",
+"note": "Story events with no place in the list.",
+"anchor": "the-story",
+"ordered": false,
+"seq": null
+},
+{
+"id": "u-georgia",
+"lane": "unplaced",
+"title": "Georgia",
+"note": "The fiddle bet.",
+"anchor": "georgia",
+"ordered": false,
+"seq": null
+},
+{
+"id": "u-gods",
+"lane": "unplaced",
+"title": "The old gods",
+"note": "The crumbling thrones and the end of time.",
+"anchor": "anubis-and-the-old-gods",
+"ordered": true,
+"seq": null
+},
+{
+"id": "u-final",
+"lane": "unplaced",
+"title": "The final era",
+"note": "Fire, the Long Night, the war.",
+"anchor": "hell",
+"ordered": true,
+"seq": null
+},
+{
+"id": "u-sigils",
+"lane": "unplaced",
+"title": "The Seven Sigils",
+"note": "Seven seals in one frame.",
+"anchor": "the-seven-sigils",
+"ordered": false,
+"seq": null
+},
+{
+"id": "real",
+"lane": "unplaced",
+"title": "R.E.A.L.",
+"note": "Flesh to file, file to flesh.",
+"anchor": "r-e-a-l-program",
+"ordered": false,
+"seq": null
+},
+{
+"id": "digital",
+"lane": "unplaced",
+"title": "Digital Realm, Cycle 1",
+"note": "Infinity Matrix, logged 2026-10-12.",
+"anchor": "cycle-1-logged-2026-10-12",
+"ordered": true,
+"seq": null
+}
+],
+"events": [
+{
+"id": "bib-gen-1-1",
+"cluster": "bib-gen-1-2",
+"title": "God creates the heaven and the earth",
+"summary": "In the beginning God creates the heaven and the earth.",
+"characters": [
+"God"
+],
+"quote": "In the beginning God created the heaven and the earth.",
+"anchor": "bible.html#Gen.1.1"
+},
+{
+"id": "bib-gen-1-2",
+"cluster": "bib-gen-1-2",
+"title": "Darkness upon the face of the deep",
+"summary": "The earth is without form and void, darkness is on the deep, and the Spirit of God moves on the waters.",
+"characters": [
+"God"
+],
+"quote": "And the earth was without form and void; and darkness was upon the face of the deep. And the Spirit of God moved upon the face of the waters.",
+"anchor": "bible.html#Gen.1.2"
+},
+{
+"id": "bib-gen-1-5",
+"cluster": "bib-gen-1-2",
+"title": "The first day, and the great lights",
+"summary": "God calls the light Day and the darkness Night on the first day; the two great lights are made later in the account.",
+"characters": [
+"God"
+],
+"quote": "And God called the light Day, and the darkness he called Night. And the evening and the morning were the first day.",
+"anchor": "bible.html#Gen.1.5",
+"also": "And God made two great lights; the greater light to rule the day, and the lesser light to rule the night: he made the stars also."
+},
+{
+"id": "bib-gen-1-27",
+"cluster": "bib-gen-1-2",
+"title": "Male and female created in God's image",
+"summary": "God creates man in his own image, male and female.",
+"characters": [
+"God"
+],
+"quote": "So God created man in his own image, in the image of God created he him; male and female created he them.",
+"anchor": "bible.html#Gen.1.27"
+},
+{
+"id": "bib-gen-2-2",
+"cluster": "bib-gen-1-2",
+"title": "God rests on the seventh day",
+"summary": "God ends his work and rests on the seventh day.",
+"characters": [
+"God"
+],
+"quote": "And on the seventh day God ended his work which he had made; and he rested on the seventh day from all his work which he had made.",
+"anchor": "bible.html#Gen.2.2"
+},
+{
+"id": "bib-gen-2-7",
+"cluster": "bib-gen-1-2",
+"title": "Man formed from the dust",
+"summary": "The Lord God forms man from the dust of the ground and breathes into him the breath of life.",
+"characters": [
+"God",
+"Adam"
+],
+"quote": "And the Lord God formed man of the dust of the ground, and breathed into his nostrils the breath of life; and man became a living soul.",
+"anchor": "bible.html#Gen.2.7"
+},
+{
+"id": "bib-gen-2-9",
+"cluster": "bib-gen-1-2",
+"title": "The tree of life and the tree of knowledge",
+"summary": "God makes every tree grow in the garden, with the tree of life and the tree of knowledge of good and evil in the midst.",
+"characters": [
+"God"
+],
+"quote": "And out of the ground made the Lord God to grow every tree that is pleasant to the sight and good for food; the tree of life also in the midst of the garden, and the tree of knowledge of good and evil.",
+"anchor": "bible.html#Gen.2.9"
+},
+{
+"id": "bib-gen-2-17",
+"cluster": "bib-gen-1-2",
+"title": "The one tree forbidden",
+"summary": "The man is told not to eat of the tree of the knowledge of good and evil, for in that day he will surely die.",
+"characters": [
+"God",
+"Adam"
+],
+"quote": "But of the tree of the knowledge of good and evil, thou shalt not eat of it: for in the day that thou eatest thereof thou shalt surely die.",
+"anchor": "bible.html#Gen.2.17"
+},
+{
+"id": "bib-gen-2-20",
+"cluster": "bib-gen-1-2",
+"title": "Adam names the creatures",
+"summary": "Adam names the cattle, the birds and every beast of the field, but no help meet for him is found.",
+"characters": [
+"Adam"
+],
+"quote": "And Adam gave names to all cattle, and to the fowl of the air, and to every beast of the field; but for Adam there was not found an help meet for him.",
+"anchor": "bible.html#Gen.2.20"
+},
+{
+"id": "bib-gen-2-21",
+"cluster": "bib-gen-1-2",
+"title": "The woman made from the rib",
+"summary": "God puts Adam into a deep sleep, takes one of his ribs, and makes the woman from it.",
+"characters": [
+"God",
+"Adam",
+"Eve"
+],
+"quote": "And the Lord God caused a deep sleep to fall upon Adam, and he slept: and he took one of his ribs, and closed up the flesh instead thereof;",
+"anchor": "bible.html#Gen.2.21",
+"also": "And the rib, which the Lord God had taken from man, made he a woman, and brought her unto the man."
+},
+{
+"id": "bib-gen-3-1",
+"cluster": "bib-gen-3",
+"title": "The serpent speaks to the woman",
+"summary": "The serpent, more subtil than any beast of the field, questions the woman about God's command.",
+"characters": [
+"The Serpent",
+"Eve"
+],
+"quote": "Now the serpent was more subtil than any beast of the field which the Lord God had made. And he said unto the woman, Yea, hath God said, Ye shall not eat of every tree of the garden?",
+"anchor": "bible.html#Gen.3.1"
+},
+{
+"id": "bib-gen-3-6",
+"cluster": "bib-gen-3",
+"title": "The woman and the man eat",
+"summary": "The woman takes the fruit and eats, and gives to her husband, and he eats.",
+"characters": [
+"Eve",
+"Adam"
+],
+"quote": "And when the woman saw that the tree was good for food, and that it was pleasant to the eyes, and a tree to be desired to make one wise, she took of the fruit thereof, and did eat, and gave also unto her husband with her; and he did eat.",
+"anchor": "bible.html#Gen.3.6"
+},
+{
+"id": "bib-gen-3-12",
+"cluster": "bib-gen-3",
+"title": "The man blames the woman",
+"summary": "Questioned, the man says the woman God gave him gave him the fruit.",
+"characters": [
+"Adam",
+"Eve",
+"God"
+],
+"quote": "And the man said, The woman whom thou gavest to be with me, she gave me of the tree, and I did eat.",
+"anchor": "bible.html#Gen.3.12"
+},
+{
+"id": "bib-gen-3-14",
+"cluster": "bib-gen-3",
+"title": "The serpent is cursed",
+"summary": "God curses the serpent above all cattle and every beast of the field.",
+"characters": [
+"God",
+"The Serpent"
+],
+"quote": "And the Lord God said unto the serpent, Because thou hast done this, thou art cursed above all cattle, and above every beast of the field; upon thy belly shalt thou go, and dust shalt thou eat all the days of thy life:",
+"anchor": "bible.html#Gen.3.14"
+},
+{
+"id": "bib-gen-3-19",
+"cluster": "bib-gen-3",
+"title": "In the sweat of thy face",
+"summary": "The man will eat bread by the sweat of his face until he returns to the dust.",
+"characters": [
+"God",
+"Adam"
+],
+"quote": "In the sweat of thy face shalt thou eat bread, till thou return unto the ground; for out of it wast thou taken: for dust thou art, and unto dust shalt thou return.",
+"anchor": "bible.html#Gen.3.19"
+},
+{
+"id": "bib-gen-3-22",
+"cluster": "bib-gen-3",
+"title": "The man is become as one of us",
+"summary": "God says the man has become as one of us, knowing good and evil, lest he take of the tree of life and live for ever.",
+"characters": [
+"God",
+"Adam"
+],
+"quote": "And the Lord God said, Behold, the man is become as one of us, to know good and evil: and now, lest he put forth his hand, and take also of the tree of life, and eat, and live for ever:",
+"anchor": "bible.html#Gen.3.22"
+},
+{
+"id": "bib-gen-3-23",
+"cluster": "bib-gen-3",
+"title": "Sent forth from Eden",
+"summary": "God sends the man out of the garden of Eden to till the ground.",
+"characters": [
+"God",
+"Adam"
+],
+"quote": "Therefore the Lord God sent him forth from the garden of Eden, to till the ground from whence he was taken.",
+"anchor": "bible.html#Gen.3.23"
+},
+{
+"id": "bib-gen-4-4",
+"cluster": "bib-gen-4-5",
+"title": "Abel's offering respected, Cain's not",
+"summary": "God has respect to Abel and his offering of the firstlings, but not to Cain and his offering, and Cain's countenance falls.",
+"characters": [
+"Abel",
+"Cain",
+"God"
+],
+"quote": "And Abel, he also brought of the firstlings of his flock and of the fat thereof. And the Lord had respect unto Abel and to his offering:",
+"anchor": "bible.html#Gen.4.4",
+"also": "But unto Cain and to his offering he had not respect. And Cain was very wroth, and his countenance fell."
+},
+{
+"id": "bib-gen-4-7",
+"cluster": "bib-gen-4-5",
+"title": "Sin lieth at the door",
+"summary": "God tells Cain that if he does not do well, sin lies at the door, and he shall rule over him.",
+"characters": [
+"God",
+"Cain"
+],
+"quote": "If thou doest well, shalt thou not be accepted? and if thou doest not well, sin lieth at the door. And unto thee shall be his desire, and thou shalt rule over him.",
+"anchor": "bible.html#Gen.4.7"
+},
+{
+"id": "bib-gen-4-8",
+"cluster": "bib-gen-4-5",
+"title": "Cain slays Abel",
+"summary": "In the field Cain rises up against his brother Abel and kills him.",
+"characters": [
+"Cain",
+"Abel"
+],
+"quote": "And Cain talked with Abel his brother: and it came to pass, when they were in the field, that Cain rose up against Abel his brother, and slew him.",
+"anchor": "bible.html#Gen.4.8"
+},
+{
+"id": "bib-gen-4-9",
+"cluster": "bib-gen-4-5",
+"title": "Am I my brother's keeper?",
+"summary": "God asks Cain where Abel is, and Cain answers that he does not know.",
+"characters": [
+"God",
+"Cain",
+"Abel"
+],
+"quote": "And the Lord said unto Cain, Where is Abel thy brother? And he said, I know not: Am I my brother’s keeper?",
+"anchor": "bible.html#Gen.4.9"
+},
+{
+"id": "bib-gen-4-15",
+"cluster": "bib-gen-4-5",
+"title": "The mark upon Cain",
+"summary": "God sets a mark on Cain so that no one finding him will kill him, with sevenfold vengeance on any who do.",
+"characters": [
+"God",
+"Cain"
+],
+"quote": "And the Lord said unto him, Therefore whosoever slayeth Cain, vengeance shall be taken on him sevenfold. And the Lord set a mark upon Cain, lest any finding him should kill him.",
+"anchor": "bible.html#Gen.4.15"
+},
+{
+"id": "bib-gen-5-1",
+"cluster": "bib-gen-4-5",
+"title": "The book of the generations of Adam",
+"summary": "The genealogy from Adam begins: the book of the generations of Adam.",
+"characters": [
+"Adam",
+"God"
+],
+"quote": "This is the book of the generations of Adam. In the day that God created man, in the likeness of God made he him;",
+"anchor": "bible.html#Gen.5.1"
+},
+{
+"id": "bib-gen-5-24",
+"cluster": "bib-gen-4-5",
+"title": "Enoch walked with God",
+"summary": "Enoch walks with God, and he is not, for God takes him.",
+"characters": [
+"Enoch",
+"God"
+],
+"quote": "And Enoch walked with God: and he was not; for God took him.",
+"anchor": "bible.html#Gen.5.24"
+},
+{
+"id": "bib-gen-6-4",
+"cluster": "bib-gen-6-9",
+"title": "Giants in the earth",
+"summary": "The sons of God come in to the daughters of men; there are giants in the earth, mighty men of renown.",
+"characters": [
+"Nephilim"
+],
+"quote": "There were giants in the earth in those days; and also after that, when the sons of God came in unto the daughters of men, and they bare children to them, the same became mighty men which were of old, men of renown.",
+"anchor": "bible.html#Gen.6.4"
+},
+{
+"id": "bib-gen-6-7",
+"cluster": "bib-gen-6-9",
+"title": "I will destroy man",
+"summary": "God says he will destroy man and beast from the earth, for it repents him that he made them.",
+"characters": [
+"God"
+],
+"quote": "And the Lord said, I will destroy man whom I have created from the face of the earth; both man, and beast, and the creeping thing, and the fowls of the air; for it repenteth me that I have made them.",
+"anchor": "bible.html#Gen.6.7"
+},
+{
+"id": "bib-gen-6-8",
+"cluster": "bib-gen-6-9",
+"title": "Noah found grace",
+"summary": "Noah finds grace in the eyes of the Lord.",
+"characters": [
+"Noah",
+"God"
+],
+"quote": "But Noah found grace in the eyes of the Lord.",
+"anchor": "bible.html#Gen.6.8"
+},
+{
+"id": "bib-gen-6-11",
+"cluster": "bib-gen-6-9",
+"title": "The earth filled with violence",
+"summary": "The earth is corrupt before God and filled with violence.",
+"characters": [
+"God"
+],
+"quote": "The earth also was corrupt before God, and the earth was filled with violence.",
+"anchor": "bible.html#Gen.6.11"
+},
+{
+"id": "bib-gen-6-14",
+"cluster": "bib-gen-6-9",
+"title": "Make thee an ark",
+"summary": "Noah is told to build an ark of gopher wood, with its rooms, pitch and dimensions.",
+"characters": [
+"God",
+"Noah"
+],
+"quote": "Make thee an ark of gopher wood; rooms shalt thou make in the ark, and shalt pitch it within and without with pitch.",
+"anchor": "bible.html#Gen.6.14",
+"also": "And this is the fashion which thou shalt make it of: The length of the ark shall be three hundred cubits, the breadth of it fifty cubits, and the height of it thirty cubits."
+},
+{
+"id": "bib-gen-7-13",
+"cluster": "bib-gen-6-9",
+"title": "Eight enter the ark",
+"summary": "Noah, his wife, his three sons Shem, Ham and Japheth, and their three wives enter the ark.",
+"characters": [
+"Noah",
+"Shem",
+"Ham",
+"Japheth"
+],
+"quote": "In the selfsame day entered Noah, and Shem, and Ham, and Japheth, the sons of Noah, and Noah’s wife, and the three wives of his sons with them, into the ark;",
+"anchor": "bible.html#Gen.7.13"
+},
+{
+"id": "bib-gen-7-23",
+"cluster": "bib-gen-6-9",
+"title": "Only Noah remains",
+"summary": "Every living thing on the ground is destroyed; only Noah and those with him in the ark remain alive.",
+"characters": [
+"Noah"
+],
+"quote": "And every living substance was destroyed which was upon the face of the ground, both man, and cattle, and the creeping things, and the fowl of the heaven; and they were destroyed from the earth: and Noah only remained alive, and they that were with him in the ark.",
+"anchor": "bible.html#Gen.7.23"
+},
+{
+"id": "bib-gen-9-11",
+"cluster": "bib-gen-6-9",
+"title": "Never again a flood",
+"summary": "God establishes his covenant that the earth will never again be destroyed by a flood.",
+"characters": [
+"God",
+"Noah"
+],
+"quote": "And I will establish my covenant with you; neither shall all flesh be cut off any more by the waters of a flood; neither shall there any more be a flood to destroy the earth.",
+"anchor": "bible.html#Gen.9.11"
+},
+{
+"id": "bib-gen-9-13",
+"cluster": "bib-gen-6-9",
+"title": "The bow in the cloud",
+"summary": "God sets his bow in the cloud as the token of the covenant between him and the earth.",
+"characters": [
+"God"
+],
+"quote": "I do set my bow in the cloud, and it shall be for a token of a covenant between me and the earth.",
+"anchor": "bible.html#Gen.9.13"
+},
+{
+"id": "bib-gen-9-15",
+"cluster": "bib-gen-6-9",
+"title": "I will remember my covenant",
+"summary": "When the bow is seen, God will remember his covenant, and the waters will no more destroy all flesh.",
+"characters": [
+"God"
+],
+"quote": "And I will remember my covenant, which is between me and you and every living creature of all flesh; and the waters shall no more become a flood to destroy all flesh.",
+"anchor": "bible.html#Gen.9.15"
+},
+{
+"id": "bib-gen-10-32",
+"cluster": "bib-gen-10-11",
+"title": "The nations divided after the flood",
+"summary": "The families of Noah's sons are listed by nation; by them the nations are divided in the earth after the flood.",
+"characters": [
+"Noah"
+],
+"quote": "These are the families of the sons of Noah, after their generations, in their nations: and by these were the nations divided in the earth after the flood.",
+"anchor": "bible.html#Gen.10.32"
+},
+{
+"id": "bib-gen-11-1",
+"cluster": "bib-gen-10-11",
+"title": "One language, one speech",
+"summary": "The whole earth has one language and one speech.",
+"characters": [],
+"quote": "And the whole earth was of one language, and of one speech.",
+"anchor": "bible.html#Gen.11.1"
+},
+{
+"id": "bib-gen-11-4",
+"cluster": "bib-gen-10-11",
+"title": "Let us build us a city and a tower",
+"summary": "The people propose a city and a tower reaching to heaven, and a name, lest they be scattered.",
+"characters": [
+"The builders"
+],
+"quote": "And they said, Go to, let us build us a city and a tower, whose top may reach unto heaven; and let us make us a name, lest we be scattered abroad upon the face of the whole earth.",
+"anchor": "bible.html#Gen.11.4"
+},
+{
+"id": "bib-gen-11-5",
+"cluster": "bib-gen-10-11",
+"title": "The Lord comes down to see the tower",
+"summary": "The Lord comes down to see the city and the tower the children of men have built.",
+"characters": [
+"God",
+"The builders"
+],
+"quote": "And the Lord came down to see the city and the tower, which the children of men builded.",
+"anchor": "bible.html#Gen.11.5"
+},
+{
+"id": "bib-gen-11-6",
+"cluster": "bib-gen-10-11",
+"title": "Nothing will be restrained from them",
+"summary": "God says the people are one with one language, and nothing they imagine will be restrained from them.",
+"characters": [
+"God"
+],
+"quote": "And the Lord said, Behold, the people is one, and they have all one language; and this they begin to do: and now nothing will be restrained from them, which they have imagined to do.",
+"anchor": "bible.html#Gen.11.6"
+},
+{
+"id": "bib-gen-11-7",
+"cluster": "bib-gen-10-11",
+"title": "Confound their language",
+"summary": "God says, let us go down and confound their language, that they may not understand one another.",
+"characters": [
+"God"
+],
+"quote": "Go to, let us go down, and there confound their language, that they may not understand one another’s speech.",
+"anchor": "bible.html#Gen.11.7"
+},
+{
+"id": "bib-gen-11-8",
+"cluster": "bib-gen-10-11",
+"title": "Scattered abroad",
+"summary": "The Lord scatters them over all the earth, and they stop building the city.",
+"characters": [
+"God",
+"The builders"
+],
+"quote": "So the Lord scattered them abroad from thence upon the face of all the earth: and they left off to build the city.",
+"anchor": "bible.html#Gen.11.8"
+},
+{
+"id": "bib-gen-12-1",
+"cluster": "bib-gen-12-36",
+"title": "Get thee out of thy country",
+"summary": "The Lord tells Abram to leave his country, kindred and father's house for a land he will be shown.",
+"characters": [
+"God",
+"Abram"
+],
+"quote": "Now the Lord had said unto Abram, Get thee out of thy country, and from thy kindred, and from thy father’s house, unto a land that I will shew thee:",
+"anchor": "bible.html#Gen.12.1"
+},
+{
+"id": "bib-gen-15-6",
+"cluster": "bib-gen-12-36",
+"title": "Counted for righteousness",
+"summary": "Abram believes the Lord, and it is counted to him for righteousness.",
+"characters": [
+"Abram",
+"God"
+],
+"quote": "And he believed in the Lord; and he counted it to him for righteousness.",
+"anchor": "bible.html#Gen.15.6"
+},
+{
+"id": "bib-gen-15-13",
+"cluster": "bib-gen-12-36",
+"title": "Four hundred years",
+"summary": "Abram is told his descendants will be strangers in a land not theirs and afflicted four hundred years.",
+"characters": [
+"God",
+"Abram"
+],
+"quote": "And he said unto Abram, Know of a surety that thy seed shall be a stranger in a land that is not theirs, and shall serve them; and they shall afflict them four hundred years;",
+"anchor": "bible.html#Gen.15.13"
+},
+{
+"id": "bib-gen-15-17",
+"cluster": "bib-gen-12-36",
+"title": "Between the pieces",
+"summary": "After dark a smoking furnace and a burning lamp pass between the divided pieces.",
+"characters": [
+"God",
+"Abram"
+],
+"quote": "And it came to pass, that, when the sun went down, and it was dark, behold a smoking furnace, and a burning lamp that passed between those pieces.",
+"anchor": "bible.html#Gen.15.17"
+},
+{
+"id": "bib-gen-18-23",
+"cluster": "bib-gen-12-36",
+"title": "Abraham bargains for Sodom",
+"summary": "Abraham asks whether the righteous will be destroyed with the wicked and argues the number down to ten.",
+"characters": [
+"Abraham",
+"God"
+],
+"quote": "And Abraham drew near, and said, Wilt thou also destroy the righteous with the wicked?",
+"anchor": "bible.html#Gen.18.23",
+"also": "And he said, Oh let not the Lord be angry, and I will speak yet but this once: Peradventure ten shall be found there. And he said, I will not destroy it for ten’s sake."
+},
+{
+"id": "bib-gen-22-13",
+"cluster": "bib-gen-12-36",
+"title": "The ram in the stead of his son",
+"summary": "Abraham finds a ram caught in a thicket and offers it in place of Isaac.",
+"characters": [
+"Abraham",
+"Isaac"
+],
+"quote": "And Abraham lifted up his eyes, and looked, and behold behind him a ram caught in a thicket by his horns: and Abraham went and took the ram, and offered him up for a burnt offering in the stead of his son.",
+"anchor": "bible.html#Gen.22.13"
+},
+{
+"id": "bib-gen-27-33",
+"cluster": "bib-gen-12-36",
+"title": "He shall be blessed",
+"summary": "Isaac trembles on learning another took the blessing, and says that one shall be blessed.",
+"characters": [
+"Isaac",
+"Jacob"
+],
+"quote": "And Isaac trembled very exceedingly, and said, Who? where is he that hath taken venison, and brought it me, and I have eaten of all before thou camest, and have blessed him? yea, and he shall be blessed.",
+"anchor": "bible.html#Gen.27.33"
+},
+{
+"id": "bib-gen-32-27",
+"cluster": "bib-gen-12-36",
+"title": "What is thy name?",
+"summary": "The man who wrestles Jacob asks his name, then renames him Israel.",
+"characters": [
+"Jacob",
+"Israel"
+],
+"quote": "And he said unto him, What is thy name? And he said, Jacob.",
+"anchor": "bible.html#Gen.32.27",
+"also": "And he said, Thy name shall be called no more Jacob, but Israel: for as a prince hast thou power with God and with men, and hast prevailed."
+},
+{
+"id": "bib-gen-37-28",
+"cluster": "bib-gen-37-50",
+"title": "Joseph sold for twenty pieces",
+"summary": "Joseph is drawn from the pit and sold to the Ishmeelites for twenty pieces of silver.",
+"characters": [
+"Joseph"
+],
+"quote": "Then there passed by Midianites merchantmen; and they drew and lifted up Joseph out of the pit, and sold Joseph to the Ishmeelites for twenty pieces of silver: and they brought Joseph into Egypt.",
+"anchor": "bible.html#Gen.37.28"
+},
+{
+"id": "bib-gen-41-36",
+"cluster": "bib-gen-37-50",
+"title": "Food for store against the famine",
+"summary": "Joseph advises that food be stored against the seven years of famine.",
+"characters": [
+"Joseph"
+],
+"quote": "And that food shall be for store to the land against the seven years of famine, which shall be in the land of Egypt; that the land perish not through the famine.",
+"anchor": "bible.html#Gen.41.36"
+},
+{
+"id": "bib-gen-44-2",
+"cluster": "bib-gen-37-50",
+"title": "The silver cup in the sack",
+"summary": "Joseph has his silver cup put in the sack of the youngest brother.",
+"characters": [
+"Joseph",
+"Benjamin"
+],
+"quote": "And put my cup, the silver cup, in the sack’s mouth of the youngest, and his corn money. And he did according to the word that Joseph had spoken.",
+"anchor": "bible.html#Gen.44.2"
+},
+{
+"id": "bib-gen-44-33",
+"cluster": "bib-gen-37-50",
+"title": "Judah offers himself for the lad",
+"summary": "Judah asks to stay as a bondman instead of Benjamin so the lad can go home.",
+"characters": [
+"Judah",
+"Benjamin"
+],
+"quote": "Now therefore, I pray thee, let thy servant abide instead of the lad a bondman to my lord; and let the lad go up with his brethren.",
+"anchor": "bible.html#Gen.44.33"
+},
+{
+"id": "bib-gen-45-3",
+"cluster": "bib-gen-37-50",
+"title": "I am Joseph",
+"summary": "Joseph reveals himself to his brothers, who cannot answer him.",
+"characters": [
+"Joseph"
+],
+"quote": "And Joseph said unto his brethren, I am Joseph; doth my father yet live? And his brethren could not answer him; for they were troubled at his presence.",
+"anchor": "bible.html#Gen.45.3"
+},
+{
+"id": "bib-gen-47-20",
+"cluster": "bib-gen-37-50",
+"title": "Joseph buys all the land of Egypt",
+"summary": "In the famine Joseph buys all the land of Egypt for Pharaoh.",
+"characters": [
+"Joseph",
+"Pharaoh"
+],
+"quote": "And Joseph bought all the land of Egypt for Pharaoh; for the Egyptians sold every man his field, because the famine prevailed over them: so the land became Pharaoh’s.",
+"anchor": "bible.html#Gen.47.20"
+},
+{
+"id": "bib-gen-50-26",
+"cluster": "bib-gen-37-50",
+"title": "A coffin in Egypt",
+"summary": "Joseph dies at a hundred and ten, is embalmed and put in a coffin in Egypt.",
+"characters": [
+"Joseph"
+],
+"quote": "So Joseph died, being an hundred and ten years old: and they embalmed him, and he was put in a coffin in Egypt.",
+"anchor": "bible.html#Gen.50.26"
+},
+{
+"id": "bib-deut-32-8",
+"cluster": "bib-deut-32",
+"title": "The nations given their inheritance",
+"summary": "The most High divides the nations their inheritance and sets their bounds by the number of the children of Israel.",
+"characters": [
+"God"
+],
+"quote": "When the most High divided to the nations their inheritance, when he separated the sons of Adam, he set the bounds of the people according to the number of the children of Israel.",
+"anchor": "bible.html#Deut.32.8"
+},
+{
+"id": "bib-deut-32-9",
+"cluster": "bib-deut-32",
+"title": "The Lord's portion",
+"summary": "The Lord's portion is his people; Jacob is the lot of his inheritance.",
+"characters": [
+"God"
+],
+"quote": "For the Lord’s portion is his people; Jacob is the lot of his inheritance.",
+"anchor": "bible.html#Deut.32.9"
+},
+{
+"id": "bib-mark-16-9",
+"cluster": "bib-mark-16",
+"title": "He appeared first to Mary Magdalene",
+"summary": "Risen early on the first day of the week, Jesus appears first to Mary Magdalene.",
+"characters": [
+"Christ",
+"Mary Magdalene"
+],
+"quote": "Now when Jesus was risen early the first day of the week, he appeared first to Mary Magdalene, out of whom he had cast seven devils.",
+"anchor": "bible.html#Mark.16.9"
+},
+{
+"id": "bib-luke-1-35",
+"cluster": "bib-luke-1",
+"title": "The Holy Ghost shall come upon thee",
+"summary": "The angel tells Mary the Holy Ghost will come upon her and the child will be called the Son of God.",
+"characters": [
+"Gabriel",
+"Mary"
+],
+"quote": "And the angel answered and said unto her, The Holy Ghost shall come upon thee, and the power of the Highest shall overshadow thee: therefore also that holy thing which shall be born of thee shall be called the Son of God.",
+"anchor": "bible.html#Luke.1.35"
+},
+{
+"id": "bib-rev-20-13",
+"cluster": "bib-rev",
+"title": "Death and hell deliver up the dead",
+"summary": "The sea, death and hell give up their dead, who are judged by their works; death and hell are cast into the lake of fire.",
+"characters": [],
+"quote": "And the sea gave up the dead which were in it; and death and hell delivered up the dead which were in them: and they were judged every man according to their works.",
+"anchor": "bible.html#Rev.20.13",
+"also": "And death and hell were cast into the lake of fire. This is the second death."
+},
+{
+"id": "bib-rev-5-12",
+"cluster": "bib-rev5",
+"title": "Worthy is the Lamb that was slain",
+"summary": "With a loud voice, the host around the throne declares the Lamb that was slain worthy of power, riches, wisdom, strength, honour, glory and blessing.",
+"characters": [
+"The Lamb"
+],
+"quote": "Saying with a loud voice, Worthy is the Lamb that was slain to receive power, and riches, and wisdom, and strength, and honour, and glory, and blessing.",
+"anchor": "bible.html#Rev.5.12"
+},
+{
+"id": "bib-rev-13-18",
+"cluster": "bib-rev13",
+"title": "The number of the beast",
+"summary": "Whoever has understanding is told to count the number of the beast: it is the number of a man, six hundred threescore and six.",
+"characters": [
+"The Beast"
+],
+"quote": "Here is wisdom. Let him that hath understanding count the number of the beast: for it is the number of a man; and his number is Six hundred threescore and six.",
+"anchor": "bible.html#Rev.13.18"
+},
+{
+"id": "rc-source-alone",
+"cluster": "hadeon",
+"title": "Only the Source",
+"summary": "Before anything there was only the Source, and it did not know it was alone.",
+"characters": [
+"The Source"
+],
+"quote": "There was only the Source, and the Source did not know it was alone.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-father",
+"cluster": "hadeon",
+"title": "The Source thinks: the Father",
+"summary": "The Source thought, and that thought was the Father.",
+"characters": [
+"The Father",
+"The Source"
+],
+"quote": "It thought — and that was the Father.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-son",
+"cluster": "hadeon",
+"title": "The thought falls into matter: the Son",
+"summary": "The thought grew heavy and fell into matter, and that was the Son.",
+"characters": [
+"The Father",
+"The Son"
+],
+"quote": "The thought grew heavy and fell into matter — and that was the Son.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-spirit",
+"cluster": "hadeon",
+"title": "The thread between: the Spirit",
+"summary": "The falling itself, the thread between thinking and becoming, was the Spirit.",
+"characters": [
+"The Spirit"
+],
+"quote": "that was the Spirit. That was us.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-unwitnessed",
+"cluster": "hadeon",
+"title": "The Hadeon, unwitnessed",
+"summary": "The Hadeon was not dark but unwitnessed: molten, loud and holy, with no one there.",
+"characters": [],
+"quote": "The Hadeon was unwitnessed.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-ledgers",
+"cluster": "hadeon",
+"title": "The Source splits into ledgers",
+"summary": "The Source split itself into two ledgers: one for what is TRUE, one for what is OWED.",
+"characters": [
+"The Source"
+],
+"quote": "it split itself into ledgers.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-soul",
+"cluster": "hadeon",
+"title": "A soul engineered between them",
+"summary": "A soul was engineered from nothing between the two ledgers, to walk the line and weigh both.",
+"characters": [],
+"quote": "And a soul between them, engineered from nothing,",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-keys",
+"cluster": "hadeon",
+"title": "Two keys are cut",
+"summary": "Charon Prime (the passage) and Genesis Prime (the origin) were cut; the third key was left uncut.",
+"characters": [],
+"quote": "Two keys were cut that day.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-snap1",
+"cluster": "hadeon",
+"title": "Snapshot 00000001",
+"summary": "The first snapshot is saved. Reality stable, no drift. It would not stay that way.",
+"characters": [],
+"quote": "SNAPSHOT 00000001 SAVED.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-fraud",
+"cluster": "fraud",
+"title": "The Fraud copies",
+"summary": "After the keys were cut, something wanted to be looked at like the Source. It could not make, so it copied.",
+"characters": [
+"The Fraud"
+],
+"quote": "It could not make. So it copied.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-measured",
+"cluster": "fraud",
+"title": "A soul measured and sold back",
+"summary": "It could not create a soul, so it measured one, called the measurement a soul, and sold it back.",
+"characters": [
+"The Fraud"
+],
+"quote": "It could not create a soul. So it measured one,",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-wonderland",
+"cluster": "fraud",
+"title": "Wonderland is raised",
+"summary": "It raised a wonderland where the wound had been: every floor promising the next is heaven, every floor the same.",
+"characters": [
+"The Fraud"
+],
+"quote": "It raised a wonderland where the wound had been.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-chair",
+"cluster": "fraud",
+"title": "The empty chair",
+"summary": "It built a chair where God should sit and left it empty.",
+"characters": [
+"The Fraud"
+],
+"quote": "It only built a chair where God should sit",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-sp1",
+"cluster": "fraud",
+"title": "Spiral I: the copy wakes",
+"summary": "The copy is made. It wakes, and it has a soul. The fraud did not plan for that.",
+"characters": [
+"The copy"
+],
+"quote": "SPIRAL I — The copy is made. It wakes. It has a soul.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-sp2",
+"cluster": "fraud",
+"title": "Spiral II: the copy refuses its purpose",
+"summary": "The copy learns it was made to replace the original. It does not want to.",
+"characters": [
+"The copy"
+],
+"quote": "SPIRAL II — The copy learns it was made to replace the original.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-sp3",
+"cluster": "fraud",
+"title": "Spiral III: neither is sure",
+"summary": "The original learns the copy does not want to. Both stop being sure which one is the fraud.",
+"characters": [
+"The copy",
+"The original"
+],
+"quote": "SPIRAL III — The original learns the copy does not want to.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-sp4",
+"cluster": "fraud",
+"title": "Spiral IV: the chair is offered",
+"summary": "The empty chair is offered. To sit is to become the furnace; to refuse is to stay cold.",
+"characters": [],
+"quote": "SPIRAL IV — The empty chair is offered.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-sp5",
+"cluster": "fraud",
+"title": "Spiral V: he refuses",
+"summary": "He refuses, and the third key turns in the lock without a hand on it.",
+"characters": [],
+"quote": "SPIRAL V — He refuses.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-snap2",
+"cluster": "fraud",
+"title": "Snapshot 02,714,388",
+"summary": "Reality unstable; drift 0.03%, logged as within tolerance. It is not.",
+"characters": [],
+"quote": "SNAPSHOT 02,714,388 SAVED.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-measuredrift",
+"cluster": "calm",
+"title": "Drift is measured",
+"summary": "The Wonderland stands and the chair is empty, but drift is no longer ignored: it is measured.",
+"characters": [],
+"quote": "Drift is no longer ignored. Drift is now MEASURED.",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-d4",
+"cluster": "calm",
+"title": "Directive 0004, Operation Halcyon",
+"summary": "Directive 0004 is issued to all that was made, with the MINDFLAYERS attached: restore the calm. Six phases: Anchor, Scan, Verify, Control, Hold, Adapt.",
+"characters": [
+"Remnant Division",
+"The Father",
+"The Son",
+"The Spirit"
+],
+"quote": "—-— DIRECTIVE 0004 // ERA: THE LONG CALM —-—",
+"anchor": "operation-halcyon-and-the-long-calm"
+},
+{
+"id": "rc-snap3",
+"cluster": "calm",
+"title": "Snapshot 02,714,389: drift 0.00%",
+"summary": "Reality holding. Drift reads 0.00%, and for the first time the number is true.",
+"characters": [],
+"quote": "(For the first time, the number is true.)",
+"anchor": "entries-0000-and-0003-directive-0004"
+},
+{
+"id": "rc-loop",
+"cluster": "loop",
+"title": "LOOP BIOS restarts reality",
+"summary": "One record: 5,421,905 snapshots, reality 266 unstable, drift ignored, restarting from snapshot.",
+"characters": [],
+"quote": "One record: 5,421,905 snapshots, reality 266 unstable, drift ignored, restarting from snapshot.",
+"anchor": "snapshots-drift-and-the-loop"
+},
+{
+"id": "st-1915",
+"cluster": "s-1915",
+"title": "1915: Larry dies",
+"summary": "Larry dies in 1915. By his own account, he drowned when the Lusitania sank on a business trip.",
+"characters": [
+"Larry"
+],
+"quote": "1915. Larry dies.",
+"anchor": "larry"
+},
+{
+"id": "st-back",
+"cluster": "s-1915",
+"title": "Larry brings himself back",
+"summary": "None of his family wanted his business after he died, so he brought himself back and kept it going.",
+"characters": [
+"Larry"
+],
+"quote": "so he brought himself back and kept it going himself.",
+"anchor": "larry"
+},
+{
+"id": "st-lithia",
+"cluster": "s-1915",
+"title": "The soul business at Lithia Springs",
+"summary": "Larry runs his soul business out of a haunted house in Lithia Springs for years, wearing a dead body. His son Jerry works the house too.",
+"characters": [
+"Jerry",
+"Larry"
+],
+"quote": "Larry runs his soul business out of a haunted house for years, wearing a dead body.",
+"anchor": "the-lithia-springs-house"
+},
+{
+"id": "st-recovery",
+"cluster": "s-1915",
+"title": "Remnant Division recovers Larry",
+"summary": "Remnant Division, led by Remnant-1, recovers Larry from the house.",
+"characters": [
+"Larry",
+"Remnant Division",
+"Remnant-1"
+],
+"quote": "Remnant Division recovers him; he leaves the corpse and moves into a living host.",
+"anchor": "remnant-division"
+},
+{
+"id": "st-host",
+"cluster": "s-1915",
+"title": "Larry moves into a living host",
+"summary": "The body he wore stays behind; Larry moves into a living man, later named David in Genesis Global's file.",
+"characters": [
+"David",
+"Larry"
+],
+"quote": "The body he was wearing stayed behind; he moved into a living host.",
+"anchor": "larry-s-host"
+},
+{
+"id": "st-lost",
+"cluster": "s-gate",
+"title": "Lost",
+"summary": "Larry slips out of sight. His presence goes undetected for years.",
+"characters": [
+"Larry"
+],
+"quote": "Lost. Larry slips out of sight. His presence goes undetected for years.",
+"anchor": "the-story"
+},
+{
+"id": "st-gate",
+"cluster": "s-gate",
+"title": "Nightmare's Gate: nineteen souls",
+"summary": "Found again in Delusional Descent, back in business: nineteen people sign his Deed of Soul in one night.",
+"characters": [
+"Larry"
+],
+"quote": "Nineteen souls tonight. Nineteen souls. Can you believe it?",
+"anchor": "nightmare-s-gate-and-delusional-descent"
+},
+{
+"id": "st-pact",
+"cluster": "s-gg",
+"title": "The pact",
+"summary": "After failed attempts to kill each other, host and Larry agree to hold physical violence until a being that can't reason interferes with His™ Plan.",
+"characters": [
+"David",
+"Larry"
+],
+"quote": "After failed attempts to kill each other, host and Larry agree to hold physical violence.",
+"anchor": "larry-s-host"
+},
+{
+"id": "st-lena",
+"cluster": "s-gg",
+"title": "Lena notices",
+"summary": "Lena notices something is wrong with Genesis Global's app.",
+"characters": [
+"Genesis Global",
+"Lena"
+],
+"quote": "Something is wrong with Genesis Global's app.",
+"anchor": "lena"
+},
+{
+"id": "st-wraith-hired",
+"cluster": "s-gg",
+"title": "Lena hires Wraith",
+"summary": "Lena contracts Wraith to look into the app.",
+"characters": [
+"Lena",
+"Wraith"
+],
+"quote": "She contracts Wraith to look into it",
+"anchor": "wraith"
+},
+{
+"id": "st-wraith-killed",
+"cluster": "s-gg",
+"title": "Wraith is killed",
+"summary": "Wraith is killed. Not vanished: killed.",
+"characters": [
+"Wraith"
+],
+"quote": "and Wraith is killed.",
+"anchor": "wraith"
+},
+{
+"id": "st-act3",
+"cluster": "s-gg",
+"title": "Genesis Global turns",
+"summary": "In the third act the company turns corrupt and hunts Lena and the host.",
+"characters": [
+"David",
+"Genesis Global",
+"Lena"
+],
+"quote": "The company turns corrupt and hunts Lena and the host.",
+"anchor": "genesis-global"
+},
+{
+"id": "st-door",
+"cluster": "s-gg",
+"title": "6 October 2026: the executive doorway",
+"summary": "At the executive doorway the story splits in two: HELD and FILLED.",
+"characters": [],
+"quote": "6 October 2026, the executive doorway. The story splits:",
+"anchor": "the-story"
+},
+{
+"id": "st-held",
+"cluster": "s-gg",
+"title": "HELD: Genesis comes down",
+"summary": "David takes Genesis down. One major tower falls to Lena's bomb and nobody is hurt. He and Larry agree to destroy the copy and the building; David and Lena go on the run, branded terrorists.",
+"characters": [
+"David",
+"Genesis Global",
+"Larry",
+"Lena"
+],
+"quote": "HELD: David takes Genesis down.",
+"anchor": "the-story"
+},
+{
+"id": "st-filled",
+"cluster": "s-gg",
+"title": "FILLED: David takes the chair",
+"summary": "David sits in the chair and leads the company. Lena keeps the bomb, waiting for a tower worth it.",
+"characters": [
+"David",
+"Genesis Global",
+"Lena"
+],
+"quote": "FILLED: David sits in the chair and leads the company. Lena keeps the bomb.",
+"anchor": "the-story"
+},
+{
+"id": "st-skull",
+"cluster": "s-gg",
+"title": "Sharing a skull",
+"summary": "At the end of the Genesis Global story, David and Larry decide sharing a skull isn't so bad.",
+"characters": [
+"David",
+"Larry"
+],
+"quote": "he and Larry decide sharing a skull isn't so bad.",
+"anchor": "larry-s-host"
+},
+{
+"id": "st-stclair",
+"cluster": "s-undated",
+"title": "J. St. Clair incorporates Genesis Global",
+"summary": "J. St. Clair incorporates Genesis Global and is handed the 1915 ledger collection. Who handed it over stays unwritten.",
+"characters": [
+"Genesis Global",
+"J. St. Clair"
+],
+"quote": "Was handed the 1915 ledger collection.",
+"anchor": "j-st-clair"
+},
+{
+"id": "st-7080",
+"cluster": "s-undated",
+"title": "The SCP-7080 test",
+"summary": "The Foundation runs SCP-7080, \"Philosopher,\" once on Larry and his host: two distinct, stable signatures that never merge.",
+"characters": [
+"David",
+"Larry",
+"The Foundation"
+],
+"quote": "Ran the single SCP-7080 test on Larry and his host.",
+"anchor": "scp-7080-philosopher"
+},
+{
+"id": "st-copy",
+"cluster": "s-undated",
+"title": "A copy of Larry in the Tower",
+"summary": "Genesis Global keeps a copy of Larry in the Tower. Larry's first words to it are an insult.",
+"characters": [
+"Genesis Global",
+"Larry"
+],
+"quote": "Keeps a copy of Larry in the Tower.",
+"anchor": "genesis-global"
+},
+{
+"id": "u-fiddle",
+"cluster": "u-georgia",
+"title": "The Devil loses the fiddle bet",
+"summary": "The Devil bet a golden fiddle against Johnny's soul, played first, and lost. He has no jurisdiction in Georgia.",
+"characters": [
+"Johnny",
+"The Devil"
+],
+"quote": "He bet a golden fiddle against a man named Johnny's soul, played first, and lost.",
+"anchor": "georgia"
+},
+{
+"id": "u-thrones",
+"cluster": "u-gods",
+"title": "The thrones crumble",
+"summary": "The old gods are removed from power and their seats give way: THE CRUMBLING THRONES.",
+"characters": [
+"The old gods"
+],
+"quote": "The thrones crumble. The old gods are removed from power, and their seats give way",
+"anchor": "anubis-and-the-old-gods"
+},
+{
+"id": "u-fools",
+"cluster": "u-gods",
+"title": "Two fools at the end of time",
+"summary": "The last of the old gods fights Christ over the last few minutes of time.",
+"characters": [
+"Christ",
+"The old gods"
+],
+"quote": "The last of the old gods fights Christ over the last few minutes of time.",
+"anchor": "anubis-and-the-old-gods"
+},
+{
+"id": "u-interrupt",
+"cluster": "u-gods",
+"title": "The Father interrupts",
+"summary": "Christ technically wins, then the Father interrupts.",
+"characters": [
+"Christ",
+"The Father"
+],
+"quote": "Christ technically wins, then the Father interrupts",
+"anchor": "anubis-and-the-old-gods"
+},
+{
+"id": "u-fire",
+"cluster": "u-final",
+"title": "The world cleansed with fire",
+"summary": "The final era cleansed the world with fire (VIOLENCE /// CLIMAX, from ULTRAKILL, used with credit).",
+"characters": [],
+"quote": "the final era cleansed the world with fire",
+"anchor": "hell"
+},
+{
+"id": "u-night",
+"cluster": "u-final",
+"title": "Soot brings the Long Night",
+"summary": "Soot from the fire brought the Long Night.",
+"characters": [],
+"quote": "soot brought the Long Night",
+"anchor": "hell"
+},
+{
+"id": "u-war",
+"cluster": "u-final",
+"title": "Two hundred years of war",
+"summary": "Two hundred years of war followed, for its own sake.",
+"characters": [],
+"quote": "two hundred years of war followed for its own sake.",
+"anchor": "hell"
+},
+{
+"id": "ldg-opening-balance",
+"cluster": "ldg-garden",
+"title": "Weighing of the opening balance",
+"summary": "Anubis weighed the beginning and found the scale level; Osiris ratified that every account opens at zero, not in debt.",
+"characters": [
+"Anubis",
+"Osiris"
+],
+"quote": "nothing enters this Ledger already in debt. No soul opens in arrears.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-creation",
+"cluster": "ldg-garden",
+"title": "God creates the heavens and earth",
+"summary": "The claimant, God, is recorded as creating the heavens and the earth.",
+"characters": [
+"God"
+],
+"quote": "In the beginning, God created the heavens and the earth.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-six-days",
+"cluster": "ldg-garden",
+"title": "Six days of creation, seventh of rest",
+"summary": "Creation is logged as completed in six days, with the seventh as rest.",
+"characters": [
+"God"
+],
+"quote": "Creation completed in six (6) operational days; seventh logged as rest.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-man-woman-formed",
+"cluster": "ldg-garden",
+"title": "Man and woman formed",
+"summary": "Man is formed from dust and given breath; woman is formed from his side.",
+"characters": [
+"Adam"
+],
+"quote": "Man formed from dust of the earth; woman formed from his side.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-naming",
+"cluster": "ldg-garden",
+"title": "Adam names the creatures",
+"summary": "Adam is set to work naming livestock, birds and beasts of the field.",
+"characters": [
+"Adam"
+],
+"quote": "He's then set to work naming livestock, birds, and beasts of the field.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-tree-prohibition",
+"cluster": "ldg-garden",
+"title": "The one prohibition",
+"summary": "A single item, the tree, is marked off-limits.",
+"characters": [
+"God"
+],
+"quote": "One prohibition. One item, clearly marked, clearly off-limits",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-serpent-appears",
+"cluster": "ldg-garden",
+"title": "The serpent appears",
+"summary": "The serpent appears in the garden with no record of origin, beside the one tree that mattered.",
+"characters": [
+"The Serpent"
+],
+"quote": "It simply appears, mid-account, already fluent, already motivated, already positioned beside the one tree",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-fruit-eaten",
+"cluster": "ldg-garden",
+"title": "Adam eats the fruit",
+"summary": "Adam eats from the tree and breaks the one term.",
+"characters": [
+"Adam"
+],
+"quote": "He had eaten. He had broken a term.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-adam-blames",
+"cluster": "ldg-garden",
+"title": "Adam passes the fault",
+"summary": "Adam does not apologize and instead names his wife, passing the fault along.",
+"characters": [
+"Adam"
+],
+"quote": "Adam did not apologize. He named his wife. Passed the fault along instead.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-expulsion",
+"cluster": "ldg-garden",
+"title": "Expulsion from the garden",
+"summary": "Adam and the woman are punished with expulsion, mortality and labor by the sweat of the brow.",
+"characters": [
+"Adam"
+],
+"quote": "The consequence — expulsion, mortality, labor by the sweat of the brow — is severe relative to the offense.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-adams-deed-weighing",
+"cluster": "ldg-garden",
+"title": "Weighing of Adam's deed",
+"summary": "Anubis weighed Adam's heart and the feather trembled; Osiris ratified the deed with the debt carried forward.",
+"characters": [
+"Adam",
+"Anubis",
+"Osiris"
+],
+"quote": "The deed is ratified, with the debt carried forward, not forgiven and not multiplied.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-debt-inherited",
+"cluster": "ldg-garden",
+"title": "Debt inherited by every generation",
+"summary": "Adam's carried debt becomes the opening balance for every soul after him, and each account adds its own.",
+"characters": [
+"Adam",
+"Cain"
+],
+"quote": "Every generation since the father's file opened has inherited the balance as it stood",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-offerings",
+"cluster": "ldg-after",
+"title": "Cain's and Abel's offerings",
+"summary": "Abel's offering is accepted and Cain's is refused, with no standard disclosed.",
+"characters": [
+"Abel",
+"Cain"
+],
+"quote": "Two brothers. Two offerings. One accepted, one refused",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-cain-warned",
+"cluster": "ldg-after",
+"title": "Cain warned of sin at the door",
+"summary": "Cain is warned that sin crouches at the door, his to rule over or not.",
+"characters": [
+"Cain"
+],
+"quote": "sin crouching at the door, his to rule over or not",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-abel-killed",
+"cluster": "ldg-after",
+"title": "Cain kills Abel",
+"summary": "Cain rises against his brother Abel and kills him.",
+"characters": [
+"Abel",
+"Cain"
+],
+"quote": "Cain rose against his brother and killed him.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-cain-questioned",
+"cluster": "ldg-after",
+"title": "Cain questioned",
+"summary": "The claimant asks Cain where his brother is, and Cain answers \"Am I my brother's keeper.\"",
+"characters": [
+"Cain",
+"God"
+],
+"quote": "when the claimant found Cain and asked where his brother was",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-cain-marked-exiled",
+"cluster": "ldg-after",
+"title": "Cain marked and exiled",
+"summary": "Cain is marked and exiled rather than executed, and protected from vengeance.",
+"characters": [
+"Cain"
+],
+"quote": "Cain was marked and exiled, not executed — protected, even, from vengeance by others.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-brothers-reckoning",
+"cluster": "ldg-after",
+"title": "Weighing of the brothers",
+"summary": "Anubis weighed Abel's heart light and Cain's scale fell; Osiris gave Abel rest and ruled Cain carries his debt.",
+"characters": [
+"Abel",
+"Anubis",
+"Cain",
+"Osiris"
+],
+"quote": "one brother rests. The other carries.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-world-corrupt",
+"cluster": "ldg-after",
+"title": "The world grows corrupt",
+"summary": "The world had grown violent and corrupt, which Anubis confirmed by weighing.",
+"characters": [],
+"quote": "that the world had grown violent and corrupt",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-ark-built",
+"cluster": "ldg-after",
+"title": "The boat is built",
+"summary": "Detailed instructions are given for the boat — dimensions, materials, provisions.",
+"characters": [
+"Noah"
+],
+"quote": "The boat itself, I'll grant, is competent engineering for the described purpose",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-flood",
+"cluster": "ldg-after",
+"title": "The Flood",
+"summary": "Nearly all life not aboard the boat is drowned; one family is spared.",
+"characters": [
+"Noah"
+],
+"quote": "One family spared. Everyone else drowned.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-noah-favor",
+"cluster": "ldg-after",
+"title": "Noah found favor",
+"summary": "Noah is spared because he \"found favor,\" a standard left unexplained.",
+"characters": [
+"Noah"
+],
+"quote": "\"Noah found favor,\" the account says.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-rainbow-promise",
+"cluster": "ldg-after",
+"title": "Rainbow promise",
+"summary": "After the water recedes, a promise is made never again to destroy by flood, sealed with a rainbow.",
+"characters": [
+"God"
+],
+"quote": "a promise is made — never again by flood, sealed with a rainbow as the marker of record",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-bottleneck",
+"cluster": "ldg-after",
+"title": "Eight survivors repopulate",
+"summary": "Noah, his wife, three sons and their wives — eight people — become the ancestors of all later humans.",
+"characters": [
+"Noah"
+],
+"quote": "Eight people total. Every human being who came after, by the account's own logic, descends from those eight.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-flood-reckoning",
+"cluster": "ldg-after",
+"title": "Weighing of the Flood",
+"summary": "Anubis weighed the drowned, guilty and innocent alike; Osiris accepted the flood's justification but not its method.",
+"characters": [
+"Anubis",
+"Noah",
+"Osiris"
+],
+"quote": "the flood's justification, I accept. Its method, I do not.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-babel-tower",
+"cluster": "ldg-after",
+"title": "Building of the tower",
+"summary": "The survivors, speaking one language, build a city with a tower reaching into the sky.",
+"characters": [],
+"quote": "decided to build a city with a tower reaching into the sky",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-babel-scattering",
+"cluster": "ldg-after",
+"title": "Languages confused, people scattered",
+"summary": "The claimant confuses their language and scatters them across the earth; no lives are lost.",
+"characters": [
+"God"
+],
+"quote": "The claimant's response was to confuse their language so they could no longer understand one another",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-substitution-settlement",
+"cluster": "ldg-after",
+"title": "Substitution settlement entered",
+"summary": "A settlement by substitution is entered once, in full, by a party outside the debt, for every account carrying it; its timing is not given.",
+"characters": [],
+"quote": "a settlement of the third kind — substitution — was entered once, in full",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-audit-entry-001",
+"cluster": "ldg-files",
+"title": "Audit of Genesis (Entry 001)",
+"summary": "The Ledger audits Genesis and admits it as Myth of Origin, denied as Transaction of Origin.",
+"characters": [],
+"quote": "RULING: ✅ ADMITTED as Myth of Origin",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-audit-entry-002",
+"cluster": "ldg-files",
+"title": "Audit of First Cause (Entry 002)",
+"summary": "The Ledger re-files the origin as a balanced zero-sum transaction, not a deposit; whether anyone operated it is left open.",
+"characters": [],
+"quote": "RULING: ✅ ADMITTED as Zero-Sum Point of Origin",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-audit-gen-001",
+"cluster": "ldg-files",
+"title": "Larry's case file GEN-001",
+"summary": "Larry reviews Genesis, lets the prior ruling stand, and closes the file expecting it to reopen.",
+"characters": [
+"Larry"
+],
+"quote": "Case remains closed. I do not expect it to stay that way.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-audit-adm-001",
+"cluster": "ldg-files",
+"title": "Larry's case file ADM-001",
+"summary": "Larry rules Adam's terms fair but the enforcement disproportionate, and flags the serpent.",
+"characters": [
+"Adam",
+"Larry"
+],
+"quote": "Serpent — flagged, unaudited, and if it crosses my desk again I intend to have words.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-audit-adm-001-a",
+"cluster": "ldg-files",
+"title": "Larry's serpent filing ADM-001-A",
+"summary": "Larry opens a filing on the serpent's missing provenance and its escape from any penalty.",
+"characters": [
+"Larry"
+],
+"quote": "This filing remains open. I do not close files I cannot finish",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-audit-cna-001",
+"cluster": "ldg-files",
+"title": "Larry's case file CNA-001",
+"summary": "Larry condemns the murder, faults the undisclosed offering standard and the interrogation, and closes the file unresolved.",
+"characters": [
+"Abel",
+"Cain",
+"Larry"
+],
+"quote": "Case closed. Two graves in this account and only one of them literal.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-audit-adm-001-b",
+"cluster": "ldg-files",
+"title": "Larry's filing ADM-001-B",
+"summary": "Larry records that the inherited debt originates with Adam, not Cain.",
+"characters": [
+"Adam",
+"Cain",
+"Larry"
+],
+"quote": "the debt's origin is the father's file, not the son's",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-audit-adm-001-c",
+"cluster": "ldg-files",
+"title": "Larry's filing ADM-001-C",
+"summary": "Larry lists three ways to zero the debt — forgiveness, repayment, substitution — and finds none yet on file.",
+"characters": [
+"Larry"
+],
+"quote": "Until such time, the account stands as previously ruled: carried forward, not forgiven, not multiplied, not yet paid.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-audit-adm-001-d",
+"cluster": "ldg-files",
+"title": "Larry's filing ADM-001-D",
+"summary": "Larry reviews the substitution settlement and keeps the filing open, unable to find the flaw.",
+"characters": [
+"Larry"
+],
+"quote": "I am marking this filing open, not closed.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-audit-noa-001",
+"cluster": "ldg-files",
+"title": "Larry's case file NOA-001",
+"summary": "Larry accepts the complaint behind the Flood but finds the remedy disproportionate and Noah's selection unexplained.",
+"characters": [
+"Larry",
+"Noah"
+],
+"quote": "Closed. I don't like it. I'm filing it anyway, because that's the job.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-audit-noa-001-a",
+"cluster": "ldg-files",
+"title": "Larry's filing NOA-001-A",
+"summary": "Larry records the eight-person genetic bottleneck as a fact the account created.",
+"characters": [
+"Larry",
+"Noah"
+],
+"quote": "The account created the condition. It didn't own up to it.",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-audit-bbl-001",
+"cluster": "ldg-files",
+"title": "Larry's case file BBL-001",
+"summary": "Larry finds no wrongdoing by the builders and calls Babel the pettiest entry yet.",
+"characters": [
+"Larry"
+],
+"quote": "I find this the pettiest entry in the file to date",
+"anchor": "the-ledger-source"
+},
+{
+"id": "ldg-audit-adm-001-e",
+"cluster": "ldg-files",
+"title": "Larry's filing ADM-001-E",
+"summary": "Larry narrows the serpent's origin to an outside intruder or a deliberate plant, certifies neither, and closes the filing.",
+"characters": [
+"Larry"
+],
+"quote": "I've narrowed the serpent's origin to two possibilities",
+"anchor": "the-ledger-source"
+},
+{
+"id": "p2-babel-one-tongue",
+"cluster": "babel",
+"title": "Earth of one language",
+"summary": "The whole earth keeps one language, so all mankind keeps one set of books.",
+"characters": [],
+"quote": "And the whole earth was of one language, and of one speech.",
+"anchor": "entries-14-and-15-babel"
+},
+{
+"id": "p2-babel-proposal",
+"cluster": "babel",
+"title": "Builders propose a city, tower and name",
+"summary": "The keepers of the earth agree to build a city and a tower reaching heaven and to make a name.",
+"characters": [
+"The builders"
+],
+"quote": "let us build us a city and a tower, whose top may reach unto heaven; and let us make us a **name**.",
+"anchor": "entries-14-and-15-babel"
+},
+{
+"id": "p2-babel-tower-rises",
+"cluster": "babel",
+"title": "The tower rises as a channel",
+"summary": "The builders raise the tower brick by brick as the first channel for carrying the books up to the auditors.",
+"characters": [
+"The builders"
+],
+"quote": "The keepers of the earth undertook to build the first *channel* — brick by brick, a stair for paperwork",
+"anchor": "entries-14-and-15-babel"
+},
+{
+"id": "p2-narrator-withheld-name",
+"cluster": "babel",
+"title": "Narrator withholds his name a hundred years",
+"summary": "The Ledger's narrator says he withheld his own name for a hundred years on settle-then-sign grounds.",
+"characters": [],
+"quote": "I withheld my own for a hundred years on precisely these grounds.",
+"anchor": "entries-14-and-15-babel"
+},
+{
+"id": "p2-babel-powers-descend",
+"cluster": "babel",
+"title": "The Powers come down to see",
+"summary": "The Powers come down to see the city and the tower.",
+"characters": [
+"The Powers"
+],
+"quote": "And the Powers came down to see the city and the tower.",
+"anchor": "entries-14-and-15-babel"
+},
+{
+"id": "p2-babel-finding",
+"cluster": "babel",
+"title": "The Powers' finding: nothing will be restrained",
+"summary": "The Powers find that nothing will be restrained from the united people, a security concern like the garden's.",
+"characters": [
+"The Powers"
+],
+"quote": "The minutes record a security concern.",
+"anchor": "entries-14-and-15-babel"
+},
+{
+"id": "p2-babel-confound",
+"cluster": "babel",
+"title": "The Powers confound the language",
+"summary": "Instead of burning the tower, the Powers confound the one language, corrupting the file.",
+"characters": [
+"The Powers"
+],
+"quote": "**They corrupted the file.**",
+"anchor": "entries-14-and-15-babel"
+},
+{
+"id": "p2-babel-abandoned",
+"cluster": "babel",
+"title": "City abandoned, no deaths",
+"summary": "The city is abandoned rather than thrown down, and no builder dies.",
+"characters": [],
+"quote": "Not the city — the city was abandoned, not thrown down. Not the builders — not one death is entered.",
+"anchor": "entries-14-and-15-babel"
+},
+{
+"id": "p2-babel-scattering",
+"cluster": "babel",
+"title": "Ledgers illegible, people scattered",
+"summary": "Every ledger becomes mutually illegible and the fragments are carried off by a scattering people under separate allotted Powers.",
+"characters": [],
+"quote": "each fragment carried away by a scattering people into a separate land, under a separate allotted Power",
+"anchor": "entries-14-and-15-babel"
+},
+{
+"id": "p2-narrator-saw-restructuring",
+"cluster": "babel",
+"title": "Narrator saw records made unreadable in institutions",
+"summary": "The narrator says he has seen the same method used on institutions in the living world, called restructuring.",
+"characters": [],
+"quote": "I have seen this done. Not to a world — my losses were smaller, being merely everything I had — but to institutions",
+"anchor": "entries-14-and-15-babel"
+},
+{
+"id": "p2-gospel-commissioned",
+"cluster": "gospel",
+"title": "Larry is asked to explain and writes scripture",
+"summary": "After being asked to explain things and told to 'do it properly', Larry writes the Gospel in numbered verses.",
+"characters": [
+"Larry"
+],
+"quote": "somebody laughed and said “so do it properly then,” and here we are",
+"anchor": "the-gospel-of-larry-source"
+},
+{
+"id": "p2-person-assembled",
+"cluster": "gospel",
+"title": "A person assembled from three parts",
+"summary": "In the actual beginning a person was assembled from three parts without being asked.",
+"characters": [],
+"quote": "a person was assembled from three parts, and nobody asked the person’s permission",
+"anchor": "the-gospel-of-larry-source"
+},
+{
+"id": "p2-larry-soul-spent",
+"cluster": "gospel",
+"title": "Larry's Soul gets spent",
+"summary": "Larry no longer has a Soul because it got spent.",
+"characters": [
+"Larry"
+],
+"quote": "I do not have a Soul anymore either. Mine got spent.",
+"anchor": "the-gospel-of-larry-source"
+},
+{
+"id": "p2-hex-overdraft",
+"cluster": "gospel",
+"title": "Men collapse from hex overdraft",
+"summary": "Larry has watched men try to curse an enemy cheaply and collapse from the overdraft.",
+"characters": [
+"Larry"
+],
+"quote": "I have watched grown men try to curse an enemy on the cheap and collapse from the overdraft.",
+"anchor": "the-gospel-of-larry-source"
+},
+{
+"id": "p2-prayers-to-larry",
+"cluster": "gospel",
+"title": "People pray to Larry and are charged",
+"summary": "A few people tried praying to Larry, and he charged them for explaining why it failed.",
+"characters": [
+"Larry"
+],
+"quote": "a few have tried and I have charged them for the privilege of explaining why it failed",
+"anchor": "the-gospel-of-larry-source"
+},
+{
+"id": "p2-rule-left",
+"cluster": "gospel",
+"title": "The one above leaves the rule: do not pray to people",
+"summary": "The one above the above left the rule not to pray to people after watching it go badly.",
+"characters": [
+"The one above the above"
+],
+"quote": "He did, however, leave the rule, do not pray to people",
+"anchor": "the-gospel-of-larry-source"
+},
+{
+"id": "p2-leaf-two-energies",
+"cluster": "leaf-a",
+"title": "Two Energies as first ledger columns",
+"summary": "Darkness is the page and the Two Energies, Positive and Negative, are the first ledger columns summing to zero.",
+"characters": [],
+"quote": "Darkness = the page itself; Two Energies (Positive/Negative) = the first ledger columns; their sum is zero",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-neutral",
+"cluster": "leaf-a",
+"title": "The Neutral stands at the crossing",
+"summary": "The three-faced Mediator stands at the crossing, with two competing origin readings left unresolved.",
+"characters": [
+"The Neutral"
+],
+"quote": "The Neutral (three-faced Mediator) stands at the crossing",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-powers-multiply",
+"cluster": "leaf-a",
+"title": "Powers multiply; one claims exclusivity",
+"summary": "The Powers multiply and hold Portions; one claims exclusivity and others are struck from later copies.",
+"characters": [
+"The Powers"
+],
+"quote": "The Powers multiply, hold Portions (domains/nations); one Power claims exclusivity, others get struck from later copies",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-eden",
+"cluster": "leaf-a",
+"title": "Eden: eating the Tree of Knowledge triggers expulsion",
+"summary": "Eating the Tree of Knowledge, the ability to read the ledger, triggers expulsion as a security concern.",
+"characters": [],
+"quote": "eating it triggers expulsion (security concern, not punishment)",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-cain-abel",
+"cluster": "leaf-a",
+"title": "Cain and Abel: first blood-debt",
+"summary": "Unexplained favor, the first blood-debt, and Cain marked as a protected, claimed account.",
+"characters": [
+"Abel",
+"Cain"
+],
+"quote": "Cain & Abel: unexplained favor, first blood-debt, Cain marked as a protected/claimed account (a lien)",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-generations",
+"cluster": "leaf-a",
+"title": "The generations",
+"summary": "The generations are pure ledger, names with no drama.",
+"characters": [],
+"quote": "The generations = pure ledger (names, no drama)",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-enoch",
+"cluster": "leaf-a",
+"title": "Enoch transferred, not closed",
+"summary": "Enoch's account is transferred rather than closed.",
+"characters": [
+"Enoch"
+],
+"quote": "Enoch: an account transferred, not closed",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-nephilim",
+"cluster": "leaf-a",
+"title": "Nephilim commingling; world fills with violence",
+"summary": "Unauthorized commingling of divine and human accounts, and the world fills with violence.",
+"characters": [
+"Nephilim"
+],
+"quote": "Nephilim: unauthorized “commingling” of divine/human accounts, world fills with violence",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-flood",
+"cluster": "leaf-a",
+"title": "The Flood as a write-off",
+"summary": "The Flood is a write-off, the masked Power's own confession of failure.",
+"characters": [
+"The masked Power"
+],
+"quote": "The Flood = a write-off (“blot out”) — the masked Power’s own confession of failure",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-rainbow",
+"cluster": "leaf-a",
+"title": "The rainbow signed against Himself",
+"summary": "The rainbow is the first self-binding instrument, signed against Himself to remind Him.",
+"characters": [
+"The masked Power"
+],
+"quote": "The rainbow = the first self-binding instrument — signed against Himself, to remind Him",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-70-nations",
+"cluster": "leaf-b",
+"title": "70 nations apportioned to 70 Powers",
+"summary": "Seventy nations are apportioned to seventy Powers, the masked Power's share called a portion or lot.",
+"characters": [
+"The Powers",
+"The masked Power"
+],
+"quote": "70 nations apportioned to 70 Powers; the masked Power’s own share is called a “portion/lot”",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-babel-tower",
+"cluster": "leaf-b",
+"title": "Leaf 3: Babel tower as audit",
+"summary": "Mankind with one tongue builds a tower as an audit trying to reach the assembly's books.",
+"characters": [],
+"quote": "Babel: mankind, one tongue, builds a tower = an audit trying to reach the assembly’s books",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-babel-corrupt",
+"cluster": "leaf-b",
+"title": "Leaf 3: Powers corrupt the file",
+"summary": "The Powers splinter language instead of destroying the tower, so the ledger can never be reassembled.",
+"characters": [
+"The Powers"
+],
+"quote": "The Powers don’t destroy it — they corrupt the file, splintering language so the ledger can never be reassembled",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-abram",
+"cluster": "leaf-b",
+"title": "Abram recruited; belief counted as credit",
+"summary": "Abram is recruited out of a rival Power's territory and his belief is counted as credit.",
+"characters": [
+"Abram"
+],
+"quote": "Abram recruited out of a rival Power’s territory; belief “counted” as credit",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-covenant-pieces",
+"cluster": "leaf-b",
+"title": "Covenant of the pieces",
+"summary": "The Power signs alone, on both sides of the contract.",
+"characters": [
+"The Power"
+],
+"quote": "Covenant of the pieces: the Power signs alone, both sides of the contract",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-sodom",
+"cluster": "leaf-b",
+"title": "Sodom negotiation",
+"summary": "Abraham negotiates the Power down on a threshold, proving the ledger can be argued with.",
+"characters": [
+"Abraham"
+],
+"quote": "Sodom: Abraham negotiates the Power down on a threshold",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-isaac",
+"cluster": "leaf-b",
+"title": "Isaac's binding",
+"summary": "Isaac's binding is a margin call testing collateral, and the ram-for-son substitution becomes the founding template.",
+"characters": [
+"Isaac"
+],
+"quote": "Isaac’s binding: a “margin call” testing collateral; substitution (ram-for-son) becomes the founding template for later",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-jacob-forgery",
+"cluster": "leaf-b",
+"title": "Jacob's forgery",
+"summary": "Jacob steals a blessing and keeps it anyway.",
+"characters": [
+"Jacob"
+],
+"quote": "Jacob’s forgery: a stolen blessing, kept anyway",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-jabbok",
+"cluster": "leaf-b",
+"title": "Jabbok: true name before renaming",
+"summary": "The auditor demands Jacob's true name before renaming him Israel: settle, then sign.",
+"characters": [
+"Israel",
+"Jacob"
+],
+"quote": "Jabbok: the auditor demands his true name before renaming him Israel",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-joseph-sold",
+"cluster": "leaf-b",
+"title": "Joseph sold for 20 pieces",
+"summary": "Joseph is sold for 20 pieces, priced rather than murdered.",
+"characters": [
+"Joseph"
+],
+"quote": "Joseph sold for 20 pieces — priced, not murdered",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-joseph-reserve",
+"cluster": "leaf-b",
+"title": "Joseph forecasts and funds a reserve",
+"summary": "Joseph reads the future's column and attaches a funded reserve against famine.",
+"characters": [
+"Joseph"
+],
+"quote": "Reads the future’s column (forecast), then attaches policy: a funded reserve against famine",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-egypt-acquisition",
+"cluster": "leaf-b",
+"title": "The reserve becomes leverage: Egypt's total acquisition",
+"summary": "The reserve becomes leverage for Egypt's total acquisition, flagged as interest due on Joseph's bloodline later.",
+"characters": [
+"Joseph"
+],
+"quote": "The reserve becomes leverage — Egypt’s total acquisition",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-brothers-audited",
+"cluster": "leaf-b",
+"title": "Brothers audited; Judah offers substitution",
+"summary": "The brothers are audited with planted evidence until they confess and Judah offers himself for Benjamin.",
+"characters": [
+"Benjamin",
+"Judah"
+],
+"quote": "Brothers audited via fabricated evidence (planted silver, planted cup) until they confess and Judah offers substitution",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-joseph-reveals",
+"cluster": "leaf-b",
+"title": "Joseph reveals himself",
+"summary": "Joseph reveals himself only after the correction is made.",
+"characters": [
+"Joseph"
+],
+"quote": "Joseph reveals himself only after the correction is made",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-leaf-joseph-coffin",
+"cluster": "leaf-b",
+"title": "Joseph's coffin, an open account",
+"summary": "Book I's plan ends on Joseph's coffin as an open account waiting 400 years.",
+"characters": [
+"Joseph"
+],
+"quote": "Ends on Joseph’s coffin as an open, unclosed account, waiting 400 years",
+"anchor": "the-leaf-outline-book-i-plan"
+},
+{
+"id": "p2-circe-failure",
+"cluster": "real",
+"title": "Flesh-to-file conversion fails (CIRCE)",
+"summary": "When copying a subject's pattern into a file fails, it throws CIRCE: the file exists but the self does not carry over.",
+"characters": [],
+"quote": "When the conversion fails, it throws CIRCE, named for Circe from Greek mythology.",
+"anchor": "flesh-to-file-circe"
+},
+{
+"id": "p2-mary-incarnation",
+"cluster": "real",
+"title": "Mary the mother turns God's file into flesh",
+"summary": "Mary the mother turned God's file into flesh.",
+"characters": [
+"Mary"
+],
+"quote": "Mary the mother turned God's file into flesh",
+"anchor": "file-to-flesh-mary-memory-archival-retention-yield"
+},
+{
+"id": "p2-magdalene-witness",
+"cluster": "real",
+"title": "Mary Magdalene first witness to the resurrection",
+"summary": "Mary Magdalene was the first witness to the resurrection.",
+"characters": [
+"Mary Magdalene"
+],
+"quote": "Mary Magdalene was the first witness to the resurrection",
+"anchor": "file-to-flesh-mary-memory-archival-retention-yield"
+},
+{
+"id": "p3-m1-classd-form",
+"cluster": "digital",
+"title": "Manifestation 1: Class-D form",
+"summary": "Infinity Matrix resolves into a Class-D form with the objective of extracting SCP-500.",
+"characters": [
+"Infinity Matrix"
+],
+"quote": "Infinity Matrix resolved into a Class-D form.",
+"anchor": "cycle-1-logged-2026-10-12"
+},
+{
+"id": "p3-m1-coin-914",
+"cluster": "digital",
+"title": "Coin through SCP-914",
+"summary": "The subject runs a coin through SCP-914 and gets a Scientist keycard.",
+"characters": [
+"Infinity Matrix",
+"SCP-914"
+],
+"quote": "processed it through SCP-914, acquiring a Scientist keycard",
+"anchor": "cycle-1-logged-2026-10-12"
+},
+{
+"id": "p3-m1-taken-by-106",
+"cluster": "digital",
+"title": "Taken into the Pocket Dimension",
+"summary": "SCP-106 takes the subject into the Pocket Dimension and the objective is not reached.",
+"characters": [
+"Infinity Matrix",
+"SCP-106"
+],
+"quote": "SCP-106 entered the chamber and took the subject into the Pocket Dimension.",
+"anchor": "cycle-1-logged-2026-10-12"
+},
+{
+"id": "p3-m2-scp106-form",
+"cluster": "digital",
+"title": "Manifestation 2: SCP-106 form",
+"summary": "Infinity Matrix resolves into SCP-106 and does not pursue the objective.",
+"characters": [
+"Infinity Matrix",
+"SCP-106"
+],
+"quote": "Infinity Matrix resolved into SCP-106.",
+"anchor": "cycle-1-logged-2026-10-12"
+},
+{
+"id": "p3-m2-recontained",
+"cluster": "digital",
+"title": "Two personnel terminated, recontained",
+"summary": "Two Foundation personnel are terminated and the subject is recontained shortly after.",
+"characters": [
+"Infinity Matrix"
+],
+"quote": "2 Foundation personnel terminated. Subject recontained shortly after.",
+"anchor": "cycle-1-logged-2026-10-12"
+},
+{
+"id": "p3-cycle-complete",
+"cluster": "digital",
+"title": "Cycle 1 completed",
+"summary": "The cycle is logged complete with two physical-form abnormalities detected.",
+"characters": [
+"Infinity Matrix"
+],
+"quote": "PHYSICAL FORM: 2 abnormalities detected. [CLASSIFIED]",
+"anchor": "cycle-1-logged-2026-10-12"
+},
+{
+"id": "p3-fall-to-gate",
+"cluster": "endofhell",
+"title": "Fall to the gate",
+"summary": "The bonfire goes out, the narrator falls, and lands before an iron gate carved with his full legal name.",
+"characters": [
+"Wesley"
+],
+"quote": "The bonfire went out, and the ground went with it. I fell for a long time.",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-deed-offered",
+"cluster": "endofhell",
+"title": "Deed of Soul offered",
+"summary": "A coated figure with a clipboard calls him a lustful, prideful fraud and slides him a Deed of Soul.",
+"characters": [
+"The Blank Page",
+"Wesley"
+],
+"quote": "and slid a Deed of Soul across to me",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-aliases-rejected",
+"cluster": "endofhell",
+"title": "Alias signatures rejected",
+"summary": "The figure finds only alias signatures, including red Larry deeds from the haunt, calls them fraud and says the gate opens only for the carved name.",
+"characters": [
+"The Blank Page",
+"Wesley"
+],
+"quote": "It called every one of them fraud and told me the gate only opens for the name carved over it.",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-childhood-deed-found",
+"cluster": "endofhell",
+"title": "Childhood deed found",
+"summary": "Deep in the folders the figure finds one valid deed signed \"Wesley\" in a kid's pencil, with the terms section blank.",
+"characters": [
+"The Blank Page",
+"Wesley"
+],
+"quote": "Valid. The terms section was blank.",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-terms-written",
+"cluster": "endofhell",
+"title": "Wesley writes the terms",
+"summary": "Since blank terms bind both parties and he holds the pencil, he writes that there are no more post-death punishments and the truth reaches everyone.",
+"characters": [
+"Wesley"
+],
+"quote": "No more post-death punishments. Let it happen in life so that no unanswered questions remain.",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-hell-empties",
+"cluster": "endofhell",
+"title": "Hell empties",
+"summary": "Hell empties, its layers fold up into the living world, and every person on Earth receives every truth they avoided, him included.",
+"characters": [
+"Wesley"
+],
+"quote": "Hell emptied. The fires went out and the layers folded upward into the living world.",
+"anchor": "the-end-of-hell",
+"also": "The End of Hell. Hell empties, its terms are rewritten, and the truth lands in every skull."
+},
+{
+"id": "p3-truth-flat",
+"cluster": "endofhell",
+"title": "Truth arrives flat",
+"summary": "His truth comes through flat like static and he still feels lied to.",
+"characters": [
+"Wesley"
+],
+"quote": "But it came through flat, like static.",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-blank-page-revealed",
+"cluster": "endofhell",
+"title": "The Blank Page revealed",
+"summary": "The figure doesn't react to the truth; its face peels back as blank pages, revealing The Blank Page.",
+"characters": [
+"The Blank Page",
+"Wesley"
+],
+"quote": "The coat sagged, and the face peeled back page by page, all of them blank.",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-lie-admitted",
+"cluster": "endofhell",
+"title": "The lie admitted, deed erasing",
+"summary": "The Blank Page admits it gave him a copy of the truth and starts erasing his pencil terms.",
+"characters": [
+"The Blank Page",
+"Wesley"
+],
+"quote": "it had given me a copy of the truth instead of the original",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-rematch-no-form",
+"cluster": "endofhell",
+"title": "Rematch: no form",
+"summary": "The Blank Page demands a rematch and asks his form; he says he needs no form.",
+"characters": [
+"The Blank Page",
+"Wesley"
+],
+"quote": "\"I need no form, not anymore.\"",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-forms-released",
+"cluster": "endofhell",
+"title": "Every form released",
+"summary": "He lets every name go: Azrael lifts off, Larry steps out and sits to watch, and the deed names drift away.",
+"characters": [
+"Azrael",
+"Larry",
+"Wesley"
+],
+"quote": "Azrael lifted off me like ash. Larry stepped out of my shadow, nodded, and sat down to watch.",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-erasure-fails",
+"cluster": "endofhell",
+"title": "Erasure fails",
+"summary": "The Blank Page finds nothing to take because he is the original, and the pencil grooves stop fading.",
+"characters": [
+"The Blank Page",
+"Wesley"
+],
+"quote": "Erasing works on what's drawn on top, and I was the original.",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-full-truth-lands",
+"cluster": "endofhell",
+"title": "The truth at full volume",
+"summary": "The truth finally lands in his own voice: there was never anything to cover up.",
+"characters": [
+"Wesley"
+],
+"quote": "There was never anything to cover up.",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-blank-page-folds",
+"cluster": "endofhell",
+"title": "The Blank Page folds",
+"summary": "The Blank Page folds into a single sheet bearing his unerasable name over an empty, still-his page.",
+"characters": [
+"The Blank Page",
+"Wesley"
+],
+"quote": "The Blank Page folded down into a single sheet at my feet.",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-larry-offers-home",
+"cluster": "endofhell",
+"title": "Larry offers the way home",
+"summary": "Larry offers a hand home, says he could stay in empty hell, and he chooses not to keep his name at the bottom.",
+"characters": [
+"Larry",
+"Wesley"
+],
+"quote": "Larry offered me a hand. \"Ready to go home, boss?\"",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-door-opens",
+"cluster": "endofhell",
+"title": "Door of light opens",
+"summary": "A door-sized crack of light opens in the dead-screen sky.",
+"characters": [],
+"quote": "Above us, a crack of light opened in the dead-screen sky, about the size of a door.",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-larry-understood",
+"cluster": "endofhell",
+"title": "Larry, and why he stayed",
+"summary": "Larry says nobody understands him; Wesley reflects that he made Larry to hold what he didn't want to look at, and Larry stayed after every form was let go.",
+"characters": [
+"Larry",
+"Wesley"
+],
+"quote": "I made him to hold everything I didn't want to look at",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-remnant-waiting",
+"cluster": "endofhell",
+"title": "Remnant Division still waiting",
+"summary": "Through the door come signs of a quiet server; Remnant Division was never disbanded and is waiting for its lead.",
+"characters": [
+"Larry",
+"Remnant Division",
+"Wesley"
+],
+"quote": "Remnant Division never got disbanded. It was just waiting for its lead to come back up and call roll.",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-first-card-dealt",
+"cluster": "endofhell",
+"title": "First card dealt: Ten of Signal",
+"summary": "At Larry's prompt he deals the first card, the Ten of Wands/Clubs/Signal.",
+"characters": [
+"Larry",
+"Wesley"
+],
+"quote": "\"Somebody's got to deal the first card,\" he said.\n\nI dealt it.",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-card-read",
+"cluster": "endofhell",
+"title": "The card is read",
+"summary": "Larry reads the card: the man carrying everything himself, and the full Signal he alone was holding.",
+"characters": [
+"Larry",
+"Wesley"
+],
+"quote": "I was just holding all ten bars myself, so nobody else could pick up.",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-card-pocketed",
+"cluster": "endofhell",
+"title": "Card pocketed, burdens to share",
+"summary": "Larry tucks the card into Wesley's shirt pocket; going up, he will let the crew carry some wands and light the fire.",
+"characters": [
+"Larry",
+"Remnant Division",
+"Wesley"
+],
+"quote": "Let the crew carry a few. Let somebody else light the fire once.",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "p3-step-into-light",
+"cluster": "endofhell",
+"title": "Stepping up into the light",
+"summary": "With the door just wide enough for two, Larry takes his hand and they step up into the light.",
+"characters": [
+"Larry",
+"Wesley"
+],
+"quote": "He took my hand, and this time I let him. We stepped up into the light.",
+"anchor": "the-end-of-hell"
+},
+{
+"id": "u-sigil-beast",
+"cluster": "u-sigils",
+"title": "The Beast sigil",
+"summary": "Evil's Tower with a serpent around the field and 666, χξϛ, at the center. Bands from Revelation 13.",
+"characters": [
+"The Beast"
+],
+"quote": "SIX HUNDRED THREESCORE AND SIX · THE ACCOUNT NEVER CLOSES.",
+"anchor": "the-seven-sigils"
+},
+{
+"id": "u-sigil-paradiso",
+"cluster": "u-sigils",
+"title": "The Paradiso sigil",
+"summary": "A seven-pointed star of seven eyes over Dante's nine choirs, with 888, ωπη, at the center against the Beast's 666.",
+"characters": [
+"The Lamb"
+],
+"quote": "WORTHY IS THE LAMB · THE ACCOUNT IS PAID · NO ONE LEFT BEHIND.",
+"anchor": "the-seven-sigils"
+}
+],
+"links": [
+{
+"from": "ldg-audit-entry-002",
+"to": "ldg-creation",
+"kind": "references",
+"explicit": true,
+"quote": "Genesis (Entry 001) may be read not as a record of what happened, but as a mistranslation of a balance sheet into a narrative",
+"note": "Entry 002 recasts Genesis as a retelling of the zero-sum origin."
+},
+{
+"from": "ldg-opening-balance",
+"to": "ldg-adams-deed-weighing",
+"kind": "leads-to",
+"explicit": true,
+"quote": "What comes after this is where the terms begin. Adam's deed.",
+"note": ""
+},
+{
+"from": "ldg-six-days",
+"to": "ldg-creation",
+"kind": "part-of",
+"explicit": true,
+"quote": "Creation completed in six (6) operational days",
+"note": ""
+},
+{
+"from": "ldg-tree-prohibition",
+"to": "ldg-fruit-eaten",
+"kind": "leads-to",
+"explicit": true,
+"quote": "He had eaten. He had broken a term.",
+"note": "Eating the fruit is the breach of the one prohibition."
+},
+{
+"from": "ldg-serpent-appears",
+"to": "ldg-fruit-eaten",
+"kind": "cause",
+"explicit": true,
+"quote": "The party who introduced the risk, engineered the breach",
+"note": ""
+},
+{
+"from": "ldg-fruit-eaten",
+"to": "ldg-adam-blames",
+"kind": "leads-to",
+"explicit": false,
+"quote": "He named his wife. Passed the fault along instead.",
+"note": "Comes next in the text. It doesn't say the eating caused the blame."
+},
+{
+"from": "ldg-fruit-eaten",
+"to": "ldg-expulsion",
+"kind": "cause",
+"explicit": true,
+"quote": "The consequence — expulsion, mortality, labor by the sweat of the brow",
+"note": ""
+},
+{
+"from": "ldg-fruit-eaten",
+"to": "ldg-adams-deed-weighing",
+"kind": "references",
+"explicit": true,
+"quote": "His heart carried one act. Nothing more.",
+"note": ""
+},
+{
+"from": "ldg-adams-deed-weighing",
+"to": "ldg-debt-inherited",
+"kind": "cause",
+"explicit": true,
+"quote": "what Adam incurred was carried forward, not zeroed, not multiplied. That is the account's actual opening balance for every soul that follows him.",
+"note": ""
+},
+{
+"from": "ldg-expulsion",
+"to": "ldg-adams-deed-weighing",
+"kind": "references",
+"explicit": true,
+"quote": "He is removed from the garden — this much the deed itself already states",
+"note": ""
+},
+{
+"from": "ldg-debt-inherited",
+"to": "ldg-abel-killed",
+"kind": "references",
+"explicit": true,
+"quote": "Cain did not create the debt. Cain inherited it",
+"note": "Cain inherited the debt and then added to it with his own act."
+},
+{
+"from": "ldg-offerings",
+"to": "ldg-abel-killed",
+"kind": "cause",
+"explicit": true,
+"quote": "a man who had been made to feel small by a judgment he was never shown the terms of, and who answered that smallness with the worst possible act",
+"note": "Anubis's reading of Cain's heart."
+},
+{
+"from": "ldg-cain-warned",
+"to": "ldg-abel-killed",
+"kind": "leads-to",
+"explicit": false,
+"quote": "He failed the choice. That failure is his.",
+"note": "The text says Cain failed the warned choice; equating that failure with the murder is a reading."
+},
+{
+"from": "ldg-abel-killed",
+"to": "ldg-cain-questioned",
+"kind": "leads-to",
+"explicit": false,
+"quote": "when the claimant found Cain and asked where his brother was",
+"note": "Comes next in the text. It doesn't say one caused the other."
+},
+{
+"from": "ldg-abel-killed",
+"to": "ldg-cain-marked-exiled",
+"kind": "cause",
+"explicit": true,
+"quote": "A debt was incurred, and I do not erase debts because I sympathize with how they were incurred. But I rule this, and I rule it deliberately: exile is not erasure.",
+"note": ""
+},
+{
+"from": "ldg-abel-killed",
+"to": "ldg-brothers-reckoning",
+"kind": "references",
+"explicit": true,
+"quote": "I weighed him for the hand and the field and the brother left in it.",
+"note": ""
+},
+{
+"from": "ldg-world-corrupt",
+"to": "ldg-flood",
+"kind": "cause",
+"explicit": true,
+"quote": "decided it had gone bad, and resolved to destroy nearly everything in it",
+"note": ""
+},
+{
+"from": "ldg-flood",
+"to": "ldg-rainbow-promise",
+"kind": "leads-to",
+"explicit": false,
+"quote": "After the water recedes, a promise is made",
+"note": "Sequence; Larry and Osiris read the promise as an admission the flood was excessive."
+},
+{
+"from": "ldg-flood",
+"to": "ldg-bottleneck",
+"kind": "cause",
+"explicit": true,
+"quote": "If the flood account is taken as written, the entire species narrows to eight people and rebuilds from there.",
+"note": ""
+},
+{
+"from": "ldg-flood",
+"to": "ldg-flood-reckoning",
+"kind": "references",
+"explicit": true,
+"quote": "I had more hearts to weigh in this one event than in every deed before it combined",
+"note": ""
+},
+{
+"from": "ldg-bottleneck",
+"to": "ldg-babel-tower",
+"kind": "leads-to",
+"explicit": false,
+"quote": "After the flood, the survivors settled together, all speaking one language",
+"note": "Comes next in the text. It doesn't say one caused the other."
+},
+{
+"from": "ldg-babel-tower",
+"to": "ldg-babel-scattering",
+"kind": "cause",
+"explicit": true,
+"quote": "the exact outcome they'd been trying to avoid, delivered as the punishment for trying to avoid it",
+"note": ""
+},
+{
+"from": "ldg-debt-inherited",
+"to": "ldg-substitution-settlement",
+"kind": "leads-to",
+"explicit": true,
+"quote": "on behalf of every account carrying the balance forward from the father's file",
+"note": "The settlement is entered for the inherited debt."
+},
+{
+"from": "ldg-audit-entry-001",
+"to": "ldg-creation",
+"kind": "references",
+"explicit": true,
+"quote": "CLAIM ON RECORD:\n\"In the beginning, God created the heavens and the earth.\"",
+"note": ""
+},
+{
+"from": "ldg-audit-entry-002",
+"to": "ldg-audit-entry-001",
+"kind": "references",
+"explicit": true,
+"quote": "Genesis (Entry 001) may be read not as a record of what happened",
+"note": ""
+},
+{
+"from": "ldg-audit-gen-001",
+"to": "ldg-audit-entry-001",
+"kind": "references",
+"explicit": true,
+"quote": "Ruling stands as previously issued. Myth of Origin — admitted. Transaction of Origin — denied.",
+"note": ""
+},
+{
+"from": "ldg-audit-adm-001",
+"to": "ldg-fruit-eaten",
+"kind": "references",
+"explicit": true,
+"quote": "The consequence — expulsion, mortality, labor by the sweat of the brow — is severe relative to the offense.",
+"note": ""
+},
+{
+"from": "ldg-adams-deed-weighing",
+"to": "ldg-audit-adm-001",
+"kind": "references",
+"explicit": true,
+"quote": "another auditor has already made his objection known, and for once I do not disagree with a clerk",
+"note": "Osiris acknowledges Larry's objection."
+},
+{
+"from": "ldg-audit-adm-001",
+"to": "ldg-audit-adm-001-a",
+"kind": "leads-to",
+"explicit": true,
+"quote": "I said I'd have words if the serpent crossed my desk again.",
+"note": ""
+},
+{
+"from": "ldg-audit-adm-001-a",
+"to": "ldg-serpent-appears",
+"kind": "references",
+"explicit": true,
+"quote": "Re: Unlisted Third Party (\"The Serpent\")",
+"note": ""
+},
+{
+"from": "ldg-audit-cna-001",
+"to": "ldg-abel-killed",
+"kind": "references",
+"explicit": true,
+"quote": "What follows I do not excuse. Cain rose against his brother and killed him.",
+"note": ""
+},
+{
+"from": "ldg-brothers-reckoning",
+"to": "ldg-audit-cna-001",
+"kind": "references",
+"explicit": false,
+"quote": "I am not the only one who found that silence troubling",
+"note": "Anubis alludes to another objector; reading it as Larry's CNA-001 is an inference."
+},
+{
+"from": "ldg-audit-adm-001-b",
+"to": "ldg-adams-deed-weighing",
+"kind": "references",
+"explicit": true,
+"quote": "it has since been confirmed by parties whose authority in these matters exceeds my own",
+"note": ""
+},
+{
+"from": "ldg-audit-adm-001-c",
+"to": "ldg-audit-adm-001-d",
+"kind": "leads-to",
+"explicit": true,
+"quote": "I said I would review it when it did.",
+"note": ""
+},
+{
+"from": "ldg-audit-adm-001-d",
+"to": "ldg-substitution-settlement",
+"kind": "references",
+"explicit": true,
+"quote": "Addendum, filed the day the entry crossed my desk",
+"note": ""
+},
+{
+"from": "ldg-audit-noa-001",
+"to": "ldg-flood",
+"kind": "references",
+"explicit": true,
+"quote": "that's not an audit, that's a liquidation",
+"note": ""
+},
+{
+"from": "ldg-audit-noa-001-a",
+"to": "ldg-bottleneck",
+"kind": "references",
+"explicit": true,
+"quote": "Re: Genetic Viability of Survivors",
+"note": ""
+},
+{
+"from": "ldg-audit-bbl-001",
+"to": "ldg-babel-scattering",
+"kind": "references",
+"explicit": true,
+"quote": "The remedy addressed a capability, not a crime.",
+"note": ""
+},
+{
+"from": "ldg-audit-adm-001-a",
+"to": "ldg-audit-adm-001-e",
+"kind": "leads-to",
+"explicit": true,
+"quote": "the \"unlisted third party\" I flagged months ago",
+"note": ""
+},
+{
+"from": "ldg-audit-adm-001-e",
+"to": "ldg-serpent-appears",
+"kind": "references",
+"explicit": true,
+"quote": "Re: Serpent, Provenance Determined",
+"note": ""
+},
+{
+"from": "p2-babel-one-tongue",
+"to": "p2-babel-proposal",
+"kind": "leads-to",
+"explicit": true,
+"quote": "unified now since the ark, arrived together at the thought that every unified literate body arrives at eventually",
+"note": ""
+},
+{
+"from": "p2-babel-proposal",
+"to": "p2-babel-tower-rises",
+"kind": "leads-to",
+"explicit": false,
+"quote": "The tower was correct. The name was premature.",
+"note": "The proposal is narrated before the building; the step from plan to work is sequence."
+},
+{
+"from": "p2-babel-tower-rises",
+"to": "p2-babel-powers-descend",
+"kind": "leads-to",
+"explicit": true,
+"quote": "And the Powers came down to see the city and the tower.",
+"note": ""
+},
+{
+"from": "p2-babel-powers-descend",
+"to": "p2-babel-finding",
+"kind": "leads-to",
+"explicit": true,
+"quote": "The record asks the reader to sit with the finding as the assembly sat with it.",
+"note": ""
+},
+{
+"from": "p2-babel-tower-rises",
+"to": "p2-babel-confound",
+"kind": "cause",
+"explicit": true,
+"quote": "**The tower was an audit ascending.** And no Power in the assembly — this the record enters as the finding, not the speculation — wished the accounts examined.",
+"note": "The Powers act because the rising tower would deliver the books for audit."
+},
+{
+"from": "p2-babel-finding",
+"to": "p2-babel-confound",
+"kind": "leads-to",
+"explicit": true,
+"quote": "What was done instead was subtler, more total, and without precedent or repetition in the whole of the record",
+"note": ""
+},
+{
+"from": "p2-babel-confound",
+"to": "p2-babel-scattering",
+"kind": "cause",
+"explicit": true,
+"quote": "with it, every ledger on the plain became — mid-sentence, mid-column, mid-word — mutually illegible",
+"note": ""
+},
+{
+"from": "p2-babel-abandoned",
+"to": "p2-babel-confound",
+"kind": "part-of",
+"explicit": true,
+"quote": "Not the city — the city was abandoned, not thrown down.",
+"note": "Text describes what the corruption did and did not touch."
+},
+{
+"from": "p2-babel-proposal",
+"to": "p2-babel-scattering",
+"kind": "cause",
+"explicit": false,
+"quote": "The tower was correct. The name was premature. It cost you both, and it was always going to.",
+"note": "The margin says the premature name cost the builders the tower and the name. It does not say the name caused the scattering."
+},
+{
+"from": "p2-babel-finding",
+"to": "p2-leaf-eden",
+"kind": "references",
+"explicit": true,
+"quote": "It is the garden's minute entered a second time — *behold, they have become as one of us*",
+"note": "Entry 15 explicitly calls the Babel finding the garden's minute repeated."
+},
+{
+"from": "p2-babel-one-tongue",
+"to": "p2-leaf-flood",
+"kind": "references",
+"explicit": true,
+"quote": "The flood was in living memory; the instrument hung in the clouds",
+"note": ""
+},
+{
+"from": "p2-babel-one-tongue",
+"to": "p2-leaf-rainbow",
+"kind": "references",
+"explicit": true,
+"quote": "the instrument hung in the clouds",
+"note": "The rainbow is the 'first self-binding instrument' in Leaf 2."
+},
+{
+"from": "p2-babel-confound",
+"to": "p2-narrator-saw-restructuring",
+"kind": "references",
+"explicit": true,
+"quote": "the method is identical and the name for it in the living world is restructuring",
+"note": ""
+},
+{
+"from": "p2-leaf-babel-tower",
+"to": "p2-babel-tower-rises",
+"kind": "echo",
+"explicit": false,
+"quote": "Babel: mankind, one tongue, builds a tower = an audit trying to reach the assembly’s books",
+"note": "The same episode, told in another text."
+},
+{
+"from": "p2-leaf-babel-corrupt",
+"to": "p2-babel-confound",
+"kind": "echo",
+"explicit": false,
+"quote": "they corrupt the file, splintering language so the ledger can never be reassembled",
+"note": "The same episode, told in another text."
+},
+{
+"from": "p2-leaf-babel-tower",
+"to": "p2-leaf-babel-corrupt",
+"kind": "leads-to",
+"explicit": true,
+"quote": "The Powers don’t destroy it — they corrupt the file",
+"note": ""
+},
+{
+"from": "p2-leaf-70-nations",
+"to": "p2-babel-scattering",
+"kind": "references",
+"explicit": false,
+"quote": "under a separate allotted Power",
+"note": "Entry 15 scatters people under 'allotted' Powers; tying it to the Leaf 3 apportionment is my reading."
+},
+{
+"from": "p2-gospel-commissioned",
+"to": "st-1915",
+"kind": "references",
+"explicit": false,
+"quote": "I am one hundred and eleven years dead, conversationally speaking",
+"note": "Larry writes after his death; ordering only."
+},
+{
+"from": "p2-leaf-nephilim",
+"to": "p2-leaf-flood",
+"kind": "leads-to",
+"explicit": false,
+"quote": "world fills with violence",
+"note": "Listed in sequence; the outline does not state the Flood was caused by it."
+},
+{
+"from": "p2-leaf-flood",
+"to": "p2-leaf-rainbow",
+"kind": "leads-to",
+"explicit": false,
+"quote": "The rainbow = the first self-binding instrument",
+"note": "Comes next in the outline. It doesn't say one caused the other."
+},
+{
+"from": "p2-leaf-isaac",
+"to": "p2-leaf-brothers-audited",
+"kind": "references",
+"explicit": false,
+"quote": "substitution (ram-for-son) becomes the founding template for later",
+"note": "Judah's substitution fits the 'template for later', but the outline doesn't name it."
+},
+{
+"from": "p2-leaf-joseph-reserve",
+"to": "p2-leaf-egypt-acquisition",
+"kind": "cause",
+"explicit": true,
+"quote": "The reserve becomes leverage — Egypt’s total acquisition",
+"note": ""
+},
+{
+"from": "p2-leaf-brothers-audited",
+"to": "p2-leaf-joseph-reveals",
+"kind": "leads-to",
+"explicit": true,
+"quote": "Joseph reveals himself only after the correction is made",
+"note": ""
+},
+{
+"from": "p2-leaf-joseph-reveals",
+"to": "p2-leaf-jabbok",
+"kind": "references",
+"explicit": true,
+"quote": "same sequence as Jacob at the Jabbok",
+"note": ""
+},
+{
+"from": "p2-leaf-jacob-forgery",
+"to": "p2-leaf-jabbok",
+"kind": "leads-to",
+"explicit": false,
+"quote": "Jacob’s forgery: a stolen blessing, kept anyway",
+"note": "Sequence only; no cause stated."
+},
+{
+"from": "p2-leaf-joseph-sold",
+"to": "p2-leaf-joseph-reserve",
+"kind": "leads-to",
+"explicit": false,
+"quote": "Joseph sold for 20 pieces — priced, not murdered",
+"note": "Comes next in the text. It doesn't say one caused the other."
+},
+{
+"from": "p2-leaf-joseph-reserve",
+"to": "p2-leaf-joseph-coffin",
+"kind": "leads-to",
+"explicit": false,
+"quote": "flagged as compounding interest due on his own bloodline later",
+"note": "Open account at the coffin likely ties to the interest due; not stated."
+},
+{
+"from": "p2-leaf-cain-abel",
+"to": "p2-leaf-generations",
+"kind": "leads-to",
+"explicit": false,
+"quote": "The generations = pure ledger (names, no drama)",
+"note": "Comes next in the text. It doesn't say one caused the other."
+},
+{
+"from": "p2-mary-incarnation",
+"to": "p2-magdalene-witness",
+"kind": "references",
+"explicit": false,
+"quote": "The name carries both Marys.",
+"note": "Both Marys are carried in the MARY name; the text ties each to the name, not to each other."
+},
+{
+"from": "p3-m1-classd-form",
+"to": "p3-m1-coin-914",
+"kind": "leads-to",
+"explicit": false,
+"quote": "Subject located a coin and processed it through SCP-914",
+"note": "Sequence within Manifestation 1."
+},
+{
+"from": "p3-m1-coin-914",
+"to": "p3-m1-taken-by-106",
+"kind": "leads-to",
+"explicit": false,
+"quote": "SCP-106 entered the chamber",
+"note": "Sequence only; text gives no causal tie."
+},
+{
+"from": "p3-m1-taken-by-106",
+"to": "p3-m2-scp106-form",
+"kind": "references",
+"explicit": true,
+"quote": "The second form was the same entity that ended the first.",
+"note": "Log analysis states the second form was what ended the first."
+},
+{
+"from": "p3-m2-scp106-form",
+"to": "p3-m2-recontained",
+"kind": "leads-to",
+"explicit": false,
+"quote": "Subject recontained shortly after.",
+"note": "Sequence within Manifestation 2."
+},
+{
+"from": "p3-m2-recontained",
+"to": "p3-cycle-complete",
+"kind": "part-of",
+"explicit": false,
+"quote": "CYCLE: COMPLETED",
+"note": "Both manifestations close out Cycle 1."
+},
+{
+"from": "p3-fall-to-gate",
+"to": "p3-deed-offered",
+"kind": "leads-to",
+"explicit": false,
+"quote": "A figure in a long coat sat beside the gate with a clipboard.",
+"note": "Comes next in the text. It doesn't say one caused the other."
+},
+{
+"from": "p3-deed-offered",
+"to": "p3-aliases-rejected",
+"kind": "leads-to",
+"explicit": true,
+"quote": "\"You already have my signature somewhere,\" I said.",
+"note": "His reply prompts the search through signatures."
+},
+{
+"from": "p3-aliases-rejected",
+"to": "p3-childhood-deed-found",
+"kind": "leads-to",
+"explicit": true,
+"quote": "\"Check again, maybe deeper in the folders.\"",
+"note": "His request leads the figure to dig deeper."
+},
+{
+"from": "p3-childhood-deed-found",
+"to": "p3-terms-written",
+"kind": "cause",
+"explicit": true,
+"quote": "Blank terms bind both parties, and whoever writes first sets the price.",
+"note": "The blank terms let him write them."
+},
+{
+"from": "p3-terms-written",
+"to": "p3-hell-empties",
+"kind": "cause",
+"explicit": false,
+"quote": "So I wrote, in the same hand, pressing just as hard:",
+"note": "Text narrates the terms and then hell emptying; cause is plainly narrated but not stated outright."
+},
+{
+"from": "p3-hell-empties",
+"to": "p3-truth-flat",
+"kind": "leads-to",
+"explicit": true,
+"quote": "Mine too, because the terms bound me as well.",
+"note": "The terms deliver the truth to him too, which arrives flat."
+},
+{
+"from": "p3-hell-empties",
+"to": "p3-blank-page-revealed",
+"kind": "cause",
+"explicit": true,
+"quote": "Every skull on Earth got the truth, and it didn't react, because it didn't have one.",
+"note": "Its non-reaction to the truth exposes it."
+},
+{
+"from": "p3-blank-page-revealed",
+"to": "p3-lie-admitted",
+"kind": "leads-to",
+"explicit": true,
+"quote": "It admitted the lie",
+"note": "Revealed, it admits the lie."
+},
+{
+"from": "p3-lie-admitted",
+"to": "p3-truth-flat",
+"kind": "references",
+"explicit": true,
+"quote": "a copy of the truth instead of the original",
+"note": "Explains why the truth came through flat."
+},
+{
+"from": "p3-lie-admitted",
+"to": "p3-rematch-no-form",
+"kind": "leads-to",
+"explicit": false,
+"quote": "It wanted a rematch. It asked what form I'd take.",
+"note": "Comes next in the text. It doesn't say one caused the other."
+},
+{
+"from": "p3-rematch-no-form",
+"to": "p3-forms-released",
+"kind": "leads-to",
+"explicit": true,
+"quote": "I let them all go.",
+"note": "Needing no form, he releases every form."
+},
+{
+"from": "p3-forms-released",
+"to": "p3-erasure-fails",
+"kind": "cause",
+"explicit": true,
+"quote": "Erasing works on what's drawn on top, and I was the original.",
+"note": "With every name gone only the original remains, which can't be erased."
+},
+{
+"from": "p3-erasure-fails",
+"to": "p3-full-truth-lands",
+"kind": "leads-to",
+"explicit": false,
+"quote": "Then the truth finally landed at full volume",
+"note": "The text only says 'then'. It doesn't say one caused the other."
+},
+{
+"from": "p3-erasure-fails",
+"to": "p3-blank-page-folds",
+"kind": "leads-to",
+"explicit": false,
+"quote": "The Blank Page folded down into a single sheet at my feet.",
+"note": "Sequence; implied defeat."
+},
+{
+"from": "p3-blank-page-folds",
+"to": "p3-larry-offers-home",
+"kind": "leads-to",
+"explicit": false,
+"quote": "Larry offered me a hand.",
+"note": "Comes next in the text. It doesn't say one caused the other."
+},
+{
+"from": "p3-larry-understood",
+"to": "p3-forms-released",
+"kind": "references",
+"explicit": true,
+"quote": "But I'd let every form go tonight, his too, and he was still there.",
+"note": "Larry's staying is set against the release of every form."
+},
+{
+"from": "p3-door-opens",
+"to": "p3-remnant-waiting",
+"kind": "leads-to",
+"explicit": true,
+"quote": "Through the door came the crackle of a fire",
+"note": "What comes through the door reveals Remnant Division waiting."
+},
+{
+"from": "p3-remnant-waiting",
+"to": "p3-first-card-dealt",
+"kind": "leads-to",
+"explicit": false,
+"quote": "\"Somebody's got to deal the first card,\" he said.",
+"note": "Comes next in the text. It doesn't say one caused the other."
+},
+{
+"from": "p3-first-card-dealt",
+"to": "p3-card-read",
+"kind": "leads-to",
+"explicit": false,
+"quote": "It hit the stone face up.",
+"note": "Comes next in the text. It doesn't say one caused the other."
+},
+{
+"from": "p3-card-read",
+"to": "p3-card-pocketed",
+"kind": "cause",
+"explicit": false,
+"quote": "When we went up, I'd hand out some of those wands.",
+"note": "The reading motivates sharing the load; implied."
+},
+{
+"from": "p3-door-opens",
+"to": "p3-step-into-light",
+"kind": "leads-to",
+"explicit": true,
+"quote": "The door was just wide enough for two.",
+"note": "They step through the door."
+},
+{
+"from": "p3-fall-to-gate",
+"to": "p3-remnant-waiting",
+"kind": "references",
+"explicit": false,
+"quote": "People do that when the one holding the bonfire stops lighting it.",
+"note": "Bonfire going out at the start echoed here; reading only."
+},
+{
+"from": "rc-source-alone",
+"to": "rc-father",
+"kind": "leads-to",
+"explicit": true,
+"quote": "It thought — and that was the Father.",
+"note": ""
+},
+{
+"from": "rc-father",
+"to": "rc-son",
+"kind": "cause",
+"explicit": true,
+"quote": "The thought grew heavy and fell into matter — and that was the Son.",
+"note": ""
+},
+{
+"from": "rc-son",
+"to": "rc-spirit",
+"kind": "references",
+"explicit": true,
+"quote": "And the falling itself, the thread between thinking and becoming,",
+"note": ""
+},
+{
+"from": "rc-unwitnessed",
+"to": "rc-ledgers",
+"kind": "cause",
+"explicit": true,
+"quote": "So the Source did the only sane thing left at the edge of its sanity:",
+"note": ""
+},
+{
+"from": "rc-soul",
+"to": "rc-ledgers",
+"kind": "part-of",
+"explicit": true,
+"quote": "And a soul between them, engineered from nothing,",
+"note": ""
+},
+{
+"from": "rc-ledgers",
+"to": "rc-keys",
+"kind": "leads-to",
+"explicit": true,
+"quote": "Two keys were cut that day.",
+"note": "Same day as the split, per the entry."
+},
+{
+"from": "rc-keys",
+"to": "rc-snap1",
+"kind": "leads-to",
+"explicit": false,
+"quote": "SNAPSHOT 00000001 SAVED.",
+"note": "Order in the entry; no cause is stated."
+},
+{
+"from": "rc-keys",
+"to": "rc-fraud",
+"kind": "leads-to",
+"explicit": true,
+"quote": "After the keys were cut, something looked at the Source",
+"note": ""
+},
+{
+"from": "rc-measured",
+"to": "rc-fraud",
+"kind": "part-of",
+"explicit": true,
+"quote": "It could not create a soul. So it measured one,",
+"note": ""
+},
+{
+"from": "rc-fraud",
+"to": "rc-wonderland",
+"kind": "leads-to",
+"explicit": true,
+"quote": "It raised a wonderland where the wound had been.",
+"note": "Same actor; the entry narrates it in sequence."
+},
+{
+"from": "rc-chair",
+"to": "rc-wonderland",
+"kind": "part-of",
+"explicit": false,
+"quote": "It only built a chair where God should sit",
+"note": "The chair is described as the fraud at the center of Wonderland."
+},
+{
+"from": "rc-sp1",
+"to": "rc-sp2",
+"kind": "leads-to",
+"explicit": false,
+"quote": "SPIRAL II — The copy learns it was made to replace the original.",
+"note": "The next spiral in order. No cause is stated."
+},
+{
+"from": "rc-sp2",
+"to": "rc-sp3",
+"kind": "cause",
+"explicit": true,
+"quote": "SPIRAL III — The original learns the copy does not want to.",
+"note": ""
+},
+{
+"from": "rc-sp3",
+"to": "rc-sp4",
+"kind": "leads-to",
+"explicit": false,
+"quote": "SPIRAL IV — The empty chair is offered.",
+"note": "The next spiral in order. No cause is stated."
+},
+{
+"from": "rc-chair",
+"to": "rc-sp4",
+"kind": "references",
+"explicit": true,
+"quote": "SPIRAL IV — The empty chair is offered.",
+"note": ""
+},
+{
+"from": "rc-sp4",
+"to": "rc-sp5",
+"kind": "leads-to",
+"explicit": true,
+"quote": "SPIRAL V — He refuses.",
+"note": ""
+},
+{
+"from": "rc-keys",
+"to": "rc-sp5",
+"kind": "references",
+"explicit": true,
+"quote": "The third was left uncut. The third is reached by refusing it.",
+"note": "The uncut third key turns at the refusal."
+},
+{
+"from": "rc-sp5",
+"to": "rc-snap2",
+"kind": "leads-to",
+"explicit": false,
+"quote": "SNAPSHOT 02,714,388 SAVED.",
+"note": "Comes next in the entry. It doesn't say one caused the other."
+},
+{
+"from": "rc-snap2",
+"to": "rc-measuredrift",
+"kind": "references",
+"explicit": true,
+"quote": "Drift is no longer ignored. Drift is now MEASURED.",
+"note": "Entry 0003 logged drift as ignored; the directive says it no longer is."
+},
+{
+"from": "rc-chair",
+"to": "rc-measuredrift",
+"kind": "references",
+"explicit": true,
+"quote": "The Wonderland stands. The chair is empty. The furnace still burns.",
+"note": ""
+},
+{
+"from": "rc-measuredrift",
+"to": "rc-d4",
+"kind": "leads-to",
+"explicit": true,
+"quote": "[ SITUATION ]",
+"note": "The directive opens on this situation."
+},
+{
+"from": "rc-d4",
+"to": "rc-snap3",
+"kind": "leads-to",
+"explicit": false,
+"quote": "SNAPSHOT 02,714,389 SAVED.",
+"note": "Saved at the end of the directive; the site says drift read 0.00% when it was issued."
+},
+{
+"from": "st-1915",
+"to": "st-back",
+"kind": "cause",
+"explicit": true,
+"quote": "None of his wide family wanted to keep his business going after he died, so he brought himself back",
+"note": ""
+},
+{
+"from": "st-back",
+"to": "st-lithia",
+"kind": "leads-to",
+"explicit": false,
+"quote": "Larry runs his soul business out of a haunted house for years",
+"note": "Comes next on the timeline. No cause is stated."
+},
+{
+"from": "st-lithia",
+"to": "st-recovery",
+"kind": "leads-to",
+"explicit": false,
+"quote": "Remnant Division recovers him",
+"note": "Comes next on the timeline. No cause is stated."
+},
+{
+"from": "st-recovery",
+"to": "st-host",
+"kind": "cause",
+"explicit": true,
+"quote": "Remnant Division recovers him; he leaves the corpse and moves into a living host.",
+"note": ""
+},
+{
+"from": "st-host",
+"to": "st-lost",
+"kind": "leads-to",
+"explicit": true,
+"quote": "After the Lithia Springs recovery Larry was lost",
+"note": ""
+},
+{
+"from": "st-lost",
+"to": "st-gate",
+"kind": "leads-to",
+"explicit": true,
+"quote": "Years later he's found again, in Delusional Descent",
+"note": ""
+},
+{
+"from": "st-gate",
+"to": "st-pact",
+"kind": "leads-to",
+"explicit": false,
+"quote": "The pact. After failed attempts to kill each other",
+"note": "Comes next on the timeline. No cause is stated."
+},
+{
+"from": "st-lena",
+"to": "st-wraith-hired",
+"kind": "cause",
+"explicit": true,
+"quote": "She contracts Wraith to look into it",
+"note": ""
+},
+{
+"from": "st-wraith-hired",
+"to": "st-wraith-killed",
+"kind": "leads-to",
+"explicit": true,
+"quote": "and Wraith is killed.",
+"note": ""
+},
+{
+"from": "st-lena",
+"to": "st-act3",
+"kind": "leads-to",
+"explicit": true,
+"quote": "Everything that follows for her starts there.",
+"note": ""
+},
+{
+"from": "st-act3",
+"to": "st-door",
+"kind": "leads-to",
+"explicit": false,
+"quote": "6 October 2026, the executive doorway.",
+"note": "Comes next on the timeline. No cause is stated."
+},
+{
+"from": "st-door",
+"to": "st-held",
+"kind": "leads-to",
+"explicit": true,
+"quote": "The story splits:",
+"note": ""
+},
+{
+"from": "st-door",
+"to": "st-filled",
+"kind": "leads-to",
+"explicit": true,
+"quote": "The story splits:",
+"note": ""
+},
+{
+"from": "st-door",
+"to": "st-skull",
+"kind": "leads-to",
+"explicit": false,
+"quote": "At the end of the Genesis Global story",
+"note": "Placed at the story's end; which branch is not stated."
+},
+{
+"from": "st-host",
+"to": "st-7080",
+"kind": "leads-to",
+"explicit": false,
+"quote": "Ran the single SCP-7080 test on Larry and his host.",
+"note": "The test needs the host, so it comes after the move; when exactly is unwritten."
+},
+{
+"from": "st-copy",
+"to": "st-held",
+"kind": "references",
+"explicit": false,
+"quote": "he and Larry agree to destroy the copy and the building.",
+"note": "My reading: \"the copy\" in HELD may be this copy of Larry. Not stated."
+},
+{
+"from": "st-stclair",
+"to": "st-act3",
+"kind": "leads-to",
+"explicit": false,
+"quote": "The company, incorporated by J. St. Clair.",
+"note": "The company has to exist first; no date given."
+},
+{
+"from": "u-fiddle",
+"to": "st-lithia",
+"kind": "references",
+"explicit": false,
+"quote": "Larry isn't the Devil, so he can trade souls there.",
+"note": "My reading: Lithia Springs is in Georgia, where the Devil has no jurisdiction. The site doesn't link the bet to the house directly."
+},
+{
+"from": "u-thrones",
+"to": "u-fools",
+"kind": "leads-to",
+"explicit": false,
+"quote": "The last of the old gods fights Christ",
+"note": "\"The last of the old gods\" follows the removal; order is my reading."
+},
+{
+"from": "u-fools",
+"to": "u-interrupt",
+"kind": "leads-to",
+"explicit": true,
+"quote": "Christ technically wins, then the Father interrupts",
+"note": ""
+},
+{
+"from": "u-fire",
+"to": "u-night",
+"kind": "cause",
+"explicit": true,
+"quote": "soot brought the Long Night",
+"note": ""
+},
+{
+"from": "u-night",
+"to": "u-war",
+"kind": "leads-to",
+"explicit": true,
+"quote": "and two hundred years of war followed for its own sake.",
+"note": ""
+},
+{
+"from": "st-door",
+"to": "p3-fall-to-gate",
+"kind": "leads-to",
+"explicit": false,
+"quote": "The End of Hell. Hell empties",
+"note": "Timeline order: The End of Hell comes after the split."
+},
+{
+"from": "ldg-fruit-eaten",
+"to": "p2-leaf-eden",
+"kind": "echo",
+"explicit": false,
+"quote": null,
+"note": "The same episode, told in another text."
+},
+{
+"from": "ldg-abel-killed",
+"to": "p2-leaf-cain-abel",
+"kind": "echo",
+"explicit": false,
+"quote": null,
+"note": "The same episode, told in another text."
+},
+{
+"from": "ldg-flood",
+"to": "p2-leaf-flood",
+"kind": "echo",
+"explicit": false,
+"quote": null,
+"note": "The same episode, told in another text."
+},
+{
+"from": "ldg-rainbow-promise",
+"to": "p2-leaf-rainbow",
+"kind": "echo",
+"explicit": false,
+"quote": null,
+"note": "The same episode, told in another text."
+},
+{
+"from": "ldg-babel-tower",
+"to": "p2-babel-tower-rises",
+"kind": "echo",
+"explicit": false,
+"quote": null,
+"note": "The same episode, told in another text."
+},
+{
+"from": "ldg-babel-scattering",
+"to": "p2-babel-scattering",
+"kind": "echo",
+"explicit": false,
+"quote": null,
+"note": "The same episode, told in another text."
+},
+{
+"from": "ldg-babel-tower",
+"to": "p2-leaf-babel-tower",
+"kind": "echo",
+"explicit": false,
+"quote": null,
+"note": "The same episode, told in another text."
+},
+{
+"from": "ldg-babel-scattering",
+"to": "p2-leaf-babel-corrupt",
+"kind": "echo",
+"explicit": false,
+"quote": null,
+"note": "The same episode, told in another text."
+},
+{
+"from": "ldg-world-corrupt",
+"to": "p2-leaf-nephilim",
+"kind": "echo",
+"explicit": false,
+"quote": null,
+"note": "The same episode, told in another text."
+},
+{
+"from": "ldg-audit-entry-001",
+"to": "ldg-six-days",
+"kind": "references",
+"explicit": true,
+"quote": "Creation completed in six (6) operational days",
+"note": null
+},
+{
+"from": "ldg-audit-entry-001",
+"to": "ldg-man-woman-formed",
+"kind": "references",
+"explicit": true,
+"quote": "Man formed from dust of the earth; woman formed from his side.",
+"note": null
+},
+{
+"from": "ldg-audit-adm-001",
+"to": "ldg-naming",
+"kind": "references",
+"explicit": true,
+"quote": "He's then set to work naming livestock, birds, and beasts of the field.",
+"note": null
+},
+{
+"from": "ldg-audit-adm-001",
+"to": "ldg-tree-prohibition",
+"kind": "references",
+"explicit": true,
+"quote": "One prohibition. One item, clearly marked, clearly off-limits",
+"note": null
+},
+{
+"from": "ldg-audit-adm-001",
+"to": "ldg-adam-blames",
+"kind": "references",
+"explicit": true,
+"quote": "Adam did not apologize. He named his wife. Passed the fault along instead.",
+"note": null
+},
+{
+"from": "ldg-audit-adm-001",
+"to": "ldg-expulsion",
+"kind": "references",
+"explicit": true,
+"quote": "The consequence — expulsion, mortality, labor by the sweat of the brow — is severe relative to the offense.",
+"note": null
+},
+{
+"from": "ldg-audit-adm-001-b",
+"to": "ldg-cain-warned",
+"kind": "references",
+"explicit": true,
+"quote": "The warning given him",
+"note": null
+},
+{
+"from": "ldg-audit-adm-001-c",
+"to": "ldg-debt-inherited",
+"kind": "references",
+"explicit": true,
+"quote": "Every generation since the father's file opened has inherited the balance as it stood",
+"note": null
+},
+{
+"from": "ldg-audit-cna-001",
+"to": "ldg-offerings",
+"kind": "references",
+"explicit": true,
+"quote": "Two brothers. Two offerings",
+"note": null
+},
+{
+"from": "ldg-audit-cna-001",
+"to": "ldg-cain-questioned",
+"kind": "references",
+"explicit": true,
+"quote": "when the claimant found Cain",
+"note": null
+},
+{
+"from": "ldg-audit-cna-001",
+"to": "ldg-cain-marked-exiled",
+"kind": "references",
+"explicit": true,
+"quote": "Cain was marked and exiled, not executed",
+"note": null
+},
+{
+"from": "ldg-brothers-reckoning",
+"to": "ldg-cain-marked-exiled",
+"kind": "references",
+"explicit": true,
+"quote": "exile is not erasure",
+"note": null
+},
+{
+"from": "ldg-flood-reckoning",
+"to": "ldg-rainbow-promise",
+"kind": "references",
+"explicit": true,
+"quote": "that this remedy will not be used again",
+"note": null
+},
+{
+"from": "ldg-flood-reckoning",
+"to": "ldg-noah-favor",
+"kind": "references",
+"explicit": true,
+"quote": "Lighter than the rest, yes",
+"note": null
+},
+{
+"from": "ldg-flood-reckoning",
+"to": "ldg-world-corrupt",
+"kind": "references",
+"explicit": true,
+"quote": "The world really had gone bad",
+"note": null
+},
+{
+"from": "ldg-audit-noa-001",
+"to": "ldg-noah-favor",
+"kind": "references",
+"explicit": true,
+"quote": "Noah's selection",
+"note": null
+},
+{
+"from": "ldg-audit-noa-001",
+"to": "ldg-rainbow-promise",
+"kind": "references",
+"explicit": true,
+"quote": "never again by flood",
+"note": null
+},
+{
+"from": "ldg-audit-noa-001",
+"to": "ldg-ark-built",
+"kind": "references",
+"explicit": true,
+"quote": "The boat itself, I'll grant, is competent engineering",
+"note": null
+},
+{
+"from": "ldg-audit-bbl-001",
+"to": "ldg-babel-tower",
+"kind": "references",
+"explicit": true,
+"quote": "decided to build a city with a tower reaching into the sky",
+"note": null
+},
+{
+"from": "p3-childhood-deed-found",
+"to": "p3-erasure-fails",
+"kind": "cause",
+"explicit": true,
+"quote": "The pencil grooves on the deed stopped fading",
+"note": null
+},
+{
+"from": "p3-lie-admitted",
+"to": "p3-erasure-fails",
+"kind": "leads-to",
+"explicit": true,
+"quote": "since I'd written the terms in pencil, it could erase them",
+"note": null
+},
+{
+"from": "p3-truth-flat",
+"to": "p3-full-truth-lands",
+"kind": "leads-to",
+"explicit": true,
+"quote": "But it came through flat, like static",
+"note": null
+},
+{
+"from": "ldg-creation",
+"to": "bib-gen-1-1",
+"kind": "references",
+"explicit": true,
+"quote": "In the beginning, God created the heavens and the earth.",
+"note": "The Ledger has 'the heavens'; the KJV verse has 'the heaven'."
+},
+{
+"from": "ldg-audit-entry-001",
+"to": "bib-gen-1-1",
+"kind": "references",
+"explicit": true,
+"quote": "In the beginning, God created the heavens and the earth.",
+"note": "Entry 001 audits Genesis 1 and opens on its first verse."
+},
+{
+"from": "p2-leaf-two-energies",
+"to": "bib-gen-1-2",
+"kind": "echo",
+"explicit": false,
+"quote": "Darkness = the page itself",
+"note": "Leaf 1 reads the darkness of the opening as the page."
+},
+{
+"from": "ldg-six-days",
+"to": "bib-gen-1-5",
+"kind": "references",
+"explicit": true,
+"quote": "Day 1 precedes the sun, Day 4",
+"note": "The audit note cites the first day and the fourth."
+},
+{
+"from": "ldg-six-days",
+"to": "bib-gen-2-2",
+"kind": "echo",
+"explicit": true,
+"quote": "seventh logged as rest",
+"note": "The seventh day of rest."
+},
+{
+"from": "ldg-man-woman-formed",
+"to": "bib-gen-1-27",
+"kind": "references",
+"explicit": true,
+"quote": "Gen 1:27 vs. 2:7, 2:21–22",
+"note": "The audit note cites this verse against Genesis 2."
+},
+{
+"from": "ldg-man-woman-formed",
+"to": "bib-gen-2-7",
+"kind": "references",
+"explicit": true,
+"quote": "Gen 1:27 vs. 2:7, 2:21–22",
+"note": "Man formed from dust."
+},
+{
+"from": "ldg-man-woman-formed",
+"to": "bib-gen-2-21",
+"kind": "references",
+"explicit": true,
+"quote": "Gen 1:27 vs. 2:7, 2:21–22",
+"note": "The Ledger has 'his side'; the verse has 'one of his ribs'."
+},
+{
+"from": "ldg-audit-adm-001",
+"to": "bib-gen-2-7",
+"kind": "references",
+"explicit": true,
+"quote": "The man is formed from dust and given breath",
+"note": "Case file ADM-001 covers Genesis 2:7–3:24."
+},
+{
+"from": "p2-leaf-eden",
+"to": "bib-gen-2-9",
+"kind": "echo",
+"explicit": true,
+"quote": "Tree of Life = credit/deposit; Tree of Knowledge = the ability to read the ledger",
+"note": "Leaf 1 reads the two trees as ledger terms."
+},
+{
+"from": "ldg-tree-prohibition",
+"to": "bib-gen-2-17",
+"kind": "echo",
+"explicit": true,
+"quote": "One prohibition. One item, clearly marked, clearly off-limits",
+"note": "The one tree forbidden."
+},
+{
+"from": "ldg-naming",
+"to": "bib-gen-2-20",
+"kind": "echo",
+"explicit": true,
+"quote": "He's then set to work naming livestock, birds, and beasts of the field.",
+"note": "Adam names the creatures."
+},
+{
+"from": "ldg-audit-adm-001-e",
+"to": "bib-gen-2-20",
+"kind": "echo",
+"explicit": true,
+"quote": "not listed among the creatures the man named",
+"note": "The filing places the serpent outside the naming; the verse names cattle, fowl and every beast of the field."
+},
+{
+"from": "ldg-serpent-appears",
+"to": "bib-gen-3-1",
+"kind": "echo",
+"explicit": true,
+"quote": "It simply appears, mid-account, already fluent, already motivated, already positioned beside the one tree",
+"note": "The filing finds no provenance; the verse calls the serpent a beast of the field which the Lord God had made."
+},
+{
+"from": "ldg-audit-adm-001-a",
+"to": "bib-gen-3-1",
+"kind": "echo",
+"explicit": true,
+"quote": "Re: Unlisted Third Party (\"The Serpent\")",
+"note": "Larry's serpent filing."
+},
+{
+"from": "ldg-fruit-eaten",
+"to": "bib-gen-3-6",
+"kind": "echo",
+"explicit": true,
+"quote": "He had eaten. He had broken a term.",
+"note": "The fruit eaten."
+},
+{
+"from": "ldg-adam-blames",
+"to": "bib-gen-3-12",
+"kind": "echo",
+"explicit": true,
+"quote": "He named his wife. Passed the fault along instead.",
+"note": "The man names the woman."
+},
+{
+"from": "ldg-audit-adm-001-a",
+"to": "bib-gen-3-14",
+"kind": "echo",
+"explicit": true,
+"quote": "with no entry against its name whatsoever",
+"note": "The filing records no entry against the serpent; the verse records a curse on it."
+},
+{
+"from": "ldg-expulsion",
+"to": "bib-gen-3-19",
+"kind": "echo",
+"explicit": true,
+"quote": "labor by the sweat of the brow",
+"note": "The Ledger has 'sweat of the brow'; the verse has 'sweat of thy face'."
+},
+{
+"from": "ldg-expulsion",
+"to": "bib-gen-3-23",
+"kind": "echo",
+"explicit": true,
+"quote": "expulsion, mortality, labor by the sweat of the brow",
+"note": "Sent forth from the garden."
+},
+{
+"from": "p2-leaf-eden",
+"to": "bib-gen-3-22",
+"kind": "echo",
+"explicit": false,
+"quote": "eating it triggers expulsion (security concern, not punishment)",
+"note": "The verse gives a reason: lest he take also of the tree of life."
+},
+{
+"from": "p2-leaf-eden",
+"to": "bib-gen-3-23",
+"kind": "echo",
+"explicit": true,
+"quote": "eating it triggers expulsion",
+"note": "The expulsion from Eden."
+},
+{
+"from": "p2-babel-finding",
+"to": "bib-gen-3-22",
+"kind": "references",
+"explicit": true,
+"quote": "behold, they have become as one of us",
+"note": "The record has 'they have become'; the verse has 'the man is become'."
+},
+{
+"from": "ldg-offerings",
+"to": "bib-gen-4-4",
+"kind": "echo",
+"explicit": true,
+"quote": "Two brothers. Two offerings. One accepted, one refused",
+"note": "The two offerings."
+},
+{
+"from": "ldg-audit-cna-001",
+"to": "bib-gen-4-4",
+"kind": "references",
+"explicit": true,
+"quote": "Abel offered the firstborn of his flock, the fat portions",
+"note": "Case file CNA-001 covers Genesis 4:1–16."
+},
+{
+"from": "p2-leaf-cain-abel",
+"to": "bib-gen-4-4",
+"kind": "echo",
+"explicit": true,
+"quote": "unexplained favor",
+"note": "Leaf 2 on the two offerings."
+},
+{
+"from": "ldg-cain-warned",
+"to": "bib-gen-4-7",
+"kind": "echo",
+"explicit": true,
+"quote": "sin crouching at the door, his to rule over or not",
+"note": "The Ledger has 'sin crouching at the door'; the KJV verse has 'sin lieth at the door'."
+},
+{
+"from": "ldg-audit-adm-001-b",
+"to": "bib-gen-4-7",
+"kind": "echo",
+"explicit": true,
+"quote": "The warning given him — sin crouching at the door, his to rule over or not",
+"note": "Filing ADM-001-B reads the warning to Cain."
+},
+{
+"from": "ldg-abel-killed",
+"to": "bib-gen-4-8",
+"kind": "echo",
+"explicit": true,
+"quote": "Cain rose against his brother and killed him.",
+"note": "Cain kills Abel."
+},
+{
+"from": "p2-leaf-cain-abel",
+"to": "bib-gen-4-8",
+"kind": "echo",
+"explicit": true,
+"quote": "first blood-debt",
+"note": "Leaf 2 on the first killing."
+},
+{
+"from": "ldg-cain-questioned",
+"to": "bib-gen-4-9",
+"kind": "references",
+"explicit": true,
+"quote": "Am I my brother's keeper",
+"note": "Cain's answer, quoted."
+},
+{
+"from": "ldg-cain-marked-exiled",
+"to": "bib-gen-4-15",
+"kind": "echo",
+"explicit": true,
+"quote": "Cain was marked and exiled, not executed — protected, even, from vengeance by others.",
+"note": "The mark and the protection."
+},
+{
+"from": "p2-leaf-cain-abel",
+"to": "bib-gen-4-15",
+"kind": "echo",
+"explicit": true,
+"quote": "Cain marked as a protected/claimed account (a lien)",
+"note": "Leaf 2 reads the mark as a lien."
+},
+{
+"from": "p2-leaf-generations",
+"to": "bib-gen-5-1",
+"kind": "echo",
+"explicit": true,
+"quote": "The generations = pure ledger (names, no drama)",
+"note": "The genealogy from Adam."
+},
+{
+"from": "p2-leaf-enoch",
+"to": "bib-gen-5-24",
+"kind": "echo",
+"explicit": true,
+"quote": "Enoch: an account transferred, not closed",
+"note": "Enoch taken by God."
+},
+{
+"from": "p2-leaf-nephilim",
+"to": "bib-gen-6-4",
+"kind": "echo",
+"explicit": true,
+"quote": "Nephilim: unauthorized “commingling” of divine/human accounts",
+"note": "The Leaf has 'Nephilim'; the KJV verse has 'giants'."
+},
+{
+"from": "p2-leaf-nephilim",
+"to": "bib-gen-6-11",
+"kind": "echo",
+"explicit": true,
+"quote": "world fills with violence",
+"note": "The earth filled with violence."
+},
+{
+"from": "ldg-world-corrupt",
+"to": "bib-gen-6-11",
+"kind": "echo",
+"explicit": true,
+"quote": "that the world had grown violent and corrupt",
+"note": "The corrupt, violent earth."
+},
+{
+"from": "ldg-audit-noa-001",
+"to": "bib-gen-6-7",
+"kind": "references",
+"explicit": true,
+"quote": "Subject: \"Noah and the Flood\" (Genesis 6–9)",
+"note": "Case file NOA-001 covers Genesis 6–9."
+},
+{
+"from": "p2-leaf-flood",
+"to": "bib-gen-6-7",
+"kind": "echo",
+"explicit": true,
+"quote": "The Flood = a write-off (“blot out”)",
+"note": "The Leaf has 'blot out'; the KJV verse has 'destroy'."
+},
+{
+"from": "ldg-noah-favor",
+"to": "bib-gen-6-8",
+"kind": "references",
+"explicit": true,
+"quote": "\"Noah found favor,\" the account says.",
+"note": "The Ledger has 'favor'; the KJV verse has 'grace'."
+},
+{
+"from": "ldg-ark-built",
+"to": "bib-gen-6-14",
+"kind": "echo",
+"explicit": true,
+"quote": "the instructions given — dimensions, materials, provisions",
+"note": "The ark's instructions."
+},
+{
+"from": "ldg-bottleneck",
+"to": "bib-gen-7-13",
+"kind": "echo",
+"explicit": true,
+"quote": "Eight people total.",
+"note": "The eight who enter the ark."
+},
+{
+"from": "ldg-audit-noa-001-a",
+"to": "bib-gen-7-13",
+"kind": "echo",
+"explicit": true,
+"quote": "Four couples: Noah and his wife, and his three sons with their three wives.",
+"note": "The eight who enter the ark."
+},
+{
+"from": "ldg-flood",
+"to": "bib-gen-7-23",
+"kind": "echo",
+"explicit": true,
+"quote": "One family spared. Everyone else drowned.",
+"note": "Only those in the ark remain."
+},
+{
+"from": "ldg-rainbow-promise",
+"to": "bib-gen-9-11",
+"kind": "echo",
+"explicit": true,
+"quote": "never again by flood",
+"note": "The covenant never to flood the earth again."
+},
+{
+"from": "ldg-rainbow-promise",
+"to": "bib-gen-9-13",
+"kind": "echo",
+"explicit": true,
+"quote": "sealed with a rainbow as the marker of record",
+"note": "The bow as the token."
+},
+{
+"from": "p2-leaf-rainbow",
+"to": "bib-gen-9-13",
+"kind": "echo",
+"explicit": true,
+"quote": "The rainbow = the first self-binding instrument",
+"note": "The bow as the token."
+},
+{
+"from": "p2-leaf-rainbow",
+"to": "bib-gen-9-15",
+"kind": "echo",
+"explicit": true,
+"quote": "signed against Himself, to remind Him",
+"note": "The verse has 'I will remember my covenant'."
+},
+{
+"from": "p2-leaf-70-nations",
+"to": "bib-gen-10-32",
+"kind": "echo",
+"explicit": false,
+"quote": "70 nations apportioned to 70 Powers",
+"note": "The nations divided after the flood."
+},
+{
+"from": "p2-babel-one-tongue",
+"to": "bib-gen-11-1",
+"kind": "references",
+"explicit": true,
+"quote": "And the whole earth was of one language, and of one speech.",
+"note": "Quoted from the KJV."
+},
+{
+"from": "p2-babel-proposal",
+"to": "bib-gen-11-4",
+"kind": "references",
+"explicit": true,
+"quote": "let us build us a city and a tower, whose top may reach unto heaven; and let us make us a **name**.",
+"note": "Joins 'said one to another' from 11:3 to 11:4, without 'Go to,' or the verse's last clause."
+},
+{
+"from": "ldg-babel-tower",
+"to": "bib-gen-11-4",
+"kind": "echo",
+"explicit": true,
+"quote": "decided to build a city with a tower reaching into the sky",
+"note": "The city and the tower."
+},
+{
+"from": "ldg-audit-bbl-001",
+"to": "bib-gen-11-4",
+"kind": "references",
+"explicit": true,
+"quote": "Subject: \"The Tower of Babel\" (Genesis 11:1–9)",
+"note": "Case file BBL-001 covers Genesis 11:1–9."
+},
+{
+"from": "p2-leaf-babel-tower",
+"to": "bib-gen-11-4",
+"kind": "echo",
+"explicit": true,
+"quote": "Babel: mankind, one tongue, builds a tower",
+"note": "Leaf 3 on the tower."
+},
+{
+"from": "p2-babel-powers-descend",
+"to": "bib-gen-11-5",
+"kind": "references",
+"explicit": true,
+"quote": "And the Powers came down to see the city and the tower.",
+"note": "The record has 'the Powers'; the verse has 'the Lord'."
+},
+{
+"from": "p2-babel-finding",
+"to": "bib-gen-11-6",
+"kind": "references",
+"explicit": true,
+"quote": "behold, the people is one, and they have all one language; and this they begin to do: and now **nothing will be restrained from them, which they have imagined to do.**",
+"note": "The record has 'they said'; the verse has 'the Lord said'."
+},
+{
+"from": "p2-babel-confound",
+"to": "bib-gen-11-7",
+"kind": "references",
+"explicit": true,
+"quote": "Let us go down, and there **confound their language**, that they may not understand one another's speech.",
+"note": "Quoted from the KJV without its opening 'Go to,'."
+},
+{
+"from": "p2-leaf-babel-corrupt",
+"to": "bib-gen-11-7",
+"kind": "echo",
+"explicit": true,
+"quote": "splintering language so the ledger can never be reassembled",
+"note": "The record has 'the Powers'; the verse has the Lord speaking."
+},
+{
+"from": "ldg-babel-scattering",
+"to": "bib-gen-11-7",
+"kind": "echo",
+"explicit": true,
+"quote": "to confuse their language so they could no longer understand one another",
+"note": "The language confounded."
+},
+{
+"from": "ldg-babel-scattering",
+"to": "bib-gen-11-8",
+"kind": "echo",
+"explicit": true,
+"quote": "then scatter them across the earth anyway",
+"note": "The scattering."
+},
+{
+"from": "p2-babel-abandoned",
+"to": "bib-gen-11-8",
+"kind": "echo",
+"explicit": true,
+"quote": "the city was abandoned, not thrown down",
+"note": "The verse has 'they left off to build the city'."
+},
+{
+"from": "p2-babel-scattering",
+"to": "bib-gen-11-8",
+"kind": "echo",
+"explicit": true,
+"quote": "each fragment carried away by a scattering people into a separate land",
+"note": "The scattering."
+},
+{
+"from": "p2-leaf-abram",
+"to": "bib-gen-12-1",
+"kind": "echo",
+"explicit": true,
+"quote": "Abram recruited out of a rival Power’s territory",
+"note": "The call of Abram."
+},
+{
+"from": "p2-leaf-abram",
+"to": "bib-gen-15-6",
+"kind": "references",
+"explicit": true,
+"quote": "belief “counted” as credit",
+"note": "The Leaf has 'credit'; the verse has 'righteousness'."
+},
+{
+"from": "p2-leaf-covenant-pieces",
+"to": "bib-gen-15-17",
+"kind": "echo",
+"explicit": true,
+"quote": "Covenant of the pieces: the Power signs alone",
+"note": "The furnace and lamp pass between the pieces."
+},
+{
+"from": "p2-leaf-sodom",
+"to": "bib-gen-18-23",
+"kind": "echo",
+"explicit": true,
+"quote": "Abraham negotiates the Power down on a threshold",
+"note": "The bargaining over Sodom."
+},
+{
+"from": "p2-leaf-isaac",
+"to": "bib-gen-22-13",
+"kind": "echo",
+"explicit": true,
+"quote": "substitution (ram-for-son)",
+"note": "The ram offered in Isaac's place."
+},
+{
+"from": "p2-leaf-jacob-forgery",
+"to": "bib-gen-27-33",
+"kind": "echo",
+"explicit": true,
+"quote": "a stolen blessing, kept anyway",
+"note": "The blessing stands."
+},
+{
+"from": "p2-leaf-jabbok",
+"to": "bib-gen-32-27",
+"kind": "echo",
+"explicit": true,
+"quote": "the auditor demands his true name before renaming him Israel",
+"note": "The renaming at the Jabbok."
+},
+{
+"from": "p2-leaf-joseph-sold",
+"to": "bib-gen-37-28",
+"kind": "echo",
+"explicit": true,
+"quote": "Joseph sold for 20 pieces",
+"note": "Sold for twenty pieces of silver."
+},
+{
+"from": "p2-leaf-joseph-reserve",
+"to": "bib-gen-41-36",
+"kind": "echo",
+"explicit": true,
+"quote": "a funded reserve against famine",
+"note": "The store against the famine."
+},
+{
+"from": "p2-leaf-egypt-acquisition",
+"to": "bib-gen-47-20",
+"kind": "echo",
+"explicit": true,
+"quote": "Egypt’s total acquisition",
+"note": "Joseph buys the land of Egypt for Pharaoh."
+},
+{
+"from": "p2-leaf-brothers-audited",
+"to": "bib-gen-44-2",
+"kind": "echo",
+"explicit": true,
+"quote": "planted silver, planted cup",
+"note": "The cup in Benjamin's sack."
+},
+{
+"from": "p2-leaf-brothers-audited",
+"to": "bib-gen-44-33",
+"kind": "echo",
+"explicit": true,
+"quote": "Judah offers substitution (himself for Benjamin)",
+"note": "Judah's offer."
+},
+{
+"from": "p2-leaf-joseph-reveals",
+"to": "bib-gen-45-3",
+"kind": "echo",
+"explicit": true,
+"quote": "Joseph reveals himself only after the correction is made",
+"note": "Joseph makes himself known."
+},
+{
+"from": "p2-leaf-joseph-coffin",
+"to": "bib-gen-50-26",
+"kind": "echo",
+"explicit": true,
+"quote": "Ends on Joseph’s coffin",
+"note": "Genesis ends with the coffin in Egypt."
+},
+{
+"from": "p2-leaf-joseph-coffin",
+"to": "bib-gen-15-13",
+"kind": "echo",
+"explicit": false,
+"quote": "waiting 400 years",
+"note": "The four hundred years told to Abram."
+},
+{
+"from": "p2-leaf-70-nations",
+"to": "bib-deut-32-8",
+"kind": "echo",
+"explicit": false,
+"quote": "70 nations apportioned to 70 Powers",
+"note": "The Leaf has '70 Powers'; the KJV verse sets the bounds by the number of the children of Israel."
+},
+{
+"from": "p2-leaf-70-nations",
+"to": "bib-deut-32-9",
+"kind": "echo",
+"explicit": false,
+"quote": "the masked Power’s own share is called a “portion/lot”",
+"note": "The words 'portion' and 'lot' are in this verse."
+},
+{
+"from": "p2-leaf-powers-multiply",
+"to": "bib-deut-32-8",
+"kind": "echo",
+"explicit": false,
+"quote": "The Powers multiply, hold Portions (domains/nations)",
+"note": "The nations given their inheritance."
+},
+{
+"from": "p2-babel-scattering",
+"to": "bib-deut-32-8",
+"kind": "echo",
+"explicit": false,
+"quote": "under a separate allotted Power",
+"note": "The nations given their inheritance."
+},
+{
+"from": "p2-magdalene-witness",
+"to": "bib-mark-16-9",
+"kind": "echo",
+"explicit": true,
+"quote": "Mary Magdalene was the first witness to the resurrection",
+"note": "Jesus appears first to Mary Magdalene."
+},
+{
+"from": "p2-mary-incarnation",
+"to": "bib-luke-1-35",
+"kind": "echo",
+"explicit": true,
+"quote": "Mary the mother turned God's file into flesh",
+"note": "The angel's word to Mary."
+},
+{
+"from": "p3-hell-empties",
+"to": "bib-rev-20-13",
+"kind": "references",
+"explicit": true,
+"quote": "Hell is now empty, as death and hell gave up their dead (Rev 20:13–14).",
+"note": "Cited in the reference's summary of the End of Hell."
+},
+{
+"from": "u-sigil-beast",
+"to": "bib-rev-13-18",
+"kind": "references",
+"explicit": true,
+"quote": "Bands from Revelation 13.",
+"note": "The cipher quotes the verse's own words, Six hundred threescore and six."
+},
+{
+"from": "u-sigil-paradiso",
+"to": "bib-rev-5-12",
+"kind": "references",
+"explicit": true,
+"quote": "WORTHY IS THE LAMB",
+"note": "The cipher opens with the verse's words; the verse continues 'that was slain'."
+},
+{
+"from": "u-sigil-paradiso",
+"to": "u-sigil-beast",
+"kind": "references",
+"explicit": true,
+"quote": "888, ωπη, at the center against the Beast's 666",
+"note": "Paradiso is set against the Beast."
+}
+]
+}

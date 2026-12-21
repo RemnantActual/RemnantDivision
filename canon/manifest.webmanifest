@@ -1,7 +1,7 @@
 {
   "name": "Palingenesis",
   "short_name": "Canon",
-  "description": "Palingenesis: the canon reference for writers, with its connections and the Bible.",
+  "description": "Palingenesis: the canon reference for writers, with its case boards and the Bible.",
   "id": "/RemnantDivision/canon/",
   "start_url": "./",
   "scope": "./",

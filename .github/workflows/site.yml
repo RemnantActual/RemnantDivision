@@ -82,8 +82,8 @@ jobs:
           # CCN's manifest and icons, so it can be added to a home screen as an app
           cp -r ccn-app/manifest.webmanifest ccn-app/icons ccn/
           node scripts/add-app.js ccn CCN
-      - name: Build the Bible's Detective Board from the Bible web
-        run: node scripts/bible-board.js # canon/bible-board.json, opened at detective/?board=bible
+      - name: Build Canon's Detective Boards
+        run: node scripts/canon-boards.js # canon/verse-board.json and bible-board.json, opened at detective/?board=verse and ?board=bible
       - name: Make a page for each board tab
         run: node scripts/board-pages.js # war.html, projects.html, ...: each can be added to a home screen by itself
       - name: Collect the site

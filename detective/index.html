@@ -2115,8 +2115,8 @@ function exampleBoard(){
   let last=null;
   if(!boards.length){const b=exampleBoard();boards=[b];B=b;if(idbOK)await IDB.put(b).catch(()=>{})}
   else{if(idbOK)last=await IDB.getMeta('last').catch(()=>null);boards.sort((a,b)=>(a.created||0)-(b.created||0))}
-  // Boards the site builds, opened by address: detective/?board=bible. The first visit adds it; later visits open your copy.
-  const want=new URLSearchParams(location.search).get('board'),BUILT={bible:'../canon/bible-board.json'};
+  // Boards the site builds, opened by address: detective/?board=bible or ?board=verse. The first visit adds it; later visits open your copy.
+  const want=new URLSearchParams(location.search).get('board'),BUILT={bible:'../canon/bible-board.json',verse:'../canon/verse-board.json'};
   if(want&&BUILT[want]){
     try{const r=await fetch(BUILT[want],{cache:'no-cache'});if(!r.ok)throw new Error(r.status);const b=sanitize(await r.json(),true);const have=boards.find(x=>x.id===b.id);
       if(have)last=have.id;else{boards.push(b);last=b.id;if(idbOK)await IDB.put(b).catch(()=>{});setTimeout(()=>toast(`Added “${b.name}”`),1200)}}
