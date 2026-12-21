@@ -2,7 +2,7 @@
   "name": "Detective Board",
   "short_name": "Case Board",
   "description": "A case board for people, teams, places, events, evidence and notes, tied together with typed strings. Saves in your browser.",
-  "id": "./",
+  "id": "/RemnantDivision/detective/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
