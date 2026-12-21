@@ -8,14 +8,18 @@
 .rd-bar .rd-home { flex: none; gap: 8px; padding-right: 14px; color: #e6ece9; font: 700 14px/1 "Chakra Petch", system-ui, sans-serif; letter-spacing: .06em; }
 .rd-bar .rd-home i { font-style: normal; color: var(--rd-g); }
 .rd-bar .rd-home img { width: 22px; height: 22px; }
-.rd-bar nav { flex: 1; min-width: 0; display: flex; margin: 0 0 -1px; padding: 0; background: none; border: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 18px), transparent); mask: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 18px), transparent); }
+.rd-bar nav { flex: 1; min-width: 0; display: flex; margin: 0 0 -1px; padding: 0; background: none; border: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+/* The fade at the right edge, a hint that the row scrolls. It is a black gradient laid over the bar, not a mask on the row:
+   Safari on iPhone draws a masked scrolling row soft and washed out. */
+.rd-bar::after { content: ""; position: absolute; top: 0; right: 0; bottom: 1px; width: 22px; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0), #000); }
 .rd-bar nav::-webkit-scrollbar { display: none; }
 /* The row covers the bar's bottom rule, so the open link's underline sits on it. It scrolls only sideways, and never drags the page along. */
-.rd-bar nav a { flex: none; min-width: auto; padding: 0 10px; border-bottom: 2px solid transparent; border-radius: 0; }
+.rd-bar nav a { flex: none; min-width: auto; padding: 0 10px; color: #b3bfba; border-bottom: 2px solid transparent; border-radius: 0; }
 .rd-bar nav a:hover { color: var(--rd-g); }
 .rd-bar nav a[aria-current] { color: var(--rd-g); border-bottom-color: var(--rd-g); }
 .rd-bar nav a.rd-group { position: relative; margin-left: 9px; }
 .rd-bar nav a.rd-group::before { content: ""; position: absolute; left: -5px; top: 12px; bottom: 12px; width: 1px; background: #2a3a33; }
+.rd-bar nav a:last-child { margin-right: 14px; }
 .rd-bar nav a.rd-ext::after { content: "\2197"; margin-left: 4px; }
 .rd-bar a:focus-visible { outline: 2px solid var(--rd-g); outline-offset: -2px; }
 @media (max-width: 560px) { .rd-bar .rd-home span { display: none; } }
