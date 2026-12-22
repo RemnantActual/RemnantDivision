@@ -1,4 +1,4 @@
-// The Council's posting tools on the board: Notices, Orders for the scrolling bar, and Song of the Day, made
+// The Council's posting tools on the board: Notices, Orders for the scrolling bar, Projects and Song of the Day, made
 // and changed from here as the /site menu does in Discord. Signed in with the Personnel section's Discord
 // login (personnel/connect.js); Core Systems checks the Council rank and posts them with its GitHub token.
 // Everyone else sees nothing of this. New posts show once the board refreshes, a minute or two later.
@@ -7,19 +7,20 @@ const tab = document.documentElement.dataset.tab ?? "";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const COLOR_NAMES = { none: "No colour", purple: "Purple", blue: "Blue", green: "Green", gold: "Gold", orange: "Orange", red: "Red", grey: "Grey" };
 const FRONT_NAMES = { none: "No front colours", terminids: "Terminids", automatons: "Automatons", illuminate: "Illuminate" };
-const KINDS = { notice: "Notice", order: "Order", song: "Song of the Day" };
+const KINDS = { notice: "Notice", order: "Order", project: "Project", song: "Song of the Day" };
+const STATUS_NAMES = { active: "Active", planned: "Planned", paused: "On hold", done: "Done" };
 
 let pw = null, data = null;
 
 async function start() {
-  if (tab && tab !== "songs") return; // the Notices page and the Song of the Day page
+  if (tab && tab !== "songs" && tab !== "projects") return; // the Notices, Projects and Song of the Day pages
   try { pw = await import("../personnel/connect.js"); } catch { return; }
   const s = pw.session();
   if (s?.me?.tier !== "council") return;
   const bar = document.getElementById(BAR_ID);
   if (!bar) return;
   style();
-  const kinds = tab === "songs" ? ["song"] : ["notice", "order", "song"];
+  const kinds = tab === "songs" ? ["song"] : tab === "projects" ? ["project"] : ["notice", "order", "project", "song"];
   bar.innerHTML = `<span class="cp-k">// Council</span>${kinds.map((k) => `<button type="button" class="cp-btn" data-k="${k}">${k === "song" ? "Song of the Day" : `${KINDS[k]}s`}</button>`).join("")}`;
   bar.hidden = false;
   bar.onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) open(b.dataset.k); };
@@ -74,16 +75,21 @@ async function open(kind, editing = null, msg = null) {
   if (!data) d.innerHTML = `<p class="cp-note">Opening…</p>`;
   let all;
   try { all = await load(); } catch (e) { d.innerHTML = `<p class="cp-msg bad">${esc(e.message)}</p><div class="cp-row"><button type="button" class="cp-btn" data-close>Close</button></div>`; d.querySelector("[data-close]").onclick = () => d.close(); return; }
-  const items = kind === "notice" ? all.notices : kind === "order" ? all.orders : all.songs;
+  const items = kind === "notice" ? all.notices : kind === "order" ? all.orders : kind === "project" ? (all.projects ?? []) : all.songs;
   const cur = editing != null ? items.find((x) => String(x.id) === String(editing)) : null;
-  const line = (x) => kind === "notice" ? `<b>${esc(x.body.split("\n")[0])}</b><small>${esc(COLOR_NAMES[x.color] ?? x.color)} · ${esc(x.at ?? "")}</small>`
+  const line = (x) => kind === "project" ? `<b>${esc(x.title)}</b><small>${esc(STATUS_NAMES[x.status] ?? x.status)}${x.due ? ` · due ${esc(new Date(x.due + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }))}` : ""}</small>`
+    : kind === "notice" ? `<b>${esc(x.body.split("\n")[0])}</b><small>${esc(COLOR_NAMES[x.color] ?? x.color)} · ${esc(x.at ?? "")}</small>`
     : kind === "order" ? `<b>${esc(x.title)}</b><small>${x.status === "paused" ? "On hold" : "Active"}${x.due ? ` · due ${esc(x.due.length > 10 ? new Date(x.due.replace("Z", ":00Z")).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : new Date(x.due + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "short" }))}` : ""}${x.front !== "none" ? ` · ${esc(FRONT_NAMES[x.front] ?? x.front)}` : ""}</small>`
     : `<b>${esc(x.title)} · ${esc(x.artist)}</b><small>${esc(x.date)}${x.caption ? ` · ${esc(x.caption.slice(0, 60))}` : ""}</small>`;
   const opts = (list, names, sel) => list.map((v) => `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(names[v] ?? v)}</option>`).join("");
   // a deadline: a day, or a day and a time (the time is in this device's clock and saved as UTC)
   const dueDay = cur?.due ? (cur.due.length > 10 ? localParts(cur.due).day : cur.due) : "";
   const dueTime = cur?.due?.length > 10 ? localParts(cur.due).time : "";
-  const form = kind === "notice"
+  const form = kind === "project"
+    ? `<label for="cp-title">Project</label><input id="cp-title" maxlength="200" value="${esc(cur?.title ?? "")}" placeholder="e.g. Rebuild the archive" required>
+       <label for="cp-body">Details (optional)</label><textarea id="cp-body" maxlength="1500" style="min-height:110px">${esc(cur?.body ?? "")}</textarea>
+       <div class="cp-two"><div><label for="cp-status">Status</label><select id="cp-status">${opts(Object.keys(STATUS_NAMES), STATUS_NAMES, cur?.status ?? "active")}</select></div><div><label for="cp-day">Due (optional)</label><input id="cp-day" type="date" value="${esc(cur?.due ?? "")}"></div></div>`
+    : kind === "notice"
     ? `<label for="cp-body">Notice</label><textarea id="cp-body" maxlength="1500" required>${esc(cur?.body ?? "")}</textarea>
        <label for="cp-color">Colour</label><select id="cp-color">${opts(all.colors, COLOR_NAMES, cur?.color ?? "none")}</select>`
     : kind === "order"
@@ -102,7 +108,7 @@ async function open(kind, editing = null, msg = null) {
       <p class="cp-msg${msg ? ` ${msg[1] ? "ok" : "bad"}` : ""}" id="cp-msg">${msg ? esc(msg[0]) : ""}</p>
     </form>`;
   d.innerHTML = `<h2>${esc(KINDS[kind])}${kind === "song" ? "" : "s"}</h2>
-    <p class="cp-note">${kind === "order" ? "Orders here go in the board's scrolling bar. The /a Order from CCN is separate and shows there by itself." : kind === "song" ? "Adding one makes it today's song." : "The banner at the top of the board."} Changes show on the board in a minute or two.</p>
+    <p class="cp-note">${kind === "project" ? "Projects go on the Projects tab; Done ones fold away at the bottom." : kind === "order" ? "Orders here go in the board's scrolling bar. The /a Order from CCN is separate and shows there by itself." : kind === "song" ? "Adding one makes it today's song." : "The banner at the top of the board."} Changes show on the board in a minute or two.</p>
     ${kind === "song" ? formHtml + `<h2 style="font-size:18px;margin-top:18px">Songs</h2>` + listHtml : listHtml + formHtml}`;
   if (kind === "song") d.scrollTop = 0; // the form is at the top: editing a song lower down jumps back up to it
   const say = (t, ok) => { const m = d.querySelector("#cp-msg"); m.textContent = t; m.className = `cp-msg ${ok ? "ok" : "bad"}`; };
@@ -121,6 +127,7 @@ async function open(kind, editing = null, msg = null) {
     const v = (id) => d.querySelector(`#${id}`)?.value ?? "";
     const req = { kind, ...(cur ? { id: cur.id } : {}) };
     if (kind === "notice") Object.assign(req, { body: v("cp-body"), color: v("cp-color") });
+    else if (kind === "project") Object.assign(req, { title: v("cp-title"), body: v("cp-body"), status: v("cp-status"), due: v("cp-day") });
     else if (kind === "order") {
       const day = v("cp-day"), time = v("cp-time");
       if (time && !day) return say("Pick a day for the deadline, or clear the time.", false);
