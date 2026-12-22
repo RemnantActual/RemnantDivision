@@ -488,6 +488,20 @@ details .old { padding: 18px 0; border-bottom: 1px solid var(--rule); }
 .fw-bio { margin: 0; color: #d6dedb; line-height: 1.5; white-space: normal; }
 .fw-dot.big { width: 18px; height: 18px; }
 .fw-shield-ico.lg { width: 40px; height: 48px; margin-right: 12px; color: var(--c); filter: drop-shadow(0 0 6px var(--c)); }
+/* A hacked front (the Automatons): its card reads like an intrusion alert, and data runs along its wires on the map. */
+.fw-chip-ico { flex: none; width: 46px; height: 46px; margin-right: 6px; color: var(--c); filter: drop-shadow(0 0 6px var(--c)); }
+@media (max-width: 640px) { .fw-chip-ico { width: 32px; height: 32px; margin-right: 0; } .fw .fw-hack .h { font-size: 19px; } .fw .fw-hack > .row.sb { flex-wrap: nowrap; } .fw-hack > .row.sb > .row { flex-wrap: nowrap; min-width: 0; } .fw-hack > .row.sb > .btn { flex: none; } }
+.fw .fw-hack { border-color: color-mix(in srgb, var(--c) 55%, transparent); background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--c) 7%, transparent) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--c) 7%, transparent) 0 1px, transparent 1px 24px), linear-gradient(160deg, color-mix(in srgb, var(--c) 13%, #050101), #050101 60%); }
+.fw-hack .fw-bio { font: 15px/1.6 var(--mono); }
+.fw-hack .fw-bio::before { content: "> "; color: var(--c); }
+.fw-hack .h { position: relative; }
+.fw-hack .h::after { content: attr(data-t) / ""; position: absolute; inset: 0; color: #fff; text-shadow: -2px 0 var(--c), 2px 0 #1ff2ff; opacity: 0; animation: fw-glitch 5s steps(1) infinite; }
+@keyframes fw-glitch { 0%, 91%, 100% { opacity: 0; } 92% { opacity: 1; clip-path: inset(15% 0 60% 0); transform: translateX(-4px); } 94% { opacity: 1; clip-path: inset(55% 0 20% 0); transform: translateX(5px); } 96% { opacity: 1; clip-path: inset(35% 0 45% 0); transform: translateX(-2px); } 98% { opacity: 0; } }
+.fw-breach { margin: 0; padding: 8px 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; border-left: 3px solid var(--c); background: color-mix(in srgb, var(--c) 14%, #000); font: 13px/1.5 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); }
+.fw-breach b { font-weight: 400; color: var(--c); }
+.fw .fw-data, .fw-sleep .fw-data { animation: fw-data 2.4s linear infinite; }
+@keyframes fw-data { to { stroke-dashoffset: -60; } }
+@media (prefers-reduced-motion: reduce) { .fw .fw-data, .fw-sleep .fw-data, .fw-hack .h::after { animation: none; } }
 .fw-arc { cursor: pointer; }
 .fw-arc:hover, .fw-arc:focus { stroke: #fff; stroke-width: 1px; outline: none; }
 .fw-time .row { flex-wrap: nowrap; }
@@ -994,7 +1008,7 @@ function showWar() {
   if (window.FrontWarUI) return go();
   if (document.getElementById("fw-script")) return;
   const add = (id, src, then) => { const s = document.createElement("script"); s.id = id; s.src = src; s.onload = then; s.onerror = () => { s.remove(); box.innerHTML = '<p class="note">The war didn\'t load. Check your connection and open the tab again.</p>'; }; document.head.append(s); };
-  add("fw-rules", "war/front.js?v=9", () => add("fw-script", "war/front-ui.js?v=25", go));
+  add("fw-rules", "war/front.js?v=9", () => add("fw-script", "war/front-ui.js?v=26", go));
 }
 
 renderOrders([]); // so the bar is there from the start

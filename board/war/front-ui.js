@@ -398,6 +398,45 @@
   const LOGO = `<symbol id="fw-logo" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-linejoin="round"><defs><pattern id="fw-mesh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0H6M0 0V6" stroke="currentColor" stroke-width=".8" stroke-opacity=".55"/></pattern><clipPath id="fw-core"><path d="M100 48L115.3 63L136.8 63.2L137 84.7L152 100L137 115.3L136.8 136.8L115.3 137L100 152L84.7 137L63.2 136.8L63 115.3L48 100L63 84.7L63.2 63.2L84.7 63Z"/></clipPath></defs><circle cx="100" cy="100" r="74" stroke-width="3"/><circle cx="100" cy="100" r="67" stroke-width="1.5" stroke-opacity=".7"/><circle cx="100" cy="100" r="80" stroke-width="1" stroke-opacity=".45" stroke-dasharray="2 5"/><path d="M129.1 29.8L129.1 36.3L125.6 38.1L124.5 34.4ZM170.2 70.9L165.6 75.5L161.9 74.4L163.7 70.9ZM170.2 129.1L163.7 129.1L161.9 125.6L165.6 124.5ZM129.1 170.2L124.5 165.6L125.6 161.9L129.1 163.7ZM70.9 170.2L70.9 163.7L74.4 161.9L75.5 165.6ZM29.8 129.1L34.4 124.5L38.1 125.6L36.3 129.1ZM29.8 70.9L36.3 70.9L38.1 74.4L34.4 75.5ZM70.9 29.8L75.5 34.4L74.4 38.1L70.9 36.3Z" fill="currentColor" fill-opacity=".35" stroke-width="1.2"/><path d="M159.4 40.6L140.7 64.3L133.9 66.1L135.7 59.3ZM159.4 159.4L135.7 140.7L133.9 133.9L140.7 135.7ZM40.6 159.4L59.3 135.7L66.1 133.9L64.3 140.7ZM40.6 40.6L64.3 59.3L66.1 66.1L59.3 64.3Z" fill="currentColor" fill-opacity=".3" stroke-width="1.6"/><path d="M100 2L104.5 44L100 52L95.5 44ZM198 100L156 104.5L148 100L156 95.5ZM100 198L95.5 156L100 148L104.5 156ZM2 100L44 95.5L52 100L44 104.5Z" fill="currentColor" fill-opacity=".45" stroke-width="1.8"/><rect width="200" height="200" fill="url(#fw-mesh)" stroke="none" clip-path="url(#fw-core)"/><path d="M63 63L137 63L137 137L63 137ZM100 47.7L152.3 100L100 152.3L47.7 100Z" stroke-width="2.6"/><path d="M100 48L115.3 63L136.8 63.2L137 84.7L152 100L137 115.3L136.8 136.8L115.3 137L100 152L84.7 137L63.2 136.8L63 115.3L48 100L63 84.7L63.2 63.2L84.7 63Z" stroke-width="1.4" stroke-opacity=".8"/><path d="M100 80L100 48M114.1 85.9L136.8 63.2M120 100L152 100M114.1 114.1L136.8 136.8M100 120L100 152M85.9 114.1L63.2 136.8M80 100L48 100M85.9 85.9L63.2 63.2" stroke-width="1.4" stroke-opacity=".7"/><ellipse cx="100" cy="100" rx="22" ry="8" stroke-width="5" stroke-opacity=".9"/><circle cx="100" cy="100" r="11" fill="currentColor" fill-opacity=".25" stroke-width="2.2"/><circle cx="96.5" cy="96.5" r="3" fill="currentColor" stroke="none" fill-opacity=".8"/></symbol>`;
   const STARS = (() => { let s2 = 3; const r = () => ((s2 = (s2 * 48271) % 2147483647) / 2147483647); return Array.from({ length: 70 }, () => `<circle cx="${f1(r() * 1080 - 40)}" cy="${f1(r() * 1080 - 40)}" r="${f1(0.5 + r() * 1.4)}" fill="#cfe" opacity="${f1(0.15 + r() * 0.5)}"/>`).join(""); })();
   const RIM = 462;
+  // ---- the hacked look: a front with "Automaton" in its name is a cyberattack, so it's drawn as an intrusion.
+  // Blocky corrupted sectors instead of a soft blob, circuit traces with data running along them, chips for nodes.
+  const isHack = (f) => /automaton/i.test(f?.name ?? "");
+  const CHIP = `<symbol id="fw-chip" viewBox="0 0 48 48" fill="none" stroke="currentColor"><path d="M15 9V2M24 9V2M33 9V2M15 46V39M24 46V39M33 46V39M9 15H2M9 24H2M9 33H2M46 15H39M46 24H39M46 33H39" stroke-width="2.5"/><path d="M9 9H34L39 14V39H9Z" fill="currentColor" fill-opacity=".12" stroke-width="2.5"/><path d="M17 17H31V31H17Z" stroke-width="1.5" stroke-opacity=".7"/><path d="M21 21H27V27H21Z" fill="currentColor" stroke="none"/></symbol>`;
+  const chipPath = (x, y, r) => { const q = r * 0.45, o = r + 4; return `M${f1(x - r)} ${f1(y - r)}H${f1(x + r)}V${f1(y + r)}H${f1(x - r)}Z${[-q, q].map((d) => `M${f1(x + d)} ${f1(y - r)}V${f1(y - o)}M${f1(x + d)} ${f1(y + r)}V${f1(y + o)}M${f1(x - r)} ${f1(y + d)}H${f1(x - o)}M${f1(x + r)} ${f1(y + d)}H${f1(x + o)}`).join("")}`; };
+  // a wire the way a circuit board routes it: straight, one 45-degree run in the middle, straight
+  const tracePath = (a, b) => {
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.min(Math.abs(dx), Math.abs(dy)), flat = Math.abs(dx) > Math.abs(dy), rest = (Math.max(Math.abs(dx), Math.abs(dy)) - d) / 2;
+    const sx = Math.sign(dx), sy = Math.sign(dy), x1 = a.x + (flat ? sx * rest : 0), y1 = a.y + (flat ? 0 : sy * rest);
+    return `M${f1(a.x)} ${f1(a.y)}L${f1(x1)} ${f1(y1)}L${f1(x1 + sx * d)} ${f1(y1 + sy * d)}L${f1(b.x)} ${f1(b.y)}`;
+  };
+  // the ground it holds, in square cells: every cell near one of its nodes or wires, with ragged edges
+  // that come from the cell's own position, so they stay put from one redraw to the next
+  const CELL = 12;
+  function hackCells(held, wires) {
+    const on = new Set(), key = (c, r) => c * 1000 + r;
+    const add = (x, y, rad) => {
+      for (let c = Math.floor((x - rad - 8) / CELL); c <= (x + rad + 8) / CELL; c++) for (let r = Math.floor((y - rad - 8) / CELL); r <= (y + rad + 8) / CELL; r++) {
+        const rough = ((((c * 73856093) ^ (r * 19349663)) >>> 0) % 100) / 100;
+        if (Math.hypot((c + 0.5) * CELL - x, (r + 0.5) * CELL - y) < rad - 5 + rough * 12) on.add(key(c, r));
+      }
+    };
+    for (const i of held) add(N[i].x, N[i].y, 34);
+    for (const [a, b] of wires) for (let t = 0.2; t < 0.9; t += 0.2) add(N[a].x + (N[b].x - N[a].x) * t, N[a].y + (N[b].y - N[a].y) * t, 22);
+    // close one-cell holes: an empty square looks like a node
+    for (const k of [...on]) for (const h of [k + 1, k + 1000]) if (!on.has(h) && [h - 1, h + 1, h - 1000, h + 1000].every((x) => on.has(x))) on.add(h);
+    let fill = "", edge = "", bad = "";
+    for (const k of on) {
+      const r = k % 1000, c = (k - r) / 1000, x = c * CELL, y = r * CELL;
+      fill += `M${x} ${y}h${CELL}v${CELL}h-${CELL}z`;
+      if ((((c * 83492791) ^ (r * 2654435)) >>> 0) % 11 === 0) bad += `M${x} ${y}h${CELL}v${CELL}h-${CELL}z`;
+      if (!on.has(key(c, r - 1))) edge += `M${x} ${y}h${CELL}`;
+      if (!on.has(key(c, r + 1))) edge += `M${x} ${y + CELL}h${CELL}`;
+      if (!on.has(key(c - 1, r))) edge += `M${x} ${y}v${CELL}`;
+      if (!on.has(key(c + 1, r))) edge += `M${x + CELL} ${y}v${CELL}`;
+    }
+    return { fill, edge, bad };
+  }
+  const hackBits = (f) => `<pattern id="fw-bits-${esc(f.id)}" width="66" height="60" patternUnits="userSpaceOnUse"><g fill="${f.color}" fill-opacity=".34" font-size="11" letter-spacing="4">${["010110", "1A0F01", "100101", "0E1011"].map((t, k) => `<text x="2" y="${11 + k * 15}">${t}</text>`).join("")}</g></pattern>`;
   const STATIC = (() => {
     const rings = W.GRAPH.radii.map((r) => `<circle cx="500" cy="500" r="${r}" stroke-dasharray="2 6"/>`).join("");
     const ticks = Array.from({ length: 72 }, (_, k) => { const d = k * 5, big = d % 30 === 0, [x1, y1] = P(d, RIM), [x2, y2] = P(d, RIM + (big ? 14 : 7)); return `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke-opacity="${big ? 0.7 : 0.3}" stroke-width="${big ? 2 : 1}"/>`; }).join("");
@@ -528,8 +567,10 @@
   function frontPanel(s, v, A) {
     const f = s.fronts.find((x) => x.id === ui.front), held = s.own.filter((o, i) => o === "f" && s.of[i] === f.id).length;
     const field = s.them.reduce((a, n, i) => a + (s.tf[i] === f.id ? n : 0), 0) + s.atk.reduce((a, n, i) => a + (s.af[i] === f.id ? n : 0), 0);
-    return `<section class="hud pad fw-sel fw-front" style="--hl:${f.color};--c:${f.color}">
-      <div class="row sb"><div class="row">${f.shield ? shieldIcon("fw-shield-ico lg") : `<span class="fw-dot big"></span>`}<div><p class="k slash">${SIDE[sideOf(f)].front}</p><h3 class="h" style="color:${f.color}">${esc(f.name)}</h3></div></div><button class="btn" data-act="frontclose"><span>Close</span></button></div>
+    const hack = isHack(f);
+    return `<section class="hud pad fw-sel fw-front${hack ? " fw-hack" : ""}" style="--hl:${f.color};--c:${f.color}">
+      <div class="row sb"><div class="row">${f.shield ? shieldIcon("fw-shield-ico lg") : hack ? `<svg class="fw-chip-ico" viewBox="0 0 48 48" aria-hidden="true">${CHIP}<use href="#fw-chip"/></svg>` : `<span class="fw-dot big"></span>`}<div><p class="k slash">${SIDE[sideOf(f)].front}</p><h3 class="h" style="color:${f.color}"${hack ? ` data-t="${esc(f.name)}"` : ""}>${esc(f.name)}</h3></div></div><button class="btn" data-act="frontclose"><span>Close</span></button></div>
+      ${hack && f.on && sideOf(f) === "enemy" ? `<p class="fw-breach"><span>${held ? "Intrusion in progress" : "Probing for a way in"}</span><b>${held}/${s.own.length} nodes compromised</b></p>` : ""}
       ${f.bio ? `<p class="fw-bio">${esc(f.bio).replace(/\n/g, "<br>")}</p>` : `<p class="k">${A ? "No story yet. Write one in Fronts → More." : "Intel on this front is still coming in."}</p>`}
       <div class="stats"><div class="stat"><p class="k">Nodes held</p><p class="v">${held}</p></div><div class="stat"><p class="k">Troops in the field</p><p class="v">${field}</p></div>
         <div class="stat"><p class="k">Status</p><p class="v sm">${!f.on ? "Out of the war" : f.side === "friend" ? "On our side" : f.side === "neutral" ? "Neutral" : f.shield ? "Shielded" : "Attackable"}</p></div></div>
@@ -640,6 +681,7 @@
 
   function mapSvg(s, v) {
     const { ids, FR, fc, colOf, orderAt, rate, touching, border, open } = v;
+    const hacks = FR.filter(isHack), holds = (f, i) => s.own[i] === "f" && s.of[i] === f.id, hackAt = (i) => hacks.find((f) => holds(f, i));
     const arcs = FR.map((f) => {
       const lower = Math.cos((f.dir * Math.PI) / 180) < -0.2, R = lower ? 526 : 512, [x0, y0] = P(f.dir - f.span / 2, R), [x1, y1] = P(f.dir + f.span / 2, R);
       const mine = ids.filter((i) => v.reg[i] === f.id), held = mine.filter((i) => s.own[i] === "f").length;
@@ -647,7 +689,7 @@
     });
     const wedges = FR.map((f) => {
       const r = RIM - 4, [x0, y0] = P(f.dir - f.span / 2, r), [x1, y1] = P(f.dir + f.span / 2, r);
-      const line = `<path d="M${f1(x0)} ${f1(y0)}A${r} ${r} 0 ${f.span > 180 ? 1 : 0} 1 ${f1(x1)} ${f1(y1)}" fill="none" stroke="${f.color}" stroke-width="5"/>`;
+      const line = `<path d="M${f1(x0)} ${f1(y0)}A${r} ${r} 0 ${f.span > 180 ? 1 : 0} 1 ${f1(x1)} ${f1(y1)}" fill="none" stroke="${f.color}" stroke-width="${isHack(f) ? 9 : 5}"${isHack(f) ? ' stroke-dasharray="22 3 4 3 10 3 3 3 3 3"' : ""}/>`;
       if (!f.shield) return line;
       // shielded: a barrier just outside the rim, capped by a shield at each end
       const rb = RIM + 9, [bx0, by0] = P(f.dir - f.span / 2, rb), [bx1, by1] = P(f.dir + f.span / 2, rb);
@@ -655,14 +697,18 @@
       const cap = (deg) => { const [x, y] = P(deg, RIM + 2); return `<use href="#fw-shield" x="${f1(x - 26)}" y="${f1(y - 31)}" width="52" height="62" style="color:${f.color};filter:drop-shadow(0 0 6px ${f.color}) drop-shadow(0 0 2px #fff)"/>`; };
       return line + barrier + cap(f.dir - f.span / 2) + cap(f.dir + f.span / 2);
     }).join("");
-    const terr = [["u", OURS], ...FR.map((f) => [f.id, f.color])].map(([k, c]) => `<g filter="url(#fw-terr)" fill="${c}">${ids.filter((i) => (k === "u" ? s.own[i] === "u" : s.of[i] === k)).map((i) => `<circle cx="${f1(N[i].x)}" cy="${f1(N[i].y)}" r="38"/>`).join("")}</g>`).join("");
+    const terr = [["u", OURS], ...FR.filter((f) => !isHack(f)).map((f) => [f.id, f.color])].map(([k, c]) => `<g filter="url(#fw-terr)" fill="${c}">${ids.filter((i) => (k === "u" ? s.own[i] === "u" : s.of[i] === k)).map((i) => `<circle cx="${f1(N[i].x)}" cy="${f1(N[i].y)}" r="38"/>`).join("")}</g>`).join("") + hacks.map((f) => {
+      const { fill, edge, bad } = hackCells(ids.filter((i) => holds(f, i)), W.GRAPH.edges.filter(([a, b]) => holds(f, a) && holds(f, b)));
+      return `<path d="${fill}" fill="${f.color}" fill-opacity=".17"/><path d="${fill}" fill="url(#fw-bits-${esc(f.id)})"/><path d="${bad}" fill="${f.color}" fill-opacity=".22"/><path d="${edge}" fill="none" stroke="${f.color}" stroke-width="2" stroke-linecap="square"/>`;
+    }).join("");
     const edges = W.GRAPH.edges.map(([a, b]) => {
-      const fa = s.own[a] === "f", line = fa !== (s.own[b] === "f");
+      const fa = s.own[a] === "f", line = fa !== (s.own[b] === "f"), hack = hackAt(a);
+      if (hack && holds(hack, b)) { const d = tracePath(N[a], N[b]); return `<path d="${d}" fill="none" stroke="${hack.color}" stroke-width="2" stroke-opacity=".6"/><path d="${d}" class="fw-data" fill="none" stroke="#ffd9d9" stroke-width="3" stroke-dasharray="5 55" style="animation-delay:-${(a * 7 + b * 3) % 24 / 10}s"/>`; }
       return `<line x1="${f1(N[a].x)}" y1="${f1(N[a].y)}" x2="${f1(N[b].x)}" y2="${f1(N[b].y)}"${line ? ' class="flow"' : ""} stroke="${line ? "#fff" : fa ? colOf(a) : OURS}" stroke-width="${line ? 2.5 : 1.5}" stroke-opacity="${line ? 0.9 : fa ? 0.45 : 0.28}"${line ? ' stroke-dasharray="8 6"' : ""}/>`;
     }).join("");
     const nodes = ids.filter((i) => i !== HQ).map((i) => {
       const n = N[i], foe = s.own[i] === "f", front = touching(i) || border(i), c = 2 * Math.PI * 15, lost = 100 - s.hp[i], col = colOf(i);
-      return `<g class="fw-node" data-node="${i}" tabindex="0" role="button" aria-label="${n.name}"><circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="20" fill="transparent"/><path d="${hexPath(n.x, n.y, front ? 10 : 7)}" fill="${foe ? `color-mix(in srgb, ${col} ${front ? 55 : 30}%, #000)` : front ? "#0a2a18" : "#04100a"}" stroke="${foe ? col : front ? OURS : "#2f8a5a"}" stroke-width="${front ? 2.5 : 1.5}"${front ? ` style="filter:drop-shadow(0 0 5px ${foe ? col : OURS})"` : ""}/>${lost > 0 ? `<circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="15" fill="none" stroke="${foe ? OURS : col}" stroke-width="3" stroke-dasharray="${f1((c * lost) / 100)} ${f1(c)}" transform="rotate(-90 ${f1(n.x)} ${f1(n.y)})"/>` : ""}</g>`;
+      return `<g class="fw-node" data-node="${i}" tabindex="0" role="button" aria-label="${n.name}"><circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="20" fill="transparent"/><path d="${hackAt(i) ? chipPath(n.x, n.y, front ? 9 : 6.5) : hexPath(n.x, n.y, front ? 10 : 7)}" fill="${foe ? `color-mix(in srgb, ${col} ${front ? 55 : 30}%, #000)` : front ? "#0a2a18" : "#04100a"}" stroke="${foe ? col : front ? OURS : "#2f8a5a"}" stroke-width="${front ? 2.5 : 1.5}"${front ? ` style="filter:drop-shadow(0 0 5px ${foe ? col : OURS})"` : ""}/>${lost > 0 ? `<circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="15" fill="none" stroke="${foe ? OURS : col}" stroke-width="3" stroke-dasharray="${f1((c * lost) / 100)} ${f1(c)}" transform="rotate(-90 ${f1(n.x)} ${f1(n.y)})"/>` : ""}</g>`;
     }).join("");
     const hc = 2 * Math.PI * 66, hl = 100 - s.hp[HQ], hqCol = s.own[HQ] === "f" ? colOf(HQ) : OURS;
     const hq = `<g class="fw-node" data-node="${HQ}" tabindex="0" role="button" aria-label="Core Systems"><circle cx="500" cy="500" r="60" fill="#020604" stroke="${hqCol}" stroke-opacity=".6" stroke-width="${ui.pick === HQ ? 4 : 2}"/>${hl > 0 ? `<circle cx="500" cy="500" r="66" fill="none" stroke="${colOf(HQ)}" stroke-width="4" stroke-dasharray="${f1((hc * hl) / 100)} ${f1(hc)}" transform="rotate(-90 500 500)"/>` : ""}<use href="#fw-logo" x="442" y="442" width="116" height="116" style="color:${hqCol};filter:drop-shadow(0 0 6px ${hqCol})"/></g><text x="500" y="592" class="fw-hq" fill="${hqCol}">CORE SYSTEMS</text>`;
@@ -678,7 +724,7 @@
     const bracket = (i) => { const x = N[i].x, y = N[i].y, a = i === HQ ? 80 : 24, b = a * 0.45; return `<path d="${[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => `M${f1(x + sx * a)} ${f1(y + sy * (a - b))}V${f1(y + sy * a)}H${f1(x + sx * (a - b))}`).join("")}" fill="none" stroke="#fff" stroke-width="3" pointer-events="none"/>`; };
     const pick = groupOn() ? ui.group.map(bracket).join("") : ui.pick == null ? "" : bracket(ui.pick);
     return `<section class="hud fw-map"><svg viewBox="-40 -40 1080 1080" role="img" aria-label="Battle map. Core Systems in the centre, nodes around it. Tap a node to select it.">
-      <defs>${LOGO}${SHIELD}<filter id="fw-terr" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="12" result="b"/><feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" result="shape"/><feMorphology in="shape" operator="erode" radius="2" result="inner"/><feComposite in="shape" in2="inner" operator="out" result="edge"/><feComponentTransfer in="shape" result="fill"><feFuncA type="linear" slope="0.2"/></feComponentTransfer><feComponentTransfer in="edge" result="line"><feFuncA type="linear" slope="0.9"/></feComponentTransfer><feMerge><feMergeNode in="fill"/><feMergeNode in="line"/></feMerge></filter>
+      <defs>${LOGO}${SHIELD}${hacks.map(hackBits).join("")}<filter id="fw-terr" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="12" result="b"/><feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" result="shape"/><feMorphology in="shape" operator="erode" radius="2" result="inner"/><feComposite in="shape" in2="inner" operator="out" result="edge"/><feComponentTransfer in="shape" result="fill"><feFuncA type="linear" slope="0.2"/></feComponentTransfer><feComponentTransfer in="edge" result="line"><feFuncA type="linear" slope="0.9"/></feComponentTransfer><feMerge><feMergeNode in="fill"/><feMergeNode in="line"/></feMerge></filter>
         <pattern id="fw-scan" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.5" height="6" fill="#000" fill-opacity=".35"/></pattern><clipPath id="fw-disc"><circle cx="500" cy="500" r="${RIM}"/></clipPath>
         ${arcs.map((a) => `<path id="${esc(a.id)}" d="${a.d}" fill="none"/>`).join("")}</defs>
       ${STARS}<circle cx="500" cy="500" r="${RIM}" fill="#020906"/>
