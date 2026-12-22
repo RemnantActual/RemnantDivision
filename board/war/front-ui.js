@@ -7,6 +7,9 @@
 // this page signed in (#war/signin/...): then they send and buy right here. Each request goes to CCN as a
 // message through a Discord webhook (its mailbox), and CCN edits the message to answer, running the same
 // checks as the buttons. The pass and the webhook come from CCN; this page only keeps them in this browser.
+// Or anyone with Discord logs in here with the Personnel section's Discord login (personnel/, shared: one
+// sign-in for both). Those requests go sealed through Core Systems' personnel mailbox (personnel/mailbox.js),
+// and a Council member signed in that way is an admin too: their moves are posted by Core Systems as the key would.
 // Admin passwords: an admin signed in with the key can lock that key with a password ("lock" lines on the
 // War moves issue, saved to data/front-locks.json). Typing the password unlocks the key in the browser.
 // Anyone with a password can do whatever the key can, and a removed password still opens old copies:
@@ -37,7 +40,7 @@
   // which hides everything admin and shows the map as players see it, with the player's send and buy.
   const PLAY = "fw-play";
   const ui = { plan: (() => { try { return JSON.parse(store.get(PLAN) || "[]"); } catch { return []; } })(), useKey: false, pw: false, pick: null, amt: 25, edit: false, msg: "", msgOk: false, admin: false, login: null, signing: false, busy: false, level: "Normal", help: false, multi: false, group: [], rewind: null, front: null, more: {}, fine: {}, player: null, playerErr: "", buy: {} };
-  Object.defineProperty(ui, "admin", { get() { return this.isAdmin && !(this.play && me()); }, set(v) { this.isAdmin = v; } });
+  Object.defineProperty(ui, "admin", { get() { return (this.isAdmin || this.council) && !(this.play && me()); }, set(v) { this.isAdmin = v; } });
   ui.isAdmin = false;
   ui.play = store.get(PLAY) === "1";
   const pending = () => { try { return JSON.parse(store.get(PENDING) || "[]"); } catch { return []; } };
@@ -196,7 +199,9 @@
   async function post(line, done) {
     ui.busy = true; say("Sending…", true);
     let c = null;
-    try { const n = await movesIssue(); c = await gh(`/repos/${REPO}/issues/${n}/comments`, { method: "POST", body: JSON.stringify({ body: (Array.isArray(line[0]) ? line : [line]).map((l) => JSON.stringify(l)).join("\n") }) }); if (done) say(done, true); }
+    try {
+      if (!key() && ui.council) { const a = await councilPost(Array.isArray(line[0]) ? line : [line]); c = { created_at: a.at ?? new Date().toISOString() }; if (done) say(done, true); ui.busy = false; render(); return c; }
+      const n = await movesIssue(); c = await gh(`/repos/${REPO}/issues/${n}/comments`, { method: "POST", body: JSON.stringify({ body: (Array.isArray(line[0]) ? line : [line]).map((l) => JSON.stringify(l)).join("\n") }) }); if (done) say(done, true); }
     catch (e) { say(e.message); }
     ui.busy = false; render();
     return c;
@@ -208,7 +213,57 @@
   // can check the pass; the page reads its name and end time to show them, and a bad one is refused by CCN.
   const ME = "fw-me";
   const urlText = (x) => new TextDecoder().decode(Uint8Array.from(atob(String(x).replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
-  const me = () => { try { const m = JSON.parse(store.get(ME) || "null"); return m && m.exp > Date.now() ? m : null; } catch { return null; } };
+  const DSESS = "pw-session"; // the Personnel login's session (personnel/app.js), shared with this page
+  const dsess = () => { try { const d = JSON.parse(store.get(DSESS) || "null"); return d && d.exp > Date.now() && d.pass ? d : null; } catch { return null; } };
+  const me = () => {
+    const d = dsess();
+    if (d) return { discord: true, pass: d.pass, name: d.me?.name ?? "", exp: d.exp, id: d.me?.id ?? null };
+    try { const m = JSON.parse(store.get(ME) || "null"); return m && m.exp > Date.now() ? m : null; } catch { return null; }
+  };
+  // Personnel's sealed mailbox, loaded the first time it's needed (both War pages sit in board/, next to personnel/)
+  let pmb = null, pcfg = null;
+  const PBASE = () => new URL("../personnel/", location.href).href;
+  async function personnelMailbox(fresh = false) {
+    if (pmb && !fresh) return pmb;
+    const [{ mailbox }, { default: cfg }] = await Promise.all([import(PBASE() + "mailbox.js"), import(PBASE() + "config.js")]);
+    pcfg = { ...cfg };
+    try { const h = await (await fetch(`${PBASE()}hook.json?t=${Date.now()}`, { cache: "no-store" })).json(); if (/^\d{15,25}\/[\w-]{20,}$/.test(h?.webhook ?? "")) pcfg.webhook = h.webhook; } catch { /* config.js's address */ }
+    return (pmb = mailbox(pcfg));
+  }
+  async function viaPersonnel(op, extra) {
+    const d = dsess();
+    if (!d) throw new Error("Your sign-in has run out. Log in with Discord again.");
+    const req = { op: `war.${op}`, pass: d.pass, ...extra };
+    try {
+      let mb = await personnelMailbox();
+      try { return await mb.ask(req); } catch (e) { if (e.status !== 503) throw e; mb = await personnelMailbox(true); return await mb.ask(req); }
+    } catch (e) {
+      if (e.status === 401) { store.set(DSESS, null); ui.player = null; ui.council = false; }
+      throw e;
+    }
+  }
+  // the Council's moves, through Core Systems: one request, or parts that it posts together
+  async function councilPost(lines) {
+    const d = dsess(), mb = await personnelMailbox();
+    if (await mb.fits({ op: "war.admin", pass: d.pass, lines })) return viaPersonnel("admin", { lines });
+    const groups = [];
+    let cur = [];
+    for (const l of lines) {
+      if (cur.length && !(await mb.fits({ op: "war.admin", pass: d.pass, lines: [...cur, l], batch: "b".repeat(16), part: 19, parts: 20 }))) { groups.push(cur); cur = []; }
+      cur.push(l);
+    }
+    if (cur.length) groups.push(cur);
+    if (groups.length > 20) throw new Error("That's too many moves to send at once. Push them in a few goes.");
+    const batch = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
+    let last = null;
+    for (let i = 0; i < groups.length; i++) last = await viaPersonnel("admin", { lines: groups[i], batch, part: i, parts: groups.length });
+    return last;
+  }
+  // Off to the Personnel page to log in with Discord; it sends you back here afterwards.
+  function discordLogin() {
+    try { sessionStorage.setItem("pw-return", location.pathname + location.search + (location.hash || "#war")); } catch { /* blocked */ }
+    location.href = PBASE() + "#login";
+  }
   function signIn(code) {
     try {
       const { hook, pass } = JSON.parse(urlText(code));
@@ -223,6 +278,7 @@
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // Posts { v: 1, op, pass, ... } to CCN's mailbox webhook, then reads the message back until CCN has answered in it.
   async function ccn(op, extra = {}) {
+    if (dsess()) return viaPersonnel(op, extra);
     const m = me();
     if (!m) throw new Error("Your sign-in has run out. In the Discord, type /war and press Open the map signed in.");
     const base = `https://discord.com/api/webhooks/${m.hook}`;
@@ -259,6 +315,7 @@
     try {
       const a = await ccn("me", after == null ? {} : { after });
       ui.player = a; ui.playerErr = "";
+      ui.council = Boolean(me()?.discord && a.admin);
       if (Array.isArray(a.moves) && after != null && after === newest()) {
         if (freshFor !== file.at) { fresh = fresh.filter((m) => Date.parse(m[1]) > cutOf()); freshFor = file.at; }
         fresh = mergeMoves(fresh, a.moves.filter((m) => Array.isArray(m) && Date.parse(m[1]) > after));
@@ -266,7 +323,7 @@
       } else if (a.more) { freshAt = 0; await loadFresh(); }
     } catch (e) { ui.player = null; ui.playerErr = e.message; }
   }
-  const myId = () => { try { return String(JSON.parse(urlText(String(me()?.pass).split(".")[0])).u); } catch { return null; } };
+  const myId = () => { if (me()?.discord) return me().id; try { return String(JSON.parse(urlText(String(me()?.pass).split(".")[0])).u); } catch { return null; } };
   async function playerAct(op, body) {
     if (ui.busy) return;
     ui.busy = true; say("Sending…", true);
@@ -284,17 +341,17 @@
   const signedIn = () => Boolean(me() && ui.player?.allowed && !ui.player.closed);
   function playerPanel(pool) {
     const m = me();
-    if (!m) return "";
+    if (!m) return `<section class="hud pad fw-me" style="--hl:${OURS}"><div class="row sb"><div><p class="k slash">Play</p><p class="k">Anyone with Discord can send troops. Log in once; it works on Personnel too.</p></div><button class="btn solid" style="--c:${OURS}" data-act="dlogin"><span>Log in with Discord</span></button></div></section>`;
     const p = ui.player, until = new Date(m.exp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    const line = !p ? (ui.playerErr || "Checking with CCN…")
-      : !p.allowed ? "Sending and buying need Cognizants or above."
+    const line = !p ? (ui.playerErr || "Checking with Core Systems…")
+      : !p.allowed ? "You can look, but not send right now."
       : p.closed ? p.closed
       : `Free pool ${pool}${p.wait ? ` · you can send again in ${p.wait}s` : ""}. Pick a node to send troops there.`;
     const buys = signedIn() ? (p.tokens || []).filter((t) => t.have > 0).map((t) => {
       const max = Math.min(t.have, 100), n = Math.min(max, ui.buy[t.key] || 1);
       return `<div class="row fw-amt" style="--c:${OURS}"><span class="k">${esc(t.label)} · ${t.troops} troops each · you have ${t.have}</span><input class="num" type="number" min="1" max="${max}" value="${n}" id="fw-buy-${esc(t.key)}" data-act="buyamt" data-k="${esc(t.key)}" aria-label="${esc(t.label)} tokens to spend"><button class="btn" style="--c:${OURS};border-color:${OURS};color:${OURS}" data-act="pbuy" data-k="${esc(t.key)}"><span>Buy</span></button></div>`;
     }).join("") : "";
-    return `<section class="hud pad fw-me" style="--hl:${OURS}"><div class="row sb"><div><p class="k slash">Signed in from Discord</p><h3 class="h">${esc(m.name || "Member")}</h3></div><button class="btn" data-act="psignout"><span>Sign out</span></button></div>
+    return `<section class="hud pad fw-me" style="--hl:${OURS}"><div class="row sb"><div><p class="k slash">Signed in from Discord${ui.council ? " · Council: admin" : ""}</p><h3 class="h">${esc(m.name || "Member")}</h3></div><button class="btn" data-act="psignout"><span>Sign out</span></button></div>
       <p class="k">${esc(line)} Signed in until ${esc(until)}.</p>${buys ? `<p class="k slash">Buy troops with tokens</p>${buys}` : ""}</section>`;
   }
 
@@ -729,8 +786,85 @@
   const msgLine = () => (ui.msg ? `<p class="fw-msg${ui.msgOk ? " ok" : ""}" role="status">${esc(ui.msg)}</p>` : "");
 
   function mapSvg(s, v) {
-    const { base, fx, live } = mapParts(s, v), vb = 'viewBox="-40 -40 1080 1080"';
-    return `<section class="hud fw-map"><div class="fw-stack"><svg ${vb} class="fw-under" aria-hidden="true">${base}</svg><svg ${vb} class="fw-under" aria-hidden="true">${fx}</svg><svg ${vb} class="fw-top" role="img" aria-label="Battle map. Core Systems in the centre, nodes around it. Tap a node to select it.">${live}</svg></div></section>`;
+    const { base, fx, live } = mapParts(s, v), z = ui.zoom ?? FULL, vb = `viewBox="${f1(z.x)} ${f1(z.y)} ${f1(z.w)} ${f1(z.w)}"`;
+    return `<section class="hud fw-map${ui.zoom ? " zoomed" : ""}"><div class="fw-zoom" role="group" aria-label="Zoom the map"><button class="btn" data-act="zin" aria-label="Zoom in">+</button><button class="btn" data-act="zout" aria-label="Zoom out">−</button><button class="btn" data-act="zreset" aria-label="Whole map"${ui.zoom ? "" : " disabled"}>⟲</button></div><div class="fw-stack"><svg ${vb} class="fw-under" aria-hidden="true">${base}</svg><svg ${vb} class="fw-under" aria-hidden="true">${fx}</svg><svg ${vb} class="fw-top" role="img" aria-label="Battle map. Core Systems in the centre, nodes around it. Tap a node to select it.">${live}</svg></div></section>`;
+  }
+  // ---- zoom ----
+  // ui.zoom: { x, y, w } in map units (the whole map is FULL), or null for the whole map. Gestures change the
+  // three layers' viewBox straight away; render() draws them with ui.zoom too, so a redraw keeps the view.
+  const FULL = { x: -40, y: -40, w: 1080 }, MIN_W = 160;
+  function clampZoom(z) {
+    if (!z || z.w >= FULL.w) return null;
+    const w = Math.max(MIN_W, z.w);
+    return { w, x: Math.min(Math.max(z.x, FULL.x), FULL.x + FULL.w - w), y: Math.min(Math.max(z.y, FULL.y), FULL.y + FULL.w - w) };
+  }
+  function applyZoom() {
+    const z = ui.zoom ?? FULL, map = box?.querySelector(".fw-map");
+    if (!map) return;
+    for (const svg of map.querySelectorAll(".fw-stack > svg")) svg.setAttribute("viewBox", `${f1(z.x)} ${f1(z.y)} ${f1(z.w)} ${f1(z.w)}`);
+    map.classList.toggle("zoomed", Boolean(ui.zoom));
+    const r = map.querySelector('[data-act="zreset"]'); if (r) r.disabled = !ui.zoom;
+  }
+  // zoom by a factor around a point in map units (default: the middle of the view)
+  function zoomBy(k, cx, cy) {
+    const z = ui.zoom ?? FULL, w = z.w * k;
+    cx ??= z.x + z.w / 2; cy ??= z.y + z.w / 2;
+    ui.zoom = clampZoom({ w, x: cx - (cx - z.x) * (w / z.w), y: cy - (cy - z.y) * (w / z.w) });
+    applyZoom();
+  }
+  // a point on screen, in map units
+  function mapPoint(svg, clientX, clientY) {
+    const b = svg.getBoundingClientRect(), z = ui.zoom ?? FULL;
+    return { x: z.x + ((clientX - b.left) / b.width) * z.w, y: z.y + ((clientY - b.top) / b.height) * z.w, scale: z.w / b.width };
+  }
+  // wheel to zoom; drag to pan (a drag isn't a tap: the click after it is dropped); two fingers to pinch
+  function wireZoom() {
+    const pts = new Map();
+    let drag = null, moved = false, pinch = null;
+    const top = () => box.querySelector(".fw-map .fw-top");
+    box.addEventListener("wheel", (e) => {
+      const svg = e.target.closest?.(".fw-map .fw-stack") && top();
+      if (!svg) return;
+      e.preventDefault();
+      const p = mapPoint(svg, e.clientX, e.clientY);
+      zoomBy(Math.exp(Math.max(-1, Math.min(1, e.deltaY / (e.deltaMode ? 8 : 300)))), p.x, p.y);
+    }, { passive: false });
+    box.addEventListener("pointerdown", (e) => {
+      if (!e.target.closest?.(".fw-map .fw-stack")) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      moved = false;
+      if (pts.size === 1) drag = { x: e.clientX, y: e.clientY, z: ui.zoom ?? FULL };
+      if (pts.size === 2) {
+        const [a, b] = [...pts.values()], svg = top();
+        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: ui.zoom ?? FULL, mid: mapPoint(svg, (a.x + b.x) / 2, (a.y + b.y) / 2) };
+        drag = null;
+      }
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const svg = top();
+      if (!svg) return;
+      if (pinch && pts.size === 2) {
+        const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < 10) return;
+        moved = true;
+        const w = pinch.z.w * (pinch.d / d), k = w / pinch.z.w;
+        ui.zoom = clampZoom({ w, x: pinch.mid.x - (pinch.mid.x - pinch.z.x) * k, y: pinch.mid.y - (pinch.mid.y - pinch.z.y) * k });
+        return applyZoom();
+      }
+      if (!drag || !ui.zoom) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!moved && Math.hypot(dx, dy) < 6) return;
+      moved = true;
+      const scale = drag.z.w / svg.getBoundingClientRect().width;
+      ui.zoom = clampZoom({ w: drag.z.w, x: drag.z.x - dx * scale, y: drag.z.y - dy * scale });
+      applyZoom();
+    });
+    const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) drag = null; };
+    box.addEventListener("pointerup", up);
+    box.addEventListener("pointercancel", up);
+    box.addEventListener("click", (e) => { if (moved && e.target.closest?.(".fw-map .fw-stack")) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   }
   function mapParts(s, v) {
     const { ids, FR, fc, colOf, orderAt, rate, touching, border, open } = v;
@@ -1058,7 +1192,11 @@
       case "setamt": ui.amt = n; return render();
       case "psend": return node && playerAct("send", { node, n: amt() });
       case "pbuy": { const k = t.dataset.k; return playerAct("buy", { token: k, amount: Math.max(1, Math.round(Number(box.querySelector(`#fw-buy-${k}`)?.value) || 1)) }); }
-      case "psignout": store.set(ME, null); ui.player = null; ui.playerErr = ""; return say("Signed out. Open the map from /war in the Discord to sign in again.", true);
+      case "psignout": { const wasD = Boolean(dsess()); store.set(ME, null); store.set(DSESS, null); ui.player = null; ui.playerErr = ""; ui.council = false; return say(wasD ? "Signed out here and on Personnel." : "Signed out. Open the map from /war in the Discord to sign in again.", true); }
+      case "dlogin": return discordLogin();
+      case "zin": return zoomBy(1 / 1.5);
+      case "zout": return zoomBy(1.5);
+      case "zreset": ui.zoom = null; return applyZoom();
       case "own": return move("own", { node, front: f || null });
       case "hp": return move("hp", { node, hp: Math.min(100, Math.max(1, s.hp[ui.pick] + n)) });
       case "troops": return move("troops", { node, n });
@@ -1125,7 +1263,7 @@
     if (nodeName) { const i = W.nodeOf(nodeName); if (i != null) ui.pick = i; }
     if (box !== el) {
       box = el;
-      el.addEventListener("click", onClick); el.addEventListener("input", onInput); el.addEventListener("change", onChange); el.addEventListener("keydown", onKey); el.addEventListener("toggle", onToggle, true);
+      el.addEventListener("click", onClick); wireZoom(); el.addEventListener("input", onInput); el.addEventListener("change", onChange); el.addEventListener("keydown", onKey); el.addEventListener("toggle", onToggle, true);
     }
     if (key() && ui.login == null) { ui.adminName = store.get(WHO); await checkKey(); }
     await Promise.all([load(), refreshMe(true)]);

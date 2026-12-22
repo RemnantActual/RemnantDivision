@@ -103,7 +103,10 @@ export function scheduleViews({ ask, esc, say, view, loading, failed, session })
   const subtabs = (on) => document.body.classList.contains("viewing-as") ? "" : `<div class="row subtabs"><a class="btn${on === "group" ? " main" : ""}" href="#schedule">Group</a><a class="btn${on === "mine" ? " main" : ""}" href="#schedule/mine">My availability</a></div>`;
 
   // ---------- the group ----------
-  async function groupView(state = { days: 7, len: 2, tier: "" }) {
+  // Day cards first (each day's best stretch, in plain words), or the full grid; the choice is kept
+  const MODE = "pw-sched-mode";
+  const savedMode = () => { try { return localStorage.getItem(MODE) === "grid" ? "grid" : "days"; } catch { return "days"; } };
+  async function groupView(state = { days: 7, len: 2, tier: "", mode: savedMode() }) {
     loading("Opening the schedule");
     // the viewer's days, midnight to midnight, as UTC hours (an hour early, for zones on the half hour)
     const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
@@ -140,16 +143,48 @@ export function scheduleViews({ ask, esc, say, view, loading, failed, session })
 
     const days = [...new Set(cells.map((c) => c.d))];
     const level = (n) => (n ? Math.min(4, Math.ceil((n / max) * 4)) : 0);
+
+    // each day's best stretch: the most people free for all of it, then the longest (up to 8 hours)
+    const dayBest = days.map((d) => {
+      const ks = cells.map((c, k) => (c.d === d ? k : -1)).filter((k) => k >= 0);
+      let top = null;
+      for (let a = 0; a < ks.length; a++) {
+        let who = people;
+        for (let b = a; b < ks.length && b - a < 8; b++) {
+          if (b > a && cells[ks[b]].ms - cells[ks[b - 1]].ms !== HOUR) break;
+          who = who.filter((p) => free.get(p.id)[at(cells[ks[b]])]);
+          if (who.length < 2) break;
+          const len = b - a + 1;
+          if (!top || who.length > top.who.length || (who.length === top.who.length && len > top.len)) top = { k: ks[a], len, who };
+        }
+      }
+      const noteN = people.reduce((n, p) => n + p.notes.filter((x) => ks.some((k) => at(cells[k]) >= x.at && at(cells[k]) < x.until)).length, 0);
+      return { d, ks, top, noteN };
+    });
+    const dayName = (d) => { const day = new Date(midnight); day.setDate(day.getDate() + d);
+      return d === 0 ? "Today" : d === 1 ? "Tomorrow" : day.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" }); };
+    const timeSpan = (k, len) => `${new Date(cells[k].ms).toLocaleTimeString(undefined, { hour: "numeric", minute: cells[k].ms % HOUR ? "2-digit" : undefined })} – ${new Date(cells[k].ms + len * HOUR).toLocaleTimeString(undefined, { hour: "numeric" })}`;
+    const cards = `<div class="daycards">${dayBest.map(({ d, ks, top, noteN }) => `
+      <button type="button" class="daycard${top ? "" : " none"}" ${top ? `data-cell="${top.k}" data-len="${top.len}"` : `data-cell="${ks[0]}" data-len="1"`}>
+        <span class="dc-day">${esc(dayName(d))}</span>
+        <span class="dc-best">${top ? `${esc(timeSpan(top.k, top.len))}` : "No overlap"}</span>
+        <span class="dc-n">${top ? `<b>${top.who.length}</b> of ${people.length} free` : "Fewer than 2 people free at once"}${noteN ? ` · ${noteN} note${noteN > 1 ? "s" : ""}` : ""}</span>
+        <span class="dc-bar" aria-hidden="true">${Array.from({ length: 24 }, (_, h) => { const k = cells.findIndex((c) => c.d === d && c.h === h); const on = top && k >= top.k && k < top.k + top.len; return `<i class="l${k < 0 ? 0 : level(counts[k])}${on ? " on" : ""}"></i>`; }).join("")}</span>
+        <span class="dc-ticks" aria-hidden="true"><i>12a</i><i>6a</i><i>12p</i><i>6p</i><i></i></span>
+      </button>`).join("")}</div>`;
+
     view.innerHTML = `${subtabs("group")}
       <div class="row controls">
+        <div class="seg" role="group" aria-label="Layout"><button type="button" class="btn${state.mode === "days" ? " main" : ""}" data-mode="days" aria-pressed="${state.mode === "days"}">Day cards</button><button type="button" class="btn${state.mode === "grid" ? " main" : ""}" data-mode="grid" aria-pressed="${state.mode === "grid"}">Grid</button></div>
         <label>Days <select id="days"><option value="7">7</option><option value="14">14</option></select></label>
         <label>Who <select id="tier"><option value="">Everyone</option><option value="trustedFew">Trusted Few and Council</option><option value="council">Council</option><option value="cognizants">Cognizants</option></select></label>
-        <label>Best times of <select id="len"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option></select></label>
-        <span class="note small">Times in your zone: ${esc(zoneName(myZone()))}</span>
+        ${state.mode === "grid" ? `<label>Best times of <select id="len"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option></select></label>` : ""}
       </div>
+      <p class="note small">Your time: ${esc(zoneName(myZone()))}. ${state.mode === "days" ? "Each day shows its best stretch, when the most people are free the whole time. Tap a day for who's in." : "Darker means more people free. Tap an hour for who's in."}</p>
       ${people.length ? "" : `<p class="note">No one has filled in their availability yet. <a href="#schedule/mine">Fill in yours</a>.</p>`}
+      ${state.mode === "days" ? `${cards}<div id="cell" class="panel cellinfo" hidden></div>` : `
       ${picked.length ? `<h3>Best times</h3><ol class="best">${picked.map((b) => `<li><button type="button" data-cell="${b.i}">${esc(span(b.i, state.len))}</button> <span class="note small">${b.n} of ${people.length} free</span></li>`).join("")}</ol>` : ""}
-      <h3>Who's free <span class="note small">(${people.length} ${people.length === 1 ? "person" : "people"}; darker = more)</span></h3>
+      <h3>Who's free <span class="note small">(${people.length} ${people.length === 1 ? "person" : "people"})</span></h3>
       <div class="hours heat">
         <div class="hrow head"><span></span>${Array.from({ length: 24 }, (_, h) => `<i>${h % 3 ? "" : hourLabel(h)}</i>`).join("")}</div>
         ${days.map((d) => {
@@ -158,35 +193,38 @@ export function scheduleViews({ ask, esc, say, view, loading, failed, session })
           return `<div class="hrow"><span>${esc(day.toLocaleDateString(undefined, { weekday: "short", day: "numeric" }))}</span>${row.join("")}</div>`;
         }).join("")}
       </div>
-      <div id="cell" class="panel cellinfo" hidden></div>
-      <h3>Their time now</h3>
-      <ul class="clocks">${people.map((p) => `<li><a href="#file/${esc(p.id)}">${esc(p.name)}</a> <span class="note small">${esc(timeIn(p.tz, Date.now(), { weekday: "short" }))} · ${esc(zoneName(p.tz))}</span></li>`).join("") || `<li class="note">No one yet.</li>`}</ul>
+      <div id="cell" class="panel cellinfo" hidden></div>`}
+      <details class="more"><summary>Everyone's time right now</summary>
+      <ul class="clocks">${people.map((p) => `<li><a href="#file/${esc(p.id)}">${esc(p.name)}</a> <span class="note small">${esc(timeIn(p.tz, Date.now(), { weekday: "short" }))} · ${esc(zoneName(p.tz))}</span></li>`).join("") || `<li class="note">No one yet.</li>`}</ul></details>
       ${r.missing?.length ? `<p class="note small">Not filled in yet (only the Council sees this): ${r.missing.map(esc).join(", ")}</p>` : ""}`;
 
     view.querySelector("#days").value = state.days;
     view.querySelector("#tier").value = state.tier;
-    view.querySelector("#len").value = state.len;
+    for (const b of view.querySelectorAll("[data-mode]")) b.onclick = () => { try { localStorage.setItem(MODE, b.dataset.mode); } catch { /* blocked */ } groupView({ ...state, mode: b.dataset.mode }); };
+    if (view.querySelector("#len")) view.querySelector("#len").value = state.len;
     view.querySelector("#days").onchange = (e) => groupView({ ...state, days: Number(e.target.value) });
     view.querySelector("#tier").onchange = (e) => groupView({ ...state, tier: e.target.value });
-    view.querySelector("#len").onchange = (e) => groupView({ ...state, len: Number(e.target.value) });
+    if (view.querySelector("#len")) view.querySelector("#len").onchange = (e) => groupView({ ...state, len: Number(e.target.value) });
 
     const info = view.querySelector("#cell");
     const show = (k, len = 1) => {
       const c = cells[k], i = at(c);
-      const yes = len > 1 ? picked.find((b) => b.i === k)?.who ?? freeAt(i) : freeAt(i);
+      const yes = len > 1 ? (picked.find((b) => b.i === k)?.who ?? dayBest.find((x) => x.top?.k === k)?.top.who ?? freeAt(i)) : freeAt(i);
       const no = people.filter((p) => !yes.includes(p));
-      const notes = people.flatMap((p) => p.notes.filter((n) => i >= n.at && i < n.until).map((n) => `<li><b>${esc(p.name)}</b>: ${esc(n.note)}</li>`));
+      const notes = people.flatMap((p) => p.notes.filter((n) => n.at < i + len && n.until > i).map((n) => `<li><b>${esc(p.name)}</b>: ${esc(n.note)}</li>`));
       info.hidden = false;
       info.innerHTML = `<h2>${esc(span(k, len))}</h2>
         <p><b>${yes.length}</b> of ${people.length} free${len > 1 ? " the whole time" : ""}</p>
         ${yes.length ? `<p class="who yes">${yes.map((p) => `<span>${esc(p.name)} <i>${esc(timeIn(p.tz, c.ms))}</i></span>`).join("")}</p>` : ""}
         ${no.length ? `<p class="who no">${no.map((p) => `<span>${esc(p.name)} <i>${esc(timeIn(p.tz, c.ms))}</i></span>`).join("")}</p>` : ""}
         ${notes.length ? `<h3>Notes</h3><ul class="notes">${notes.join("")}</ul>` : ""}`;
-      for (const x of view.querySelectorAll(".heat b.sel")) x.classList.remove("sel");
+      for (const x of view.querySelectorAll(".heat b.sel, .daycard.sel")) x.classList.remove("sel");
+      view.querySelector(`.daycard[data-cell="${k}"]`)?.classList.add("sel");
       for (let j = k; j < k + len; j++) view.querySelector(`.heat b[data-cell="${j}"]`)?.classList.add("sel");
       info.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
-    view.querySelector(".heat").onclick = (e) => { const b = e.target.closest("b[data-cell]"); if (b) show(Number(b.dataset.cell)); };
+    for (const b of view.querySelectorAll(".daycard")) b.onclick = () => show(Number(b.dataset.cell), Number(b.dataset.len));
+    if (view.querySelector(".heat")) view.querySelector(".heat").onclick = (e) => { const b = e.target.closest("b[data-cell]"); if (b) show(Number(b.dataset.cell)); };
     for (const b of view.querySelectorAll(".best button")) b.onclick = () => show(Number(b.dataset.cell), state.len);
   }
 

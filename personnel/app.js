@@ -55,6 +55,7 @@ async function ask(op, extra = {}) {
   }
 }
 
+const RETURN = "pw-return"; // set by the War map (board/war/front-ui.js) before sending you here to log in
 function login() {
   const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
   sessionStorage.setItem(STATE, state);
@@ -76,7 +77,12 @@ async function finishLogin() {
   try {
     const r = await ask("login", { token });
     const exp = JSON.parse(atob(r.pass.split(".")[0].replace(/-/g, "+").replace(/_/g, "/"))).e;
+    sessionStorage.removeItem("pw-as"); // a new login starts as yourself
     setSession({ pass: r.pass, exp, me: r.me });
+    // sent here from the War map to log in: back there, signed in (same sign-in for both)
+    const back = sessionStorage.getItem(RETURN);
+    sessionStorage.removeItem(RETURN);
+    if (back && /^\/[\w\/.-]*(\?[\w=&.-]*)?(#[\w\/-]*)?$/.test(back)) { location.href = back; return true; }
     location.hash = r.me.canRoster ? "#roster" : "#me";
   } catch (e) {
     say(view, e.message, false);
@@ -320,6 +326,13 @@ function render() {
   const s = session();
   tabs.hidden = !s;
   if (!s) { who.textContent = "Files are sealed. Sign in to open them."; return signedOutView(); }
+  if (s.me.inServer === false) {
+    // signed in for the War map, but not in the server: nothing of Personnel is theirs to see
+    who.textContent = `Signed in as ${s.me.name}`;
+    tabs.hidden = true;
+    view.innerHTML = `<div class="panel"><h2>Not in the server</h2><p>You're signed in, so you can play the War. Personnel files are only for members of the Outer Heaven Discord.</p><p><a class="btn" href="../board/war.html">Open the War</a></p></div>`;
+    return;
+  }
   const isCouncil = s.me.tier === "council";
   if (!isCouncil) sessionStorage.removeItem("pw-as");
   const as = viewingAs(), me = meNow();
@@ -360,11 +373,20 @@ function render() {
 }
 
 document.getElementById("signout").onclick = () => { sessionStorage.removeItem("pw-as"); peopleCache = null; setSession(null); history.replaceState(null, "", location.pathname); render(); };
-addEventListener("hashchange", () => { if (!/access_token=|error=/.test(location.hash)) render(); });
+addEventListener("hashchange", () => {
+  if (location.hash === "#login" && !session() && ready()) { history.replaceState(null, "", location.pathname + location.search); return login(); }
+  if (!/access_token=|error=/.test(location.hash)) render();
+});
 (async () => {
   const h = await liveHook();
   if (h) config.webhook = h;
   if (ready()) mb = mailbox(config);
   if (mb && (await finishLogin())) { if (session()) render(); return; }
+  // #login: the War map sent you here to log in with Discord
+  if (location.hash === "#login") {
+    if (session() && sessionStorage.getItem(RETURN)) { const back = sessionStorage.getItem(RETURN); sessionStorage.removeItem(RETURN); location.href = back; return; }
+    history.replaceState(null, "", location.pathname + location.search);
+    if (ready()) return login();
+  }
   render();
 })();

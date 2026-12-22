@@ -164,3 +164,27 @@ body.viewing-as .viewas { border: 1px solid var(--amber); background: rgba(255,1
 .vis select { width: auto; max-width: 52%; padding: 5px 8px; font-size: 13px; }
 label.tick { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; font-size: 15px; }
 label.tick input { margin-top: 5px; }
+
+/* Schedule: day cards (the default group view) */
+.seg { display: inline-flex; gap: 0; }
+.seg .btn { border-radius: 0; }
+.seg .btn + .btn { margin-left: -1px; }
+.daycards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 12px 0; }
+.daycard { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 14px 16px; background: rgba(78,240,138,.04); border: 1px solid rgba(78,240,138,.25); color: inherit; font: inherit; cursor: pointer; }
+.daycard:hover, .daycard:focus-visible { border-color: var(--green); }
+.daycard.sel { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber) inset; }
+.daycard.none { opacity: .6; }
+.dc-day { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+.dc-best { font-size: 24px; font-weight: 700; line-height: 1.2; }
+.daycard:not(.none) .dc-best { color: var(--green); }
+.dc-n { font-size: 15px; opacity: .85; }
+.dc-n b { font-size: 17px; }
+.dc-bar { display: grid; grid-template-columns: repeat(24, 1fr); gap: 1px; margin-top: 8px; height: 12px; }
+.dc-bar i { background: rgba(255,255,255,.06); }
+.dc-bar i.l1 { background: rgba(78,240,138,.2); } .dc-bar i.l2 { background: rgba(78,240,138,.4); }
+.dc-bar i.l3 { background: rgba(78,240,138,.65); } .dc-bar i.l4 { background: var(--green); }
+.dc-bar i.on { box-shadow: 0 -3px 0 var(--amber); }
+.dc-ticks { display: grid; grid-template-columns: repeat(4, 1fr) 0; font-size: 11px; opacity: .55; font-style: normal; }
+.dc-ticks i { font-style: normal; }
+details.more { margin: 18px 0; }
+details.more summary { cursor: pointer; opacity: .8; }
