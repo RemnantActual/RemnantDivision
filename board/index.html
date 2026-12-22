@@ -463,7 +463,10 @@ details .old { padding: 18px 0; border-bottom: 1px solid var(--rule); }
 .fw-msg { margin: 0; color: #ff8a8a; font: 14px var(--mono); }
 .fw-msg.ok { color: var(--ours); }
 .fw-map { padding: 10px; background: radial-gradient(circle at 50% 50%, #04110a, #000 70%) !important; }
-.fw-map svg { display: block; width: 100%; max-width: 860px; margin: 0 auto; font-family: var(--mono); user-select: none; -webkit-tap-highlight-color: transparent; }
+.fw-stack { position: relative; max-width: 860px; margin: 0 auto; }
+.fw-under { position: absolute; inset: 0; pointer-events: none; }
+.fw-top { position: relative; }
+.fw-map svg { will-change: transform; display: block; width: 100%; font-family: var(--mono); user-select: none; -webkit-tap-highlight-color: transparent; }
 .fw-compass { font-size: 16px; fill: #4ef08a; fill-opacity: 0.55; letter-spacing: 2px; text-anchor: middle; dominant-baseline: middle; }
 .fw-arc { font-size: 20px; letter-spacing: 3px; stroke: #000; stroke-width: 4px; paint-order: stroke; }
 .fw-hq { font-size: 16px; letter-spacing: 5px; text-anchor: middle; stroke: #000; stroke-width: 5px; paint-order: stroke; pointer-events: none; }
@@ -490,7 +493,7 @@ details .old { padding: 18px 0; border-bottom: 1px solid var(--rule); }
 .fw-shield-ico.lg { width: 40px; height: 48px; margin-right: 12px; color: var(--c); filter: drop-shadow(0 0 6px var(--c)); }
 /* A hacked front (the Automatons): its card reads like an intrusion alert, and data runs along its wires on the map. */
 .fw-chip-ico { flex: none; width: 72px; height: 72px; margin-right: 6px; color: var(--c); filter: drop-shadow(0 0 6px var(--c)); }
-@media (max-width: 640px) { .fw-chip-ico { width: 44px; height: 44px; margin-right: 0; } .fw :is(.fw-hack, .fw-guard) .h { font-size: 18px; } .fw :is(.fw-hack, .fw-guard) > .row.sb { flex-wrap: nowrap; } :is(.fw-hack, .fw-guard) > .row.sb > .row { flex-wrap: nowrap; min-width: 0; } :is(.fw-hack, .fw-guard) > .row.sb > .btn { flex: none; } .fw-guard .fw-shield-ico.lg { margin-right: 0; } }
+@media (max-width: 640px) { .fw-chip-ico { width: 44px; height: 44px; margin-right: 0; } .fw :is(.fw-hack, .fw-guard, .fw-lab) .h { font-size: 18px; } .fw :is(.fw-hack, .fw-guard, .fw-lab) > .row.sb { flex-wrap: nowrap; } :is(.fw-hack, .fw-guard, .fw-lab) > .row.sb > .row { flex-wrap: nowrap; min-width: 0; } :is(.fw-hack, .fw-guard, .fw-lab) > .row.sb > .btn { flex: none; } .fw-guard .fw-shield-ico.lg { margin-right: 0; } }
 .fw .fw-hack { border-color: color-mix(in srgb, var(--c) 55%, transparent); background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--c) 7%, transparent) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--c) 7%, transparent) 0 1px, transparent 1px 24px), linear-gradient(160deg, color-mix(in srgb, var(--c) 13%, #050101), #050101 60%); }
 .fw-hack .fw-bio { font: 15px/1.6 var(--mono); }
 .fw-hack .fw-bio::before { content: "> "; color: var(--c); }
@@ -508,6 +511,17 @@ details .old { padding: 18px 0; border-bottom: 1px solid var(--rule); }
 @keyframes fw-sweep { 60%, 100% { transform: translateX(100%); } }
 .fw-guard .fw-hacklog { background: #010708; }
 .fw-guard .fw-hacklog p:not(.k) { color: #b4cdd0; }
+/* A lab front (R&D Experimental Programs): reactors, ripples and a containment field that never quite settles. */
+.fw .fw-orbit, .fw-sleep .fw-orbit { animation: fw-orbit 3.5s linear infinite; }
+@keyframes fw-orbit { to { stroke-dashoffset: -100; } }
+.fw .fw-ripple, .fw-sleep .fw-ripple { transform-box: fill-box; transform-origin: center; animation: fw-ripple 5s ease-out infinite; }
+@keyframes fw-ripple { 0% { transform: scale(0.35); opacity: 0.8; } 70%, 100% { transform: scale(1); opacity: 0; } }
+.fw .fw-core { animation: fw-ping 1.8s ease-in-out infinite; }
+.fw .fw-lab { border-color: color-mix(in srgb, var(--c) 55%, transparent); background: repeating-radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--c) 14%, transparent) 0 1px, transparent 1px 26px), radial-gradient(ellipse at 88% 12%, color-mix(in srgb, var(--c) 24%, #080208), #070107 65%); }
+.fw-lab .fw-breach { border: 1px dashed var(--c); border-radius: 18px; padding: 8px 18px; animation: fw-charge 3s ease-in-out infinite; }
+@keyframes fw-charge { 50% { box-shadow: inset 0 0 22px color-mix(in srgb, var(--c) 55%, transparent); } }
+.fw-lab .fw-hacklog { background: #070107; border-radius: 12px; }
+.fw-lab .fw-hacklog p:not(.k) { color: #d3b9cf; }
 .fw .fw-data, .fw-sleep .fw-data { animation: fw-data 2.4s linear infinite; }
 .fw .fw-data.hot, .fw-sleep .fw-data.hot { animation-duration: 1.6s; }
 .fw .fw-bad, .fw-sleep .fw-bad { animation: fw-bad 2.7s steps(1) infinite; }
@@ -519,7 +533,7 @@ details .old { padding: 18px 0; border-bottom: 1px solid var(--rule); }
 .fw-hacklog p.hit { color: var(--c) !important; }
 .fw-hacklog p span { color: var(--muted); margin-right: 6px; }
 @keyframes fw-data { to { stroke-dashoffset: -60; } }
-@media (prefers-reduced-motion: reduce) { .fw .fw-data, .fw-sleep .fw-data, .fw .fw-bad, .fw-sleep .fw-bad, .fw .fw-eye, .fw-hack .h::after, .fw .fw-plate, .fw-sleep .fw-plate, .fw-guard .fw-breach::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fw .fw-data, .fw-sleep .fw-data, .fw .fw-bad, .fw-sleep .fw-bad, .fw .fw-eye, .fw-hack .h::after, .fw .fw-plate, .fw-sleep .fw-plate, .fw-guard .fw-breach::after, .fw .fw-orbit, .fw-sleep .fw-orbit, .fw .fw-core, .fw-lab .fw-breach { animation: none; } .fw .fw-ripple, .fw-sleep .fw-ripple { animation: none; opacity: 0.25; } }
 .fw-arc { cursor: pointer; }
 .fw-arc:hover, .fw-arc:focus { stroke: #fff; stroke-width: 1px; outline: none; }
 .fw-time .row { flex-wrap: nowrap; }
