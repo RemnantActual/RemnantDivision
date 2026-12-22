@@ -211,3 +211,12 @@ button.link { background: none; border: 0; padding: 0; color: var(--green); text
 .tag { display: inline-block; padding: 1px 6px; border: 1px solid var(--amber); color: var(--amber); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
 .aquick select.acopy, .aadd select { width: auto; flex: 0 0 auto; }
 .aquick .anote { width: auto; }
+
+/* The Council's own fields on a file */
+.extra { margin-top: 8px; }
+.extra dd.multi { white-space: pre-wrap; }
+.xrow { display: grid; grid-template-columns: minmax(120px, 1fr) 120px minmax(160px, 2fr) auto; gap: 8px; align-items: start; margin-bottom: 8px; }
+.xrow textarea { min-height: 70px; }
+.xrow .xbtns { display: flex; gap: 4px; }
+@media (max-width: 640px) { .xrow { grid-template-columns: 1fr 110px; } .xrow .xv { grid-column: 1 / -1; } .xrow .xbtns { grid-column: 1 / -1; } }
+.msg:empty { display: none; }

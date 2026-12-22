@@ -968,7 +968,7 @@ function linkTap(n){if(!linkFrom){linkFrom=n.id;hint();decorate()}else if(n.id!=
 // Personnel updates those and leaves your own fields and notes alone.
 let PW=null;
 const pwLib=async()=>PW||(PW=await import('../personnel/connect.js'));
-const pwType=k=>k==='multiline'?'multiline':k==='date'?'date':'text';
+const pwType=k=>['multiline','date','number'].includes(k)?k:'text';
 function pwSay(h){$('#pwBody').innerHTML=h}
 async function pwOpen(){
   $('#pwGo').hidden=true;pwSay('<p class="tip">Opening…</p>');$('#pwD').showModal();
@@ -990,6 +990,8 @@ async function pwOpen(){
 async function pwFile(pw,id){
   const [d,f]=await Promise.all([pw.ask('dossier',{id}),pw.form()]);
   const fields=pw.questions(f).filter(q=>q.id in d.answers&&String(d.answers[q.id]).trim()).map(q=>({id:uid(),label:q.label,type:pwType(q.kind),show:false,red:false,value:String(d.answers[q.id]).slice(0,5000),pw:q.id}));
+  // the Council's own fields on the file (only the Council gets them)
+  for(const x of (d.rules&&Array.isArray(d.rules.extra)?d.rules.extra:[]))if(String(x.value).trim())fields.push({id:uid(),label:String(x.label).slice(0,60),type:pwType(x.type),show:false,red:false,value:String(x.value).slice(0,5000),pw:'x:'+x.id});
   return{d,fields};
 }
 async function pwAvatar(url){
