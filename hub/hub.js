@@ -19,8 +19,8 @@
     ["detective", "Detective Board", "detective/"],
     // Lore and Canon are one item: the board's Lore entries (board/lore.html) and the Canon reference link to each other.
     ["canon", "Lore", "canon/", false, ["lore"]],
-    // Not built yet, so it opens the under construction page under its own name.
-    ["personnel", "Personnel", "construction/?s=Personnel"],
+    // Members' files, the roster and the intake form: signed in with Discord, through Core Systems (personnel/).
+    ["personnel", "Personnel", "personnel/"],
   ];
   if (!document.querySelector('link[href$="hub/hub.css"]')) {
     const css = document.createElement("link");
@@ -64,7 +64,7 @@
   }
   // Pinned to the top on these sections. iPhone Safari blurs and dims whatever sits under the clock, but not a pinned solid bar.
   // CCN is left out: its pages come from another repository and may have pinned headers of their own.
-  if (["board", "home", "canon", "construction"].includes(here)) bar.classList.add("rd-sticky");
+  if (["board", "home", "canon", "construction", "personnel"].includes(here)) bar.classList.add("rd-sticky");
   if (here === "canon") document.documentElement.classList.add("rd-canon");
   if (me.dataset.app != null) {
     document.documentElement.classList.add("rd-app");

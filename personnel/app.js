@@ -1,0 +1,329 @@
+// Personnel: the roster, members' files, the intake form and your own file. Signed in with Discord
+// (OAuth implicit grant, scope identify): the token goes to Core Systems once, sealed, and Core Systems
+// answers with its own pass, kept here until it runs out. Which lines of a file you see is decided by
+// Core Systems from your Discord roles, never by this page.
+import config from "./config.js";
+import { mailbox, MailboxError } from "./mailbox.js";
+
+const SESSION = "pw-session", FORM = "pw-form", STATE = "pw-oauth-state";
+const view = document.getElementById("view"), tabs = document.getElementById("tabs"), who = document.getElementById("who");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const ready = () => Boolean(config.clientId && config.webhook && config.siteKey);
+let mb = null;
+
+// Core Systems keeps the mailbox's current address in hook.json, next to this page: if the webhook is ever
+// deleted, it makes a new one and commits the new address there. config.js has the first one, as a fallback.
+async function liveHook() {
+  try {
+    const r = await fetch(`hook.json?t=${Date.now()}`, { cache: "no-store" });
+    const j = r.ok ? await r.json() : null;
+    return /^\d{15,25}\/[\w-]{20,}$/.test(j?.webhook ?? "") ? j.webhook : null;
+  } catch { return null; }
+}
+
+// ---------- session ----------
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
+const session = () => { const s = read(SESSION); return s && s.exp > Date.now() ? s : null; };
+const setSession = (s) => (s ? localStorage.setItem(SESSION, JSON.stringify(s)) : (localStorage.removeItem(SESSION), localStorage.removeItem(FORM)));
+
+async function ask(op, extra = {}) {
+  const s = session();
+  if (!s && op !== "login") throw new MailboxError("Your sign-in has run out. Log in with Discord again.", 401);
+  const req = { op, ...(s ? { pass: s.pass } : {}), ...extra };
+  const used = config.webhook;
+  try {
+    try {
+      return await mb.ask(req);
+    } catch (e) {
+      // the webhook is gone: Core Systems will have made a new one and published it. Pick it up and try once more.
+      // (Requests made together all fail together; the first to get here switches, the rest just retry.)
+      if (e.status !== 503) throw e;
+      const h = await liveHook();
+      if (!h || h === used) throw new MailboxError("Core Systems is setting up a new mailbox. Try again in a few minutes.", 503);
+      if (h !== config.webhook) { config.webhook = h; mb = mailbox(config); }
+      return await mb.ask(req);
+    }
+  } catch (e) {
+    if (e.status === 401) { setSession(null); render(); }
+    throw e;
+  }
+}
+
+function login() {
+  const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+  sessionStorage.setItem(STATE, state);
+  const redirect = location.origin + location.pathname;
+  location.href = `${config.authorizeUrl ?? "https://discord.com/oauth2/authorize"}?${new URLSearchParams({ client_id: config.clientId, response_type: "token", redirect_uri: redirect, scope: "identify", state, prompt: "none" })}`;
+}
+
+// Back from Discord: #access_token=...&state=... The token is used once and never stored.
+async function finishLogin() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  const token = p.get("access_token"), error = p.get("error");
+  if (!token && !error) return false;
+  const want = sessionStorage.getItem(STATE);
+  sessionStorage.removeItem(STATE);
+  history.replaceState(null, "", location.pathname + location.search);
+  if (error) return say(view, "Discord login was cancelled.", false), true;
+  if (!want || p.get("state") !== want) return say(view, "That login didn't start on this page, so it wasn't used. Try again.", false), true;
+  view.innerHTML = `<p class="loading">Checking your login with Core Systems</p>`;
+  try {
+    const r = await ask("login", { token });
+    const exp = JSON.parse(atob(r.pass.split(".")[0].replace(/-/g, "+").replace(/_/g, "/"))).e;
+    setSession({ pass: r.pass, exp, me: r.me });
+    location.hash = r.me.canRoster ? "#roster" : "#me";
+  } catch (e) {
+    say(view, e.message, false);
+  }
+  return true;
+}
+
+// The form (CCN's intake.json), fetched once per sign-in.
+async function form() {
+  const f = read(FORM);
+  if (f?.steps) return f;
+  const r = await ask("form");
+  localStorage.setItem(FORM, JSON.stringify(r));
+  return r;
+}
+const fieldsOf = (steps) => new Map(steps.flatMap((s) => s.fields.map((f) => [f.id, f])));
+const isAgreement = (s) => Array.isArray(s.articles);
+const cleanLabel = (l) => String(l).replace(/ \(optional\)$/, "");
+
+// ---------- bits ----------
+function say(where, text, ok) {
+  let m = where.querySelector(":scope > .msg");
+  if (!m) { m = document.createElement("p"); where.append(m); }
+  m.className = `msg ${ok ? "ok" : "bad"}`;
+  m.textContent = text;
+}
+const avatar = (p) => (p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<div class="noav" aria-hidden="true"></div>`);
+const tierTag = (p) => `<span class="tier ${esc(p.tier ?? "")}">${esc(p.tierLabel ?? "No tier")}</span>`;
+const loading = (what) => (view.innerHTML = `<p class="loading">${esc(what)}</p>`);
+const failed = (e) => { view.innerHTML = `<div class="panel"><p>${esc(e.message)}</p><button class="btn" type="button" id="again">Try again</button></div>`; view.querySelector("#again").onclick = render; };
+
+// ---------- views ----------
+function signedOutView() {
+  if (!ready()) {
+    view.innerHTML = `<div class="panel"><h2>Not connected yet</h2><p class="note">This page isn't hooked up to Core Systems yet (personnel/config.js).</p></div>`;
+    return;
+  }
+  view.innerHTML = `<div class="panel">
+    <h2>Sign in</h2>
+    <p>Personnel files are for members of the Outer Heaven Discord. Sign in with Discord and Core Systems shows you what your tier may see.</p>
+    <p class="note small">Discord only tells Core Systems who you are (the "identify" permission). Everything between this page and Core Systems is encrypted; your sign-in lasts 12 hours on this device.</p>
+    <div class="row"><button class="btn main" type="button" id="go">Log in with Discord</button></div>
+  </div>`;
+  view.querySelector("#go").onclick = login;
+}
+
+async function rosterView() {
+  loading("Opening the roster");
+  let r;
+  try { r = await ask("roster"); } catch (e) { return failed(e); }
+  const people = r.people;
+  view.innerHTML = `<h2>Roster <span class="note small">${people.length}</span></h2>
+    <input type="search" class="filter" placeholder="Find a name, callsign or operative" aria-label="Filter the roster">
+    <div id="groups"></div>`;
+  const groups = view.querySelector("#groups");
+  const draw = (q) => {
+    const want = q.trim().toLowerCase();
+    const shown = people.filter((p) => !want || [p.name, p.callName, p.callsign, p.operative].some((x) => String(x ?? "").toLowerCase().includes(want)));
+    const byTier = new Map();
+    for (const p of shown) byTier.set(p.tierLabel, [...(byTier.get(p.tierLabel) ?? []), p]);
+    groups.innerHTML = [...byTier].map(([label, list]) => `<h3>${esc(label)} · ${list.length}</h3><div class="grid">${list.map((p) => `
+      <a class="card${p.onFile ? "" : " unfiled"}" href="#file/${esc(p.id)}">${avatar(p)}<div class="t">
+        <b>${esc(p.callsign || p.callName || p.name)}</b>
+        <span>${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span>
+        <span>${p.operative ? `Operative: ${esc(p.operative)}` : p.onFile ? "On file" : "No intake on file"}</span>
+      </div></a>`).join("")}</div>`).join("") || `<p class="note">No one matches.</p>`;
+  };
+  view.querySelector(".filter").oninput = (e) => draw(e.target.value);
+  draw("");
+}
+
+async function fileView(id) {
+  const me = session().me;
+  loading(id === me.id ? "Opening your file" : "Opening the file");
+  let r, f;
+  try { [r, f] = await Promise.all([ask("dossier", { id }), form()]); } catch (e) { return failed(e); }
+  const p = r.person, a = r.answers;
+  const sections = f.steps.filter((s) => !isAgreement(s) && s.id !== "sign" && (!s.showIf || a[s.showIf.field] === s.showIf.equals))
+    .map((s) => {
+      const rows = s.fields.filter((fd) => fd.id in a && String(a[fd.id]).trim()).map((fd) => `<dt>${esc(cleanLabel(fd.label))}</dt><dd>${esc(a[fd.id])}</dd>`).join("");
+      return rows ? `<h3>${esc(s.label)}</h3><dl class="fields">${rows}</dl>` : "";
+    }).join("");
+  const sign = "legal_name" in a ? `<h3>Signature</h3><dl class="fields"><dt>Full legal name</dt><dd class="locked">${esc(a.legal_name)}</dd></dl>` : "";
+  const agreements = r.agreements ? `<h3>Agreements</h3><ul class="agree">${r.agreements.map((x) => `<li>${x.signed ? "✅" : "⬜"} ${esc(x.label)}</li>`).join("")}</ul>` : "";
+  const when = r.submittedAt ? new Date(r.submittedAt.replace(" ", "T") + "Z").toLocaleDateString() : null;
+  view.innerHTML = `<div class="panel">
+    <div class="file-head">${avatar(p)}<div><h2>${esc(p.callsign || p.callName || p.name)}</h2><div class="row">${tierTag(p)}<span class="note small">${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span></div></div></div>
+    ${r.submittedAt ? `<p class="note small">Intake on file since ${esc(when)}${r.source === "google_form" ? " (copied from the Google Form)" : ""}.</p>` : `<p class="note">No intake on file${id === me.id ? ` yet. <a href="#intake">Start it</a>.` : "."}</p>`}
+    ${sections}${sign}${agreements}
+    ${r.hidden ? `<p class="note small">🔒 ${r.hidden} more line${r.hidden === 1 ? " is" : "s are"} sealed to higher tiers.</p>` : ""}
+    ${id === me.id && r.submittedAt ? `<div class="row" style="margin-top:18px"><a class="btn" href="#profile">Edit my file</a></div>` : ""}
+  </div>`;
+}
+
+// One field as a form control.
+function control(fd, value, name = fd.id) {
+  const v = value ?? "";
+  const req = fd.required ? " <em>*</em>" : "";
+  const count = fd.max ? `<span class="count" data-for="${esc(name)}">${String(v).length}/${fd.max}</span>` : "";
+  const head = `<span>${esc(cleanLabel(fd.label))}${req}${count}</span>`;
+  if (fd.type === "select") return `<label class="f">${head}<select name="${esc(name)}"><option value="">Pick one</option>${fd.options.map((o) => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
+  if (fd.type === "multiselect") {
+    const on = new Set(String(v).split(", ").filter(Boolean));
+    return `<fieldset class="f" style="border:0;padding:0;margin:0 0 16px"><label class="f" style="margin:0"><span>${esc(cleanLabel(fd.label))}${req}</span></label><div class="checks">${fd.options.map((o) => `<label><input type="checkbox" name="${esc(name)}" value="${esc(o)}"${on.has(o) ? " checked" : ""}> ${esc(o)}</label>`).join("")}</div></fieldset>`;
+  }
+  if (fd.type === "paragraph") return `<label class="f">${head}<textarea name="${esc(name)}" maxlength="${fd.max ?? 2000}">${esc(v)}</textarea></label>`;
+  const extra = fd.type === "date" ? ` placeholder="${esc(fd.placeholder ?? "MM/DD/YYYY")}" inputmode="numeric"` : fd.type === "initials" ? ` autocapitalize="characters" style="max-width:140px"` : "";
+  return `<label class="f">${head}<input type="text" name="${esc(name)}" value="${esc(v)}" maxlength="${fd.max ?? 200}"${extra}></label>`;
+}
+function valuesOf(formEl, fields) {
+  const out = {};
+  for (const fd of fields) {
+    if (fd.type === "multiselect") out[fd.id] = [...formEl.querySelectorAll(`input[name="${CSS.escape(fd.id)}"]:checked`)].map((x) => x.value);
+    else out[fd.id] = formEl.elements[fd.id]?.value ?? "";
+  }
+  return out;
+}
+function liveCounts(formEl) {
+  formEl.addEventListener("input", (e) => {
+    const c = formEl.querySelector(`.count[data-for="${CSS.escape(e.target.name ?? "")}"]`);
+    if (c) c.textContent = `${e.target.value.length}/${c.textContent.split("/")[1]}`;
+  });
+}
+
+// Saves a patch, in as many requests as it takes to fit Discord's message size.
+async function sendPatch(op, patch) {
+  const entries = Object.entries(patch);
+  if (!entries.length) return null;
+  const s = session();
+  if (entries.length === 1 || (await mb.fits({ op, pass: s.pass, patch }))) return ask(op, { patch });
+  const half = Math.ceil(entries.length / 2);
+  await sendPatch(op, Object.fromEntries(entries.slice(0, half)));
+  return sendPatch(op, Object.fromEntries(entries.slice(half)));
+}
+
+async function intakeView() {
+  loading("Opening your intake");
+  let f, r;
+  try { [f, r] = await Promise.all([form(), ask("intake")]); } catch (e) { return failed(e); }
+  let answers = { ...r.answers };
+  const visible = () => f.steps.filter((s) => !s.showIf || answers[s.showIf.field] === s.showIf.equals);
+  const done = (s) => s.fields.every((fd) => !fd.required || String(answers[fd.id] ?? "").trim()) && (!isAgreement(s) || answers[`${s.id}_agree`] === "I agree");
+  const start = () => { const k = visible().findIndex((s) => !done(s)); draw(k === -1 ? 0 : k); };
+  if (r.state === "submitted") {
+    view.innerHTML = `<div class="panel"><h2>Intake handed in</h2>
+      <p>Your intake is on file${r.submittedAt ? ` since ${esc(new Date(r.submittedAt.replace(" ", "T") + "Z").toLocaleDateString())}` : ""}. To change your callsign, pronouns or operative, <a href="#profile">edit your file</a> instead.</p>
+      <p class="note small">Redoing the intake starts a new one from your answers; you sign the agreements again, and the Council sees it as a new intake.</p>
+      <div class="row"><button class="btn" type="button" id="redo">Redo my intake</button></div></div>`;
+    view.querySelector("#redo").onclick = () => {
+      // the same as Core Systems' redo: agreements and signature are given fresh
+      for (const s of f.steps.filter(isAgreement)) { delete answers[`${s.id}_agree`]; for (const fd of s.fields) delete answers[fd.id]; }
+      for (const k of ["legal_name", "final_agreement", "form_date"]) delete answers[k];
+      start();
+    };
+    return;
+  }
+  function draw(i) {
+    const steps = visible(), step = steps[i], last = i === steps.length - 1;
+    const articles = isAgreement(step) ? step.articles.map(([t, x]) => `<div class="article"><b>${esc(t)}</b>${esc(x)}</div>`).join("") + `<p class="note small">${esc(step.agreeHeader ?? "Agree")}: enter your initials.</p>` : "";
+    view.innerHTML = `<h2>Intake</h2>
+      <ol class="steps">${steps.map((s, k) => `<li><button type="button" data-k="${k}" class="${done(s) ? "done" : ""}"${k === i ? ' aria-current="step"' : ""}>${esc(s.label)}</button></li>`).join("")}</ol>
+      <form class="panel" novalidate>
+        <h2>${esc(step.title ?? step.label)}</h2>${articles}
+        ${step.fields.map((fd) => control(fd, Array.isArray(answers[fd.id]) ? answers[fd.id].join(", ") : answers[fd.id])).join("")}
+        ${last ? `<p class="note small">${esc(f.finalAgreement ?? "")}</p>` : ""}
+        <div class="row">${i > 0 ? `<button class="btn" type="button" id="back">Back</button>` : ""}
+          <button class="btn main" type="submit">${last ? "Save and hand in" : "Save and next"}</button></div>
+      </form>`;
+    const el = view.querySelector("form");
+    liveCounts(el);
+    const save = async () => {
+      const patch = valuesOf(el, step.fields);
+      const res = await sendPatch("intake.save", patch);
+      for (const [k, v] of Object.entries(patch)) answers[k] = Array.isArray(v) ? v.join(", ") : v.trim();
+      if (isAgreement(step)) answers[`${step.id}_agree`] = answers[step.fields[0].id] ? "I agree" : "";
+      return res;
+    };
+    view.querySelectorAll(".steps button").forEach((b) => (b.onclick = async () => { try { await save(); } catch {} draw(Number(b.dataset.k)); }));
+    view.querySelector("#back")?.addEventListener("click", async () => { try { await save(); } catch {} draw(i - 1); });
+    el.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = el.querySelector("[type=submit]");
+      btn.disabled = true;
+      try {
+        await save();
+        if (!last) return draw(Math.min(i + 1, visible().length - 1));
+        const missing = visible().filter((s) => !done(s));
+        if (missing.length) { btn.disabled = false; return say(el, `Still to finish: ${missing.map((s) => s.label).join(", ")}.`, false); }
+        const out = await ask("intake.submit");
+        const s = session(); s.me.intake = "submitted"; setSession(s);
+        view.innerHTML = `<div class="panel"><h2>Handed in</h2><p>${esc(out.text)}</p><div class="row"><a class="btn main" href="#me">See my file</a></div></div>`;
+      } catch (err) { btn.disabled = false; say(el, err.message, false); }
+    };
+  }
+  start();
+}
+
+async function profileView() {
+  loading("Opening your file");
+  let f, r;
+  try { [f, r] = await Promise.all([form(), ask("profile")]); } catch (e) { return failed(e); }
+  if (!r.onFile) { view.innerHTML = `<div class="panel"><h2>Nothing to edit yet</h2><p>Hand in your <a href="#intake">intake</a> first; then you can keep your file up to date here.</p></div>`; return; }
+  const defs = fieldsOf(f.steps);
+  const fields = Object.keys(r.fields).map((k) => defs.get(k)).filter(Boolean);
+  view.innerHTML = `<form class="panel" novalidate><h2>Edit my file</h2>
+    <p class="note small">These change what your file shows. Your signed intake stays as it was; the Council can still see both. Empty a box to go back to your intake's answer.</p>
+    ${fields.map((fd) => control({ ...fd, required: false }, r.fields[fd.id])).join("")}
+    <div class="row"><button class="btn main" type="submit">Save</button><a class="btn" href="#me">Back to my file</a></div></form>`;
+  const el = view.querySelector("form");
+  liveCounts(el);
+  el.onsubmit = async (e) => {
+    e.preventDefault();
+    const now = valuesOf(el, fields), patch = {};
+    for (const [k, v] of Object.entries(now)) {
+      const flat = Array.isArray(v) ? v.join(", ") : v.trim();
+      if (flat !== String(r.fields[k] ?? "")) patch[k] = v;
+    }
+    if (!Object.keys(patch).length) return say(el, "Nothing changed.", true);
+    const btn = el.querySelector("[type=submit]"); btn.disabled = true;
+    try {
+      await sendPatch("profile.save", patch);
+      for (const [k, v] of Object.entries(patch)) r.fields[k] = Array.isArray(v) ? v.join(", ") : v.trim();
+      say(el, "Saved.", true);
+    } catch (err) { say(el, err.message, false); }
+    btn.disabled = false;
+  };
+}
+
+// ---------- routing ----------
+function render() {
+  const s = session();
+  tabs.hidden = !s;
+  if (!s) { who.textContent = "Files are sealed. Sign in to open them."; return signedOutView(); }
+  const me = s.me;
+  who.textContent = `Signed in as ${me.name} · ${me.tierLabel}`;
+  tabs.querySelector('[data-r="roster"]').hidden = !me.canRoster;
+  const h = location.hash.replace(/^#/, "") || (me.canRoster ? "roster" : "me");
+  const [route, arg] = h.split("/");
+  for (const a of tabs.querySelectorAll("a")) a.toggleAttribute("aria-current", a.dataset.r === route || (route === "file" && arg === me.id && a.dataset.r === "me"));
+  for (const a of tabs.querySelectorAll("a[aria-current]")) a.setAttribute("aria-current", "page");
+  if (route === "roster" && me.canRoster) return rosterView();
+  if (route === "file" && /^\d{15,25}$/.test(arg ?? "")) return fileView(arg);
+  if (route === "intake") return intakeView();
+  if (route === "profile") return profileView();
+  return fileView(me.id);
+}
+
+document.getElementById("signout").onclick = () => { setSession(null); history.replaceState(null, "", location.pathname); render(); };
+addEventListener("hashchange", () => { if (!/access_token=|error=/.test(location.hash)) render(); });
+(async () => {
+  const h = await liveHook();
+  if (h) config.webhook = h;
+  if (ready()) mb = mailbox(config);
+  if (mb && (await finishLogin())) { if (session()) render(); return; }
+  render();
+})();

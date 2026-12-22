@@ -89,7 +89,7 @@ jobs:
       - name: Collect the site
         run: |
           mkdir _site
-          cp -r index.html uplink.png .nojekyll fonts icons hub board ccn oris detective canon construction _site/
+          cp -r index.html uplink.png .nojekyll fonts icons hub board ccn oris detective canon construction personnel _site/
           rm -rf _site/board/scripts
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

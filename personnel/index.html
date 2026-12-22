@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Personnel · Remnant Division</title>
+<meta name="description" content="Personnel files of Outer Heaven [Remnant Division]. Members sign in with Discord.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<!-- The Personnel section: the roster, each member's file, the intake form and your own file.
+     Everything comes from Core Systems through its mailbox (mailbox.js), sealed end to end, after a
+     Discord login. Nothing personal is in this page or this repository. -->
+</head>
+<body>
+<div class="tape" aria-hidden="true"></div>
+<main>
+  <header class="head">
+    <p class="kicker">Outer Heaven · Remnant Division</p>
+    <h1>Personnel<span class="cursor" aria-hidden="true"></span></h1>
+    <p class="sub" id="who">Files are sealed. Sign in to open them.</p>
+  </header>
+  <nav class="tabs" id="tabs" hidden aria-label="Personnel">
+    <a href="#roster" data-r="roster">Roster</a>
+    <a href="#me" data-r="me">My file</a>
+    <a href="#intake" data-r="intake">Intake</a>
+    <a href="#profile" data-r="profile">Edit my file</a>
+    <button type="button" id="signout">Sign out</button>
+  </nav>
+  <section id="view" aria-live="polite"></section>
+</main>
+<noscript><main><p class="note">The personnel files need JavaScript.</p></main></noscript>
+<script type="module" src="app.js"></script>
+<script src="../hub/hub.js" data-section="personnel"></script>
+</body>
+</html>
