@@ -322,8 +322,52 @@ async function profileView() {
 
 // ---------- routing ----------
 let peopleCache = null; // the roster, for the Council's View as list
+// The site's yellow takes the colour of the signed-in member's Discord picture: its most common vivid hue,
+// made bright enough to read on black. Kept per picture, so it's worked out once. A grey picture keeps the yellow.
+const ACCENT = "pw-accent";
+async function accentOf(url) {
+  const kept = (() => { try { return JSON.parse(localStorage.getItem(ACCENT) || "null"); } catch { return null; } })();
+  if (kept?.url === url) return kept.color;
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.referrerPolicy = "no-referrer";
+  await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+  const cv = document.createElement("canvas"); cv.width = cv.height = 32;
+  const g = cv.getContext("2d", { willReadFrequently: true });
+  g.drawImage(img, 0, 0, 32, 32);
+  const px = g.getImageData(0, 0, 32, 32).data, bins = new Array(36).fill(0);
+  for (let i = 0; i < px.length; i += 4) {
+    const r = px[i] / 255, gr = px[i + 1] / 255, b = px[i + 2] / 255, a = px[i + 3];
+    if (a < 128) continue;
+    const mx = Math.max(r, gr, b), mn = Math.min(r, gr, b), d = mx - mn, l = (mx + mn) / 2;
+    if (d < 0.12 || l < 0.12 || l > 0.92) continue; // grey, near black or near white
+    const h = (mx === r ? ((gr - b) / d) % 6 : mx === gr ? (b - r) / d + 2 : (r - gr) / d + 4) * 60;
+    bins[Math.floor(((h + 360) % 360) / 10)] += d; // vivid pixels count for more
+  }
+  const best = bins.indexOf(Math.max(...bins));
+  // most of the picture grey: no colour to take
+  const color = bins[best] < 20 ? null : (() => {
+    // the average hue around the winning bin, as a bright, readable colour
+    let x = 0, y = 0;
+    for (const k of [best - 1, best, best + 1]) { const w = bins[(k + 36) % 36], a = ((k + 0.5) * 10 * Math.PI) / 180; x += Math.cos(a) * w; y += Math.sin(a) * w; }
+    const h = Math.round(((Math.atan2(y, x) * 180) / Math.PI + 360) % 360);
+    return `hsl(${h} 90% ${h > 200 && h < 290 ? 68 : 60}%)`; // blues and violets read darker, so lighter
+  })();
+  try { localStorage.setItem(ACCENT, JSON.stringify({ url, color })); } catch { /* full */ }
+  return color;
+}
+let accentFor = null;
+function applyAccent(url) {
+  if (url === accentFor) return;
+  accentFor = url;
+  const set = (c) => { if (accentFor === url) c ? document.documentElement.style.setProperty("--amber", c) : document.documentElement.style.removeProperty("--amber"); };
+  if (!url) return set(null);
+  accentOf(url).then(set, () => set(null));
+}
+
 function render() {
   const s = session();
+  applyAccent(s?.me?.avatar ?? null);
   tabs.hidden = !s;
   if (!s) { who.textContent = "Files are sealed. Sign in to open them."; return signedOutView(); }
   if (s.me.inServer === false) {

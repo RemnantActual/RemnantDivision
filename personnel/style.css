@@ -155,7 +155,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--g
 .viewas .btn { padding: 6px 10px; font-size: 11px; }
 .as-on { color: var(--amber); }
 .as-on b { color: var(--text); }
-body.viewing-as .viewas { border: 1px solid var(--amber); background: rgba(255,178,46,.06); }
+body.viewing-as .viewas { border: 1px solid var(--amber); background: color-mix(in srgb, var(--amber) 6%, transparent); }
 .tier.sealed { color: var(--red); }
 .vis { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px 18px; }
 .vis label { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
@@ -188,3 +188,26 @@ label.tick input { margin-top: 5px; }
 .dc-ticks i { font-style: normal; }
 details.more { margin: 18px 0; }
 details.more summary { cursor: pointer; opacity: .8; }
+
+/* Schedule: setting your own availability, as time ranges per day */
+.avail .aday { padding: 12px 0; border-top: 1px solid var(--rule); }
+.aday .ahead { margin-bottom: 6px; font-size: 17px; }
+.aday .ahead .tag { margin-left: 6px; }
+.aranges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; min-height: 34px; align-items: center; }
+.arange { display: inline-flex; align-items: center; gap: 6px; padding: 6px 4px 6px 12px; border: 1px solid var(--green); color: var(--green); font-size: 16px; font-weight: 600; }
+.arange .ax { background: none; border: 0; color: var(--muted); font-size: 16px; padding: 2px 8px; cursor: pointer; }
+.arange .ax:hover { color: var(--red); }
+.aquick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.aquick .btn, .aadd .btn { min-height: 36px; }
+.aquick select, .aadd select { min-height: 36px; }
+.aquick .anote { flex: 1 1 220px; min-height: 36px; }
+.aadd { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; padding: 10px; border: 1px dashed var(--rule-hi); }
+.aadd label { display: inline-flex; gap: 6px; align-items: center; }
+.astatus { font-size: 14px; color: var(--muted); }
+.astatus.ok { color: var(--green); }
+.astatus.bad { color: var(--red); }
+button.link { background: none; border: 0; padding: 0; color: var(--green); text-decoration: underline; cursor: pointer; font: inherit; }
+.btn.sm { padding: 6px 12px; font-size: 12px; }
+.tag { display: inline-block; padding: 1px 6px; border: 1px solid var(--amber); color: var(--amber); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.aquick select.acopy, .aadd select { width: auto; flex: 0 0 auto; }
+.aquick .anote { width: auto; }

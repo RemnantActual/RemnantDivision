@@ -246,80 +246,128 @@ export function scheduleViews({ ask, esc, say, view, loading, failed, session })
       return;
     }
 
-    const week = DAYNAMES.map((n, d) => ({ key: `w${d}`, label: n, bits: Array.from({ length: 24 }, (_, h) => getBit(r.week, d * 24 + h)) }));
-    const usual = (date) => week[weekdayOf(date)].bits.slice();
+    // Each day is a list of time ranges ("7 PM – 11 PM"), picked from dropdowns. A range past midnight carries
+    // into the next day. Stored as before: 24 hours a day (lib/personnel/schedule.js), so nothing else changes.
+    const FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const week = DAYNAMES.map((n, d) => Array.from({ length: 24 }, (_, h) => getBit(r.week, d * 24 + h)));
     const dates = Array.from({ length: r.days_ahead }, (_, i) => addDays(r.today, i));
     const dayState = new Map(dates.map((date) => {
       const o = r.days[date];
       return [date, { hours: o?.hours ? bitsOf(o.hours, 24) : null, note: o?.note ?? "", dirty: false }];
     }));
-    let weekDirty = false;
+    const usual = (date) => week[weekdayOf(date)];
+    let weekDirty = false, showDates = dates.some((d) => dayState.get(d).hours || dayState.get(d).note);
 
-    view.innerHTML = `${subtabs("mine")}
-      <div class="panel">
-        <div class="row" style="justify-content:space-between"><h2 style="margin:0">Your availability</h2>
-          <label class="small">Time zone <select id="tz">${zoneOptions(r.tz)}</select></label></div>
-        <p class="note small">All the hours below are in <b>${esc(zoneName(r.tz))}</b>${zoneName(r.tz) !== zoneName(browser) ? ` (this device is on ${esc(zoneName(browser))})` : ""}. Click or drag across hours to mark when you're free; again to unmark. It's ${esc(timeIn(r.tz))} there now.</p>
-        <h3>Usual week</h3>
-        <p class="note small">Your normal pattern. Each date below starts from it; change the dates that are different.</p>
-        <div id="week"></div>
-        <div class="row" style="margin-top:10px"><button class="btn" type="button" id="wclear">Clear the week</button></div>
-        <h3>The next two weeks</h3>
-        <p class="note small">Dimmed rows follow your usual week; paint a row to change just that date. A note shows to everyone on the schedule (up to ${r.noteMax} characters).</p>
-        <div id="dates"></div>
-        <div class="row" style="margin-top:18px"><button class="btn main" type="button" id="save">Save</button><span class="note small" id="dirty"></span></div>
-      </div>`;
-    const panel = view.querySelector(".panel");
-    const dirtyNote = () => { const n = [...dayState.values()].filter((s) => s.dirty).length + (weekDirty ? 1 : 0); view.querySelector("#dirty").textContent = n ? "Unsaved changes" : ""; };
+    const hourText = (h) => new Date(2000, 0, 1, h % 24).toLocaleTimeString(undefined, { hour: "numeric" });
+    const runs = (bits) => { const out = []; for (let h = 0; h < 24; h++) if (bits[h] && !bits[h - 1]) { let e = h; while (bits[e]) e++; out.push([h, e]); } return out; };
+    const hourOpts = (from, to, sel) => Array.from({ length: to - from + 1 }, (_, k) => from + k).map((h) => '<option value="' + h + '"' + (h === sel ? " selected" : "") + ">" + esc(h === 24 ? "12 AM (midnight)" : hourText(h)) + "</option>").join("");
+    const PRESETS = [["Evenings", 18, 23], ["Afternoons", 12, 18], ["All day", 0, 24]];
 
-    const drawDates = () => {
-      const box = view.querySelector("#dates");
-      const rows = dates.map((date) => {
-        const st = dayState.get(date);
-        return { key: date, label: esc(dateLabel(date)), cls: st.hours ? "changed" : "usual", bits: st.hours ? st.hours.slice() : usual(date) };
-      });
-      paintGrid(box, rows, (k, b) => { const st = dayState.get(k); st.hours = b.slice(); st.dirty = true; drawDates(); dirtyNote(); }, {
-        after: (row) => { const st = dayState.get(row.key);
-          return `<div class="row dtools" data-date="${row.key}"><input type="text" maxlength="${r.noteMax}" placeholder="Note (optional)" value="${esc(st.note)}" aria-label="Note for ${esc(dateLabel(row.key))}">
-            <button class="btn" type="button" data-a="busy">Busy all day</button>
-            <button class="btn" type="button" data-a="usual"${st.hours ? "" : " disabled"}>Back to usual</button></div>`; }
-      });
-      for (const t of box.querySelectorAll(".dtools")) {
-        const st = dayState.get(t.dataset.date);
-        t.querySelector("input").oninput = (e) => { st.note = e.target.value; st.dirty = true; dirtyNote(); };
-        t.querySelector('[data-a="busy"]').onclick = () => { st.hours = Array(24).fill(0); st.dirty = true; drawDates(); dirtyNote(); };
-        t.querySelector('[data-a="usual"]').onclick = () => { st.hours = null; st.dirty = true; drawDates(); dirtyNote(); };
-      }
+    // one day's editor; get() is its 24 hours, set(bits, spill) changes them (spill: hours past midnight, for the next day)
+    const dayRow = (key, title, bits, { sub = "", extra = "" } = {}) => {
+      const rs = runs(bits);
+      return '<div class="aday" data-k="' + key + '">' +
+        '<div class="ahead"><b>' + esc(title) + "</b>" + (sub ? ' <span class="note small">' + sub + "</span>" : "") + "</div>" +
+        '<div class="aranges">' + (rs.length ? rs.map(([f, t], i) => '<span class="arange">' + (f === 0 && t < 24 ? "until " + esc(hourText(t)) : esc(hourText(f)) + " – " + esc(t === 24 ? "midnight" : hourText(t))) + ' <button type="button" class="ax" data-rm="' + i + '" aria-label="Remove ' + esc(hourText(f)) + ' to ' + esc(hourText(t)) + '">✕</button></span>').join("") : '<span class="note">Not free</span>') + "</div>" +
+        '<div class="aquick">' + PRESETS.map(([l, f, t]) => '<button type="button" class="btn sm" data-pre="' + f + "-" + t + '">' + l + "</button>").join("") +
+        '<button type="button" class="btn sm" data-none>Not free</button><button type="button" class="btn sm main" data-add>+ Add time</button>' + extra + "</div>" +
+        '<div class="aadd" hidden><label>From <select data-f>' + hourOpts(0, 23, 19) + "</select></label>" +
+        '<label>to <select data-t>' + hourOpts(1, 24, 23) + '<option value="25">1 AM (next day)</option><option value="26">2 AM (next day)</option><option value="27">3 AM (next day)</option><option value="28">4 AM (next day)</option></select></label>' +
+        '<button type="button" class="btn main sm" data-ok>Add</button><button type="button" class="btn sm" data-cancel>Cancel</button></div></div>';
     };
-    paintGrid(view.querySelector("#week"), week, () => { weekDirty = true; drawDates(); dirtyNote(); });
-    view.querySelector("#wclear").onclick = () => { for (const w of week) w.bits.fill(0); weekDirty = true; paintGrid(view.querySelector("#week"), week, () => { weekDirty = true; drawDates(); dirtyNote(); }); drawDates(); dirtyNote(); };
-    drawDates();
 
-    const tzSel = view.querySelector("#tz");
-    tzSel.onchange = () => { weekDirty = true; dirtyNote(); };
-    view.querySelector("#save").onclick = async (e) => {
-      const btn = e.target;
-      btn.disabled = true;
-      try {
-        // the week and zone first, then the dates a few at a time (each message to Core Systems is small)
-        await ask("avail.save", { tz: tzSel.value, week: toHex(week.flatMap((w) => w.bits)) });
-        const changed = dates.filter((d) => dayState.get(d).dirty);
-        for (let i = 0; i < changed.length; i += 4) {
-          const days = {};
-          for (const d of changed.slice(i, i + 4)) {
-            const s = dayState.get(d);
-            days[d] = s.hours || s.note.trim() ? { hours: s.hours ? toHex(s.hours) : null, note: s.note } : null;
+    const save = (() => {
+      let timer = 0, busy = false, again = false;
+      const status = (t, cls = "") => { const el = view.querySelector("#astatus"); if (el) { el.textContent = t; el.className = "astatus " + cls; } };
+      async function run() {
+        if (busy) { again = true; return; }
+        busy = true; status("Saving…");
+        try {
+          if (weekDirty) { weekDirty = false; await ask("avail.save", { tz: r.tz, week: toHex(week.flat()) }); }
+          const changed = dates.filter((d) => dayState.get(d).dirty);
+          for (const d of changed) dayState.get(d).dirty = false;
+          for (let i = 0; i < changed.length; i += 4) {
+            const days = {};
+            for (const d of changed.slice(i, i + 4)) { const st = dayState.get(d); days[d] = st.hours || st.note.trim() ? { hours: st.hours ? toHex(st.hours) : null, note: st.note } : null; }
+            await ask("avail.save", { days });
           }
-          await ask("avail.save", { days });
-        }
-        weekDirty = false;
-        for (const s of dayState.values()) s.dirty = false;
-        dirtyNote();
-        say(panel, "Saved.", true);
-        if (tzSel.value !== r.tz) mineView();
-      } catch (err) { say(panel, err.message, false); }
-      btn.disabled = false;
-    };
+          status("Saved ✓ " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) + " · everyone sees it now", "ok");
+        } catch (err) { weekDirty = true; status("Not saved: " + err.message + " It'll try again on your next change.", "bad"); }
+        busy = false;
+        if (again) { again = false; run(); }
+      }
+      return (soon = 700) => { status("Saving…"); clearTimeout(timer); timer = setTimeout(run, soon); };
+    })();
+
+    function draw() {
+      const open = [...view.querySelectorAll(".aadd:not([hidden])")].map((x) => x.closest(".aday").dataset.k);
+      view.innerHTML = subtabs("mine") + '<div class="panel avail">' +
+        '<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Your availability</h2><span class="astatus" id="astatus"></span></div>' +
+        '<p class="note small">Times are in <b>' + esc(zoneName(r.tz)) + "</b> (it's " + esc(timeIn(r.tz)) + " there now)" + (zoneName(r.tz) !== zoneName(browser) ? "; this device is on " + esc(zoneName(browser)) : "") + '. <button type="button" class="link" id="tzopen">Change time zone</button></p>' +
+        '<div class="row" id="tzrow" hidden><select id="tz">' + zoneOptions(r.tz) + '</select><button type="button" class="btn main sm" id="tzsave">Use it</button></div>' +
+        "<h3>1. Your normal week</h3><p class=\"note small\">When you're usually free. Changes save on their own.</p>" +
+        FULL.map((n, d) => dayRow("w" + d, n, week[d], { extra: '<select class="acopy" aria-label="Copy ' + n + ' to"><option value="">Copy to…</option><option value="wd">Weekdays</option><option value="we">Weekend</option><option value="all">Every day</option></select>' })).join("") +
+        "<h3>2. Different on a date?</h3><p class=\"note small\">For the next two weeks. Anything you don't change follows your normal week. A note shows to everyone (up to " + r.noteMax + " characters).</p>" +
+        (showDates ? dates.map((date) => { const st = dayState.get(date);
+          return dayRow(date, dateLabel(date), st.hours ?? usual(date), { sub: st.hours ? '<span class="tag">Changed</span>' : "Normal week",
+            extra: (st.hours ? '<button type="button" class="btn sm" data-back>Back to normal</button>' : "") + '<input class="anote" type="text" maxlength="' + r.noteMax + '" placeholder="Note, e.g. might be late" value="' + esc(st.note) + '" aria-label="Note for ' + esc(dateLabel(date)) + '">' }); }).join("")
+          : '<button type="button" class="btn" id="showdates">Change a date or add a note</button>') +
+        "</div>";
+      for (const k of open) view.querySelector('.aday[data-k="' + k + '"] .aadd')?.removeAttribute("hidden");
+      wire();
+    }
+
+    // the hours behind a row, and changing them
+    const get = (k) => (k[0] === "w" ? week[+k.slice(1)] : (dayState.get(k).hours ?? usual(k)));
+    function set(k, bits, spill = []) {
+      if (k[0] === "w") {
+        const d = +k.slice(1); week[d] = bits; weekDirty = true;
+        if (spill.length) { const n = (d + 1) % 7; week[n] = week[n].map((b, h) => b || spill[h] || 0); }
+      } else {
+        const st = dayState.get(k); st.hours = bits; st.dirty = true;
+        const next = addDays(k, 1);
+        if (spill.length && dayState.has(next)) { const ns = dayState.get(next); ns.hours = (ns.hours ?? usual(next)).map((b, h) => b || spill[h] || 0); ns.dirty = true; }
+      }
+      draw(); save();
+    }
+    function wire() {
+      view.querySelector("#tzopen").onclick = () => { view.querySelector("#tzrow").hidden = false; };
+      view.querySelector("#tzsave").onclick = async () => {
+        try { await ask("avail.save", { tz: view.querySelector("#tz").value }); mineView(); } catch (e) { say(view.querySelector(".panel"), e.message, false); }
+      };
+      view.querySelector("#showdates")?.addEventListener("click", () => { showDates = true; draw(); });
+      for (const row of view.querySelectorAll(".aday")) {
+        const k = row.dataset.k, add = row.querySelector(".aadd");
+        row.querySelector("[data-add]").onclick = () => { add.hidden = false; row.querySelector("[data-f]").focus(); };
+        row.querySelector("[data-cancel]").onclick = () => { add.hidden = true; };
+        row.querySelector("[data-none]").onclick = () => set(k, Array(24).fill(0));
+        for (const p of row.querySelectorAll("[data-pre]")) p.onclick = () => { const [f, t] = p.dataset.pre.split("-").map(Number); set(k, get(k).map((b, h) => (h >= f && h < t ? 1 : b))); };
+        for (const x of row.querySelectorAll("[data-rm]")) x.onclick = () => { const [f, t] = runs(get(k))[+x.dataset.rm]; set(k, get(k).map((b, h) => (h >= f && h < t ? 0 : b))); };
+        const fSel = row.querySelector("[data-f]"), tSel = row.querySelector("[data-t]");
+        fSel.onchange = () => { if (+tSel.value <= +fSel.value) tSel.value = String(Math.min(24, +fSel.value + 3)); };
+        row.querySelector("[data-ok]").onclick = () => {
+          const f = +fSel.value, t = +tSel.value;
+          if (t <= f) { tSel.focus(); return; }
+          const bits = get(k).map((b, h) => (h >= f && h < Math.min(t, 24) ? 1 : b));
+          const spill = t > 24 ? Array.from({ length: 24 }, (_, h) => (h < t - 24 ? 1 : 0)) : [];
+          add.hidden = true; set(k, bits, spill);
+        };
+        row.querySelector(".acopy")?.addEventListener("change", (e) => {
+          const d = +k.slice(1), to = { wd: [0, 1, 2, 3, 4], we: [5, 6], all: [0, 1, 2, 3, 4, 5, 6] }[e.target.value] ?? [];
+          // a night that runs past midnight takes its early hours on the next day with it
+          const nxt = week[(d + 1) % 7], early = week[d][23] ? nxt.map((b, h) => (h < nxt.indexOf(0) || nxt.indexOf(0) < 0 ? b : 0)) : null;
+          const src = week[d].slice();
+          for (const x of to) week[x] = src.slice();
+          if (early) for (const x of to) week[(x + 1) % 7] = week[(x + 1) % 7].map((b, h) => b || early[h]);
+          weekDirty = true; draw(); save();
+        });
+        row.querySelector("[data-back]")?.addEventListener("click", () => { const st = dayState.get(k); st.hours = null; st.dirty = true; draw(); save(); });
+        const note = row.querySelector(".anote");
+        if (note) { note.oninput = () => { const st = dayState.get(k); st.note = note.value; st.dirty = true; save(1200); }; }
+      }
+    }
+    draw();
+    const st0 = view.querySelector("#astatus"); if (st0) st0.textContent = r.updatedAt ? "Saved · everyone sees it" : "Nothing saved yet";
   }
 
   // A member's file: their time now, and when they're free this week (on the viewer's clock).
