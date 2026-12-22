@@ -16,8 +16,9 @@ Live (once Pages is on): https://remnantactual.github.io/RemnantDivision/
 | `detective/` | Detective Board | DetectiveBoard |
 | `canon/` | Palingenesis, in the site's style (`canon/division.css`). Two prebuilt Detective Boards, built on each publish by `scripts/canon-boards.js`: the Verse (`verse-board.json`, from `verse-web.json`; it replaced the connection web, and `connections.html` now sends old links to it) and the Bible (`bible-board.json`, from `bible-web.json`; it replaced the Bible web, and `bible-web.html` sends old links to it). Open them at `detective/?board=verse` and `?board=bible` | palingenesis |
 | `ccn-app/` | CCN's manifest and icons; the publish copies them into `ccn/` so CCN can be added to a home screen | new |
-| `construction/` | Under construction page for a section that isn't ready: link to `construction/?s=Name` and it shows that name. The bar's Personnel tab opens it as `construction/?s=Personnel` | new |
+| `construction/` | Under construction page for a section that isn't ready: link to `construction/?s=Name` and it shows that name. | new |
 | `hub/` | The bar (`hub.js`, `hub.css`): the one menu for the whole site, the board's pages included. Each page loads `hub.js` at the end of its `<body>` | new |
+| `personnel/` | Personnel: the roster, members' files, the intake form and editing your own file. Signed in with Discord; everything goes through Core Systems on its sealed Discord-webhook mailbox (the bot's `lib/personnel/`). Core Systems keeps the webhook alive and commits its current address to `personnel/hook.json`; `config.js` holds the Discord app's client ID, the first address and the bot's public key | new |
 
 The old repos are not touched. The copies here won't pick up later changes made there.
 
