@@ -19,6 +19,8 @@
     ["detective", "Detective Board", "detective/"],
     // Lore and Canon are one item: the board's Lore entries (board/lore.html) and the Canon reference link to each other.
     ["canon", "Lore", "canon/", false, ["lore"]],
+    // Not built yet, so it opens the under construction page under its own name.
+    ["personnel", "Personnel", "construction/?s=Personnel"],
   ];
   if (!document.querySelector('link[href$="hub/hub.css"]')) {
     const css = document.createElement("link");
@@ -35,7 +37,8 @@
   const boardPage = (h) => h === "" || h === "#" ? pageTab || "board" : h === "#songs" ? "songs" : /^#war(\/.*)?$/.test(h) ? "war" : h === "#nullroute" ? "game"
     : /^#project(s|-\d+)$/.test(h) ? "projects" : /^#lore(-\d+)?$/.test(h) ? "lore" : "board";
   const mark = () => {
-    const now = here === "board" ? boardPage(location.hash) : here;
+    const now = here === "board" ? boardPage(location.hash)
+      : here === "construction" ? (new URLSearchParams(location.search).get("s") || "").trim().toLowerCase() : here; // that page stands in for the section it names
     let on = null;
     for (const a of nav.children) {
       const is = a.dataset.s === now || (a.dataset.also || "").split(" ").includes(now);

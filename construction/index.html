@@ -10,7 +10,7 @@
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <!-- A holding page for any section that isn't ready. Point a link at construction/?s=Name and the page
-     names that section; without ?s= it says "This section". Not in the bar. -->
+     names that section; without ?s= it says "This section". The bar's Personnel tab opens construction/?s=Personnel. -->
 <style>
 @font-face { font-family: "Chakra Petch"; font-weight: 600 700; font-display: swap; src: url(../fonts/chakra-petch-700.woff2) format("woff2"); }
 @font-face { font-family: "Share Tech Mono"; font-display: swap; src: url(../fonts/share-tech-mono.woff2) format("woff2"); }
@@ -63,15 +63,15 @@ p.note { margin: 0 0 24px; color: var(--muted); }
 <div class="tape" aria-hidden="true"></div>
 <main>
   <div class="panel">
-    <p class="kicker">Remnant Division // Works</p>
+    <p class="kicker" id="kicker">Remnant Division // Works</p>
     <h1><span id="name">This section</span><span class="cursor" aria-hidden="true"></span></h1>
-    <p class="sub">Under construction</p>
+    <p class="sub" id="sub">Under construction</p>
     <pre aria-label="Status"><span id="line-s">SECTION ........ <b>THIS SECTION</b></span>
 STATUS ......... <b>UNDER CONSTRUCTION</b>
 ACCESS ......... <b>NOT YET OPEN</b>
 DIVISION NET ... <i>ONLINE</i></pre>
     <div class="bar" aria-hidden="true"><span></span></div>
-    <p class="note">This part of the site is still being built. Check back later, or watch the board and Discord for when it opens.</p>
+    <p class="note" id="note">This part of the site is still being built. Check back later, or watch the board and Discord for when it opens.</p>
     <div class="go">
       <a class="main" href="../">Back to Division Net</a>
       <a href="../board/">The board</a>
@@ -86,6 +86,12 @@ DIVISION NET ... <i>ONLINE</i></pre>
   if (!s) return;
   document.getElementById("name").textContent = s;
   document.querySelector("#line-s b").textContent = s.toUpperCase();
+  // Personnel has its own wording.
+  if (s.toLowerCase() === "personnel") {
+    document.getElementById("kicker").textContent = "Under construction";
+    document.getElementById("sub").textContent = "Personnel files are coming.";
+    document.getElementById("note").remove();
+  }
   document.title = `${s} · Under construction · Remnant Division`;
 })();
 </script>
