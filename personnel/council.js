@@ -72,7 +72,7 @@ export function councilViews(h) {
   // ---------- one member's file ----------
   // One screen for a file: every answer with who can see it beside it, the agreements, the Council's own fields,
   // and the seal / hide switches. One Save sends only what changed.
-  const XTYPES = [["text", "Text"], ["multiline", "Multi-line"], ["date", "Date"], ["number", "Number"]];
+  const XTYPES = [["text", "Text"], ["multiline", "Multi-line"], ["date", "Date"], ["number", "Number"], ["link", "Link"]];
   async function editView(id) {
     loading("Opening the file for editing");
     let f, r;
@@ -96,7 +96,7 @@ export function councilViews(h) {
       '<input class="xl" type="text" maxlength="60" placeholder="Field name, e.g. Alias" value="' + esc(x.label) + '" aria-label="Field name">' +
       '<select class="xt" aria-label="Kind">' + XTYPES.map(([v, l]) => '<option value="' + v + '"' + (v === x.type ? " selected" : "") + ">" + l + "</option>").join("") + "</select>" +
       (x.type === "multiline" ? '<textarea class="xv" maxlength="4000" aria-label="Value">' + esc(x.value) + "</textarea>"
-        : '<input class="xv" type="' + (x.type === "date" ? "date" : x.type === "number" ? "number" : "text") + '" maxlength="500" value="' + esc(x.value) + '" aria-label="Value">') +
+        : '<input class="xv" type="' + (x.type === "date" ? "date" : x.type === "number" ? "number" : x.type === "link" ? "url" : "text") + '" maxlength="500"' + (x.type === "link" ? ' placeholder="https://…" inputmode="url"' : "") + ' value="' + esc(x.value) + '" aria-label="Value">') +
       '<span class="xbtns"><span class="seefixed">Council only</span><button type="button" class="btn sm" data-xrm aria-label="Remove">✕</button></span></div>';
 
     view.innerHTML = '<div class="panel">' +

@@ -147,6 +147,7 @@ svg.layer{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
 .card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--rule)}
 .card dt{font:11px/1.45 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);max-width:9em;overflow-wrap:anywhere}
 .card dd{margin:0;font-size:13px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
+.card a.lnk{color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--amber,#f5b041)}
 .tx{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--rule);font-size:13.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;color:#cfd7d3}
 .body{margin-top:8px;font-size:16px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
 .meta{margin-top:4px;font:12px/1.4 var(--mono);color:var(--muted);overflow-wrap:anywhere}
@@ -602,7 +603,10 @@ const TYPES={person:{label:'Person',w:240},team:{label:'Team',w:250},place:{labe
 const PAL=[['green','#4ef08a'],['red','#ff4d4d'],['amber','#ffb22e'],['cyan','#1ff2ff'],['blue','#4d8dff'],['violet','#b48cff'],['magenta','#ff2fe0'],['white','#e6ece9']];
 const PALHEX=PAL.map(p=>p[1]);
 const OLDC=Object.assign(Object.fromEntries(PAL),{yellow:'#ffb22e',pink:'#ff2fe0',black:'#8e9b96'});
-const FTYPES=[['text','Text'],['multiline','Multi-line'],['date','Date'],['number','Number']];
+const FTYPES=[['text','Text'],['multiline','Multi-line'],['date','Date'],['number','Number'],['link','Link']];
+// a Link field's address, if it's a web one ("twitch.tv/x" counts, as https://)
+const urlOf=v=>{v=String(v||'').trim();if(!v||/\s/.test(v))return null;if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;try{const u=new URL(v);return /^https?:$/.test(u.protocol)?u.href:null}catch(_){return null}};
+const urlText=u=>u.replace(/^https?:\/\/(www\.)?/i,'').replace(/\/$/,'');
 const CLR=['Unclassified','Restricted','Confidential','Secret','Top Secret'];
 const RELS=[['','No type',''],['knows','Knows','●'],['works for','Works for','⛓\uFE0E'],['member of','Member of','◆'],['family','Family','⌂'],['loves','Loves','♥\uFE0E'],['enemy','Enemy of','✕'],['killed','Killed','☠\uFE0E'],['created','Created','✦'],['owns','Owns','▣'],['located at','Located at','⌖'],['witnessed','Witnessed','◉'],['suspects','Suspects','?']];
 const REL=Object.fromEntries(RELS.map(r=>[r[0],r]));
@@ -743,7 +747,7 @@ function cardHTML(n){
     const alias=fs.find(f=>/^(alias|a\.?k\.?a\.?|nickname)$/i.test(f.label.trim()));
     const rest=fs.filter(f=>f!==alias);
     const s=n.status,showS=s&&s!==(B.tpl.statuses[0]||''),dead=isDeadStatus(s);
-    const v=f=>{const t=esc(fmtField(f));return f.red?`<span class="rd" title="Redacted — click to peek">${t}</span>`:t};
+    const v=f=>{const u=f.type==='link'&&urlOf(f.value);const t=u?`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(urlText(u))}</a>`:esc(fmtField(f));return f.red?`<span class="rd" title="Redacted — click to peek">${u?esc(urlText(u)):t}</span>`:t};
     return `<div class="card${dead?' dead':''}">${dead?XX:''}${lk}${showS?`<span class="chip" style="color:${statusColor(s)}">${esc(s)}</span>`:''}<div class="in">${ph}<div class="nm">${esc(n.title||(n.unknown?'Unknown':'Unknown subject'))}${n.unknown&&n.title?' ?':''}</div>`+
       (alias?`<div class="al">${v(alias)}</div>`:aka(n))+
       (rest.length?`<dl>${rest.map(f=>`<dt>${esc(f.label)}</dt><dd>${v(f)}</dd>`).join('')}</dl>`:'')+
@@ -968,7 +972,7 @@ function linkTap(n){if(!linkFrom){linkFrom=n.id;hint();decorate()}else if(n.id!=
 // Personnel updates those and leaves your own fields and notes alone.
 let PW=null;
 const pwLib=async()=>PW||(PW=await import('../personnel/connect.js'));
-const pwType=k=>['multiline','date','number'].includes(k)?k:'text';
+const pwType=k=>['multiline','date','number','link'].includes(k)?k:'text';
 function pwSay(h){$('#pwBody').innerHTML=h}
 async function pwOpen(){
   $('#pwGo').hidden=true;pwSay('<p class="tip">Opening…</p>');$('#pwD').showModal();
@@ -1107,6 +1111,7 @@ function pinch(){const [a,b]=[...ptrs.values()];return{mx:(a.x+b.x)/2,my:(a.y+b.
 const canMove=n=>!B.locked&&!n.locked;
 board.addEventListener('pointerdown',e=>{
   if(e.button===2)return;
+  if(e.target.closest&&e.target.closest('a.lnk'))return; // a link on a card opens, it doesn't drag
   tip.hidden=true;
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   try{board.setPointerCapture(e.pointerId)}catch(_){}
@@ -1216,11 +1221,12 @@ const pick=(label,k,opts,v)=>`<label class="fl">${esc(label)}<select data-k="${k
 function valueCtl(f){
   const k='fv.'+esc(f.id),l=esc(f.label||'Field')+(f.red?' · redacted':'');
   if(f.type==='multiline')return `<label class="fl">${l}<textarea class="sm" data-k="${k}">${esc(f.value)}</textarea></label>`;
-  const type=f.type==='date'?'date':f.type==='number'?'number':'text';
-  return `<label class="fl">${l}<input class="inp" data-k="${k}" type="${type}" value="${esc(f.value)}" autocomplete="off"></label>`;
+  const type=f.type==='date'?'date':f.type==='number'?'number':f.type==='link'?'url':'text';
+  const u=f.type==='link'&&urlOf(f.value);
+  return `<label class="fl">${l}<input class="inp" data-k="${k}" type="${type}" value="${esc(f.value)}" autocomplete="off"${f.type==='link'?' placeholder="https://…" inputmode="url"':''}></label>${u?`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:-6px 0 10px;font:12px var(--mono)">Open ${esc(urlText(u))} ↗</a>`:''}`;
 }
 function layoutRow(f,i,len){const id=esc(f.id);
-  const vt=f.type==='date'?'date':f.type==='number'?'number':'text';
+  const vt=f.type==='date'?'date':f.type==='number'?'number':f.type==='link'?'url':'text';
   const vi=f.type==='multiline'?`<textarea class="sm" data-k="fv.${id}" aria-label="${esc(f.label)} value" placeholder="Value" style="grid-column:1/-1;margin:0">${esc(f.value)}</textarea>`:`<input class="inp" data-k="fv.${id}" type="${vt}" value="${esc(f.value)}" aria-label="${esc(f.label)} value" placeholder="Value" style="grid-column:1/-1">`;
   return `<div class="fe"><input class="inp" data-k="fl.${id}" value="${esc(f.label)}" aria-label="Field name" placeholder="Field name" style="font:12px var(--mono);text-transform:uppercase;letter-spacing:.06em">
     <button type="button" class="tb ib danger" data-act="fdel" data-fid="${id}" aria-label="Remove field">✕</button>${vi}
