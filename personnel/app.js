@@ -3,6 +3,8 @@
 // answers with its own pass, kept here until it runs out. Which lines of a file you see is decided by
 // Core Systems from your Discord roles, never by this page.
 import config from "./config.js";
+import { scheduleViews } from "./schedule.js";
+import { councilViews, viewingAs } from "./council.js";
 import { mailbox, MailboxError } from "./mailbox.js";
 
 const SESSION = "pw-session", FORM = "pw-form", STATE = "pw-oauth-state";
@@ -22,14 +24,18 @@ async function liveHook() {
 }
 
 // ---------- session ----------
+// Requests that only read: the Council's "view as" goes along with these (council.js).
+const READS = new Set(["me", "form", "intake", "profile", "roster", "dossier", "avail", "avail.group"]);
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
+const meNow = () => (viewingAs()?.me ?? session()?.me);
 const session = () => { const s = read(SESSION); return s && s.exp > Date.now() ? s : null; };
 const setSession = (s) => (s ? localStorage.setItem(SESSION, JSON.stringify(s)) : (localStorage.removeItem(SESSION), localStorage.removeItem(FORM)));
 
 async function ask(op, extra = {}) {
   const s = session();
   if (!s && op !== "login") throw new MailboxError("Your sign-in has run out. Log in with Discord again.", 401);
-  const req = { op, ...(s ? { pass: s.pass } : {}), ...extra };
+  const v = viewingAs();
+  const req = { op, ...(s ? { pass: s.pass } : {}), ...(v && READS.has(op) && !("as" in extra) ? { as: v.as } : {}), ...extra };
   const used = config.webhook;
   try {
     try {
@@ -102,6 +108,11 @@ const tierTag = (p) => `<span class="tier ${esc(p.tier ?? "")}">${esc(p.tierLabe
 const loading = (what) => (view.innerHTML = `<p class="loading">${esc(what)}</p>`);
 const failed = (e) => { view.innerHTML = `<div class="panel"><p>${esc(e.message)}</p><button class="btn" type="button" id="again">Try again</button></div>`; view.querySelector("#again").onclick = render; };
 
+const council = councilViews({ ask, esc, say, view, loading: (w) => loading(w), failed: (e) => failed(e), form: () => form(), fieldsOf: (s) => fieldsOf(s),
+  control: (...x) => control(...x), valuesOf: (...x) => valuesOf(...x), liveCounts: (x) => liveCounts(x), sendPatch: (...x) => sendPatch(...x),
+  isAgreement: (s) => isAgreement(s), cleanLabel: (l) => cleanLabel(l), render: () => render() });
+const sched = scheduleViews({ ask, esc, say, view, loading: (w) => loading(w), failed: (e) => failed(e), session: () => session() });
+
 // ---------- views ----------
 function signedOutView() {
   if (!ready()) {
@@ -135,7 +146,7 @@ async function rosterView() {
       <a class="card${p.onFile ? "" : " unfiled"}" href="#file/${esc(p.id)}">${avatar(p)}<div class="t">
         <b>${esc(p.callsign || p.callName || p.name)}</b>
         <span>${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span>
-        <span>${p.operative ? `Operative: ${esc(p.operative)}` : p.onFile ? "On file" : "No intake on file"}</span>
+        <span>${p.hidden ? "Hidden · " : ""}${p.operative ? `Operative: ${esc(p.operative)}` : p.onFile ? "On file" : "No intake on file"}</span>
       </div></a>`).join("")}</div>`).join("") || `<p class="note">No one matches.</p>`;
   };
   view.querySelector(".filter").oninput = (e) => draw(e.target.value);
@@ -143,7 +154,7 @@ async function rosterView() {
 }
 
 async function fileView(id) {
-  const me = session().me;
+  const me = meNow(), council = session().me.tier === "council" && !viewingAs();
   loading(id === me.id ? "Opening your file" : "Opening the file");
   let r, f;
   try { [r, f] = await Promise.all([ask("dossier", { id }), form()]); } catch (e) { return failed(e); }
@@ -157,12 +168,16 @@ async function fileView(id) {
   const agreements = r.agreements ? `<h3>Agreements</h3><ul class="agree">${r.agreements.map((x) => `<li>${x.signed ? "✅" : "⬜"} ${esc(x.label)}</li>`).join("")}</ul>` : "";
   const when = r.submittedAt ? new Date(r.submittedAt.replace(" ", "T") + "Z").toLocaleDateString() : null;
   view.innerHTML = `<div class="panel">
-    <div class="file-head">${avatar(p)}<div><h2>${esc(p.callsign || p.callName || p.name)}</h2><div class="row">${tierTag(p)}<span class="note small">${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span></div></div></div>
+    <div class="file-head">${avatar(p)}<div><h2>${esc(p.callsign || p.callName || p.name)}</h2><div class="row">${tierTag(p)}${r.rules?.sealed ? `<span class="tier sealed">Sealed</span>` : ""}${r.rules?.hidden ? `<span class="tier sealed">Hidden</span>` : ""}<span class="note small">${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span></div></div></div>
     ${r.submittedAt ? `<p class="note small">Intake on file since ${esc(when)}${r.source === "google_form" ? " (copied from the Google Form)" : ""}.</p>` : `<p class="note">No intake on file${id === me.id ? ` yet. <a href="#intake">Start it</a>.` : "."}</p>`}
     ${sections}${sign}${agreements}
-    ${r.hidden ? `<p class="note small">🔒 ${r.hidden} more line${r.hidden === 1 ? " is" : "s are"} sealed to higher tiers.</p>` : ""}
-    ${id === me.id && r.submittedAt ? `<div class="row" style="margin-top:18px"><a class="btn" href="#profile">Edit my file</a></div>` : ""}
+    ${r.sealed ? `<p class="note small">🔒 This file is sealed to the Council.</p>` : ""}
+    ${r.hidden && !r.sealed ? `<p class="note small">🔒 ${r.hidden} more line${r.hidden === 1 ? " is" : "s are"} sealed to higher tiers.</p>` : ""}
+    <div id="strip"></div>
+    ${(id === me.id && r.submittedAt && !viewingAs()) || council ? `<div class="row" style="margin-top:18px">${id === me.id && r.submittedAt && !viewingAs() ? `<a class="btn" href="#profile">Edit my file</a>` : ""}${council ? `<a class="btn" href="#edit/${esc(id)}">Edit file (Council)</a>` : ""}</div>` : ""}
   </div>`;
+  // when they're free, for those who can see the schedule; quietly left out otherwise
+  if (me.canRoster) sched.strip(id).then((html) => { const s = view.querySelector("#strip"); if (s) s.innerHTML = html; }).catch(() => {});
 }
 
 // One field as a form control.
@@ -196,14 +211,14 @@ function liveCounts(formEl) {
 }
 
 // Saves a patch, in as many requests as it takes to fit Discord's message size.
-async function sendPatch(op, patch) {
+async function sendPatch(op, patch, extra = {}) {
   const entries = Object.entries(patch);
   if (!entries.length) return null;
   const s = session();
-  if (entries.length === 1 || (await mb.fits({ op, pass: s.pass, patch }))) return ask(op, { patch });
+  if (entries.length === 1 || (await mb.fits({ op, pass: s.pass, patch, ...extra }))) return ask(op, { patch, ...extra });
   const half = Math.ceil(entries.length / 2);
-  await sendPatch(op, Object.fromEntries(entries.slice(0, half)));
-  return sendPatch(op, Object.fromEntries(entries.slice(half)));
+  await sendPatch(op, Object.fromEntries(entries.slice(0, half)), extra);
+  return sendPatch(op, Object.fromEntries(entries.slice(half)), extra);
 }
 
 async function intakeView() {
@@ -300,25 +315,43 @@ async function profileView() {
 }
 
 // ---------- routing ----------
+let peopleCache = null; // the roster, for the Council's View as list
 function render() {
   const s = session();
   tabs.hidden = !s;
   if (!s) { who.textContent = "Files are sealed. Sign in to open them."; return signedOutView(); }
-  const me = s.me;
-  who.textContent = `Signed in as ${me.name} · ${me.tierLabel}`;
+  const isCouncil = s.me.tier === "council";
+  if (!isCouncil) sessionStorage.removeItem("pw-as");
+  const as = viewingAs(), me = meNow();
+  who.textContent = as ? `Signed in as ${s.me.name} · viewing as ${as.me.viewingAs.name}` : `Signed in as ${me.name} · ${me.tierLabel}`;
   tabs.querySelector('[data-r="roster"]').hidden = !me.canRoster;
+  tabs.querySelector('[data-r="schedule"]').hidden = !me.canRoster;
+  tabs.querySelector('[data-r="intake"]').hidden = Boolean(as);
+  tabs.querySelector('[data-r="profile"]').hidden = Boolean(as);
+  tabs.querySelector('[data-r="council"]').hidden = !isCouncil || Boolean(as);
+  document.body.classList.toggle("viewing-as", Boolean(as));
+  const bar = document.getElementById("viewas");
+  bar.hidden = !isCouncil;
+  if (isCouncil) {
+    council.drawBar(bar, peopleCache);
+    if (!peopleCache) ask("roster", { as: undefined }).then((x) => { peopleCache = x.people; council.drawBar(bar, peopleCache); }).catch(() => {});
+  }
   const h = location.hash.replace(/^#/, "") || (me.canRoster ? "roster" : "me");
   const [route, arg] = h.split("/");
   for (const a of tabs.querySelectorAll("a")) a.toggleAttribute("aria-current", a.dataset.r === route || (route === "file" && arg === me.id && a.dataset.r === "me"));
   for (const a of tabs.querySelectorAll("a[aria-current]")) a.setAttribute("aria-current", "page");
   if (route === "roster" && me.canRoster) return rosterView();
+  if (route === "schedule" && me.canRoster) return arg === "mine" && !as ? sched.mineView() : sched.groupView();
+  if (route === "council" && isCouncil && !as) return council.fieldsView();
+  if (route === "edit" && isCouncil && !as && /^\d{15,25}$/.test(arg ?? "")) return council.editView(arg);
+  if ((route === "intake" || route === "profile") && as) return fileView(me.id);
   if (route === "file" && /^\d{15,25}$/.test(arg ?? "")) return fileView(arg);
   if (route === "intake") return intakeView();
   if (route === "profile") return profileView();
   return fileView(me.id);
 }
 
-document.getElementById("signout").onclick = () => { setSession(null); history.replaceState(null, "", location.pathname); render(); };
+document.getElementById("signout").onclick = () => { sessionStorage.removeItem("pw-as"); peopleCache = null; setSession(null); history.replaceState(null, "", location.pathname); render(); };
 addEventListener("hashchange", () => { if (!/access_token=|error=/.test(location.hash)) render(); });
 (async () => {
   const h = await liveHook();
