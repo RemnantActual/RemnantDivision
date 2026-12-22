@@ -120,7 +120,10 @@ export function scheduleViews({ ask, esc, say, view, loading, failed, session })
     const hours = Math.ceil((cells.at(-1).ms - from) / HOUR) + 1;
     let r;
     try { r = await ask("avail.group", { from, hours }); } catch (e) { return failed(e); }
-    const people = r.people.filter((p) => !state.tier || p.tier === state.tier || (state.tier === "trustedFew" && p.tier === "council"));
+    // "Who" is a group, or one person ("p:<id>") who has filled theirs in
+    let person = state.tier.startsWith("p:") ? r.people.find((p) => p.id === state.tier.slice(2)) ?? null : null;
+    if (state.tier.startsWith("p:") && !person) state = { ...state, tier: "" };
+    const people = person ? [person] : r.people.filter((p) => !state.tier || p.tier === state.tier || (state.tier === "trustedFew" && p.tier === "council"));
     const free = new Map(people.map((p) => [p.id, bitsOf(p.free, r.hours)]));
     const at = (c) => Math.floor((c.ms - r.from) / HOUR);
     const freeAt = (i) => people.filter((p) => free.get(p.id)[i]);
@@ -173,14 +176,59 @@ export function scheduleViews({ ask, esc, say, view, loading, failed, session })
         <span class="dc-ticks" aria-hidden="true"><i>12a</i><i>6a</i><i>12p</i><i>6p</i><i></i></span>
       </button>`).join("")}</div>`;
 
+    const whoSelect = `<label>Who <select id="tier"><optgroup label="Groups"><option value="">Everyone</option><option value="trustedFew">Trusted Few and Council</option><option value="council">Council</option><option value="cognizants">Cognizants</option></optgroup>${r.people.length ? `<optgroup label="One person">${[...r.people].sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<option value="p:${esc(p.id)}">${esc(p.name)}</option>`).join("")}</optgroup>` : ""}</select></label>`;
+
+    // ---------- one person: when they're free, day by day, on the viewer's clock ----------
+    if (person) {
+      const mine = bitsOf(person.free, r.hours);
+      const isOn = (k) => Boolean(mine[at(cells[k])]);
+      const dayRuns = days.map((d) => {
+        const ks = cells.map((c, k) => (c.d === d ? k : -1)).filter((k) => k >= 0), out = [];
+        for (let a = 0; a < ks.length; a++) {
+          if (!isOn(ks[a])) continue;
+          let b = a;
+          while (b + 1 < ks.length && isOn(ks[b + 1]) && cells[ks[b + 1]].ms - cells[ks[b]].ms === HOUR) b++;
+          out.push(b - a + 1 >= 24 ? "All day" : timeSpan(ks[a], b - a + 1));
+          a = b;
+        }
+        return { d, out };
+      });
+      const total = cells.filter((_, k) => isOn(k)).length;
+      const notes = person.notes.map((n) => `<li><b>${esc(dateLabel(n.date))}</b> (their date): ${esc(n.note)}</li>`).join("");
+      view.innerHTML = `${subtabs("group")}
+        <div class="row controls">
+          <label>Days <select id="days"><option value="7">7</option><option value="14">14</option></select></label>
+          ${whoSelect}
+        </div>
+        <div class="panel person">
+          <h2>${esc(person.name)} <span class="note small">${esc(person.tierLabel ?? "")}</span></h2>
+          <p class="note small">It's ${esc(timeIn(person.tz, Date.now(), { weekday: "short" }))} for them (${esc(zoneName(person.tz))}). Times below are on your clock (${esc(zoneName(myZone()))}).</p>
+          ${total ? "" : `<p class="note">Not free at all in the next ${state.days} days.</p>`}
+          <ul class="pdays">${dayRuns.map(({ d, out }) => `<li><b>${esc(dayName(d))}</b> <span class="${out.length ? "" : "note"}">${out.length ? out.map(esc).join(", ") : "Not free"}</span></li>`).join("")}</ul>
+          <div class="hours heat mini">
+            <div class="hrow head"><span></span>${Array.from({ length: 24 }, (_, h) => `<i>${h % 3 ? "" : hourLabel(h)}</i>`).join("")}</div>
+            ${days.map((d) => { const day = new Date(midnight); day.setDate(day.getDate() + d);
+              return `<div class="hrow"><span>${esc(day.toLocaleDateString(undefined, { weekday: "short", day: "numeric" }))}</span>${Array.from({ length: 24 }, (_, h) => { const k = cells.findIndex((c) => c.d === d && c.h === h); return k < 0 ? `<b class="gap"></b>` : `<b class="${isOn(k) ? "l4" : "l0"}"></b>`; }).join("")}</div>`; }).join("")}
+          </div>
+          ${notes ? `<h3>Their notes</h3><ul class="notes">${notes}</ul>` : ""}
+          <div class="row" style="margin-top:14px"><a class="btn" href="#file/${esc(person.id)}">Open their file</a><button type="button" class="btn" id="everyone">Back to everyone</button></div>
+        </div>`;
+      view.querySelector("#days").value = state.days;
+      view.querySelector("#tier").value = state.tier;
+      view.querySelector("#days").onchange = (e) => groupView({ ...state, days: Number(e.target.value) });
+      view.querySelector("#tier").onchange = (e) => groupView({ ...state, tier: e.target.value });
+      view.querySelector("#everyone").onclick = () => groupView({ ...state, tier: "" });
+      return;
+    }
+
     view.innerHTML = `${subtabs("group")}
       <div class="row controls">
         <div class="seg" role="group" aria-label="Layout"><button type="button" class="btn${state.mode === "days" ? " main" : ""}" data-mode="days" aria-pressed="${state.mode === "days"}">Day cards</button><button type="button" class="btn${state.mode === "grid" ? " main" : ""}" data-mode="grid" aria-pressed="${state.mode === "grid"}">Grid</button></div>
         <label>Days <select id="days"><option value="7">7</option><option value="14">14</option></select></label>
-        <label>Who <select id="tier"><option value="">Everyone</option><option value="trustedFew">Trusted Few and Council</option><option value="council">Council</option><option value="cognizants">Cognizants</option></select></label>
+        ${whoSelect}
         ${state.mode === "grid" ? `<label>Best times of <select id="len"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option></select></label>` : ""}
       </div>
-      <p class="note small">Your time: ${esc(zoneName(myZone()))}. ${state.mode === "days" ? "Each day shows its best stretch, when the most people are free the whole time. Tap a day for who's in." : "Darker means more people free. Tap an hour for who's in."}</p>
+      <p class="note small">Your time: ${esc(zoneName(myZone()))}. ${state.mode === "days" ? "Each day shows its best stretch, when the most people are free the whole time. Tap a day for who's in, and a name for their week." : "Darker means more people free. Tap an hour for who's in, and a name for their week."}</p>
       ${people.length ? "" : `<p class="note">No one has filled in their availability yet. <a href="#schedule/mine">Fill in yours</a>.</p>`}
       ${state.mode === "days" ? `${cards}<div id="cell" class="panel cellinfo" hidden></div>` : `
       ${picked.length ? `<h3>Best times</h3><ol class="best">${picked.map((b) => `<li><button type="button" data-cell="${b.i}">${esc(span(b.i, state.len))}</button> <span class="note small">${b.n} of ${people.length} free</span></li>`).join("")}</ol>` : ""}
@@ -215,12 +263,13 @@ export function scheduleViews({ ask, esc, say, view, loading, failed, session })
       info.hidden = false;
       info.innerHTML = `<h2>${esc(span(k, len))}</h2>
         <p><b>${yes.length}</b> of ${people.length} free${len > 1 ? " the whole time" : ""}</p>
-        ${yes.length ? `<p class="who yes">${yes.map((p) => `<span>${esc(p.name)} <i>${esc(timeIn(p.tz, c.ms))}</i></span>`).join("")}</p>` : ""}
-        ${no.length ? `<p class="who no">${no.map((p) => `<span>${esc(p.name)} <i>${esc(timeIn(p.tz, c.ms))}</i></span>`).join("")}</p>` : ""}
+        ${yes.length ? `<p class="who yes">${yes.map((p) => `<button type="button" data-p="${esc(p.id)}" title="See ${esc(p.name)}'s schedule">${esc(p.name)} <i>${esc(timeIn(p.tz, c.ms))}</i></button>`).join("")}</p>` : ""}
+        ${no.length ? `<p class="who no">${no.map((p) => `<button type="button" data-p="${esc(p.id)}" title="See ${esc(p.name)}'s schedule">${esc(p.name)} <i>${esc(timeIn(p.tz, c.ms))}</i></button>`).join("")}</p>` : ""}
         ${notes.length ? `<h3>Notes</h3><ul class="notes">${notes.join("")}</ul>` : ""}`;
       for (const x of view.querySelectorAll(".heat b.sel, .daycard.sel")) x.classList.remove("sel");
       view.querySelector(`.daycard[data-cell="${k}"]`)?.classList.add("sel");
       for (let j = k; j < k + len; j++) view.querySelector(`.heat b[data-cell="${j}"]`)?.classList.add("sel");
+      for (const b of info.querySelectorAll("[data-p]")) b.onclick = () => groupView({ ...state, tier: "p:" + b.dataset.p });
       info.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
     for (const b of view.querySelectorAll(".daycard")) b.onclick = () => show(Number(b.dataset.cell), Number(b.dataset.len));
