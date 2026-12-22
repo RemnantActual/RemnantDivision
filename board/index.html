@@ -489,8 +489,8 @@ details .old { padding: 18px 0; border-bottom: 1px solid var(--rule); }
 .fw-dot.big { width: 18px; height: 18px; }
 .fw-shield-ico.lg { width: 40px; height: 48px; margin-right: 12px; color: var(--c); filter: drop-shadow(0 0 6px var(--c)); }
 /* A hacked front (the Automatons): its card reads like an intrusion alert, and data runs along its wires on the map. */
-.fw-chip-ico { flex: none; width: 46px; height: 46px; margin-right: 6px; color: var(--c); filter: drop-shadow(0 0 6px var(--c)); }
-@media (max-width: 640px) { .fw-chip-ico { width: 32px; height: 32px; margin-right: 0; } .fw .fw-hack .h { font-size: 19px; } .fw .fw-hack > .row.sb { flex-wrap: nowrap; } .fw-hack > .row.sb > .row { flex-wrap: nowrap; min-width: 0; } .fw-hack > .row.sb > .btn { flex: none; } }
+.fw-chip-ico { flex: none; width: 72px; height: 72px; margin-right: 6px; color: var(--c); filter: drop-shadow(0 0 6px var(--c)); }
+@media (max-width: 640px) { .fw-chip-ico { width: 44px; height: 44px; margin-right: 0; } .fw :is(.fw-hack, .fw-guard) .h { font-size: 18px; } .fw :is(.fw-hack, .fw-guard) > .row.sb { flex-wrap: nowrap; } :is(.fw-hack, .fw-guard) > .row.sb > .row { flex-wrap: nowrap; min-width: 0; } :is(.fw-hack, .fw-guard) > .row.sb > .btn { flex: none; } .fw-guard .fw-shield-ico.lg { margin-right: 0; } }
 .fw .fw-hack { border-color: color-mix(in srgb, var(--c) 55%, transparent); background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--c) 7%, transparent) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--c) 7%, transparent) 0 1px, transparent 1px 24px), linear-gradient(160deg, color-mix(in srgb, var(--c) 13%, #050101), #050101 60%); }
 .fw-hack .fw-bio { font: 15px/1.6 var(--mono); }
 .fw-hack .fw-bio::before { content: "> "; color: var(--c); }
@@ -499,9 +499,27 @@ details .old { padding: 18px 0; border-bottom: 1px solid var(--rule); }
 @keyframes fw-glitch { 0%, 91%, 100% { opacity: 0; } 92% { opacity: 1; clip-path: inset(15% 0 60% 0); transform: translateX(-4px); } 94% { opacity: 1; clip-path: inset(55% 0 20% 0); transform: translateX(5px); } 96% { opacity: 1; clip-path: inset(35% 0 45% 0); transform: translateX(-2px); } 98% { opacity: 0; } }
 .fw-breach { margin: 0; padding: 8px 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; border-left: 3px solid var(--c); background: color-mix(in srgb, var(--c) 14%, #000); font: 13px/1.5 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); }
 .fw-breach b { font-weight: 400; color: var(--c); }
+/* A guarded front (the CCN Defense System): shield plates that light up in a slow wave, and a calm, clean card. */
+.fw .fw-plate, .fw-sleep .fw-plate { opacity: 0; animation: fw-plate 4.8s ease-in-out infinite; }
+@keyframes fw-plate { 0%, 45%, 100% { opacity: 0; } 20% { opacity: 0.3; } }
+.fw .fw-guard { border-color: color-mix(in srgb, var(--c) 60%, transparent); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='72.75'%3E%3Cpath d='M21 0V12.1L42 24.2V48.5L21 60.6V72.75M21 12.1L0 24.2V48.5L21 60.6' fill='none' stroke='%231ff2ff' stroke-opacity='.13'/%3E%3C/svg%3E"), radial-gradient(ellipse at 15% 0, color-mix(in srgb, var(--c) 20%, #010708), #010708 70%); }
+.fw-guard .fw-breach { position: relative; overflow: hidden; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); border-radius: 3px; }
+.fw-guard .fw-breach::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--c) 35%, transparent) 50%, transparent 65%); transform: translateX(-100%); animation: fw-sweep 5s ease-in-out infinite; }
+@keyframes fw-sweep { 60%, 100% { transform: translateX(100%); } }
+.fw-guard .fw-hacklog { background: #010708; }
+.fw-guard .fw-hacklog p:not(.k) { color: #b4cdd0; }
 .fw .fw-data, .fw-sleep .fw-data { animation: fw-data 2.4s linear infinite; }
+.fw .fw-data.hot, .fw-sleep .fw-data.hot { animation-duration: 1.6s; }
+.fw .fw-bad, .fw-sleep .fw-bad { animation: fw-bad 2.7s steps(1) infinite; }
+@keyframes fw-bad { 0%, 100% { opacity: 0.9; } 20% { opacity: 0.15; } 28% { opacity: 0.7; } 36% { opacity: 0.1; } 70% { opacity: 0.45; } }
+.fw .fw-eye { animation: fw-eye 4s ease-in-out infinite; }
+@keyframes fw-eye { 0%, 100% { transform: translateX(-11px); } 50% { transform: translateX(11px); } }
+.fw-hacklog { padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); background: #050101; display: flex; flex-direction: column; gap: 4px; }
+.fw-hacklog p:not(.k) { margin: 0; font: 14px/1.45 var(--mono); color: #c9b4b4; }
+.fw-hacklog p.hit { color: var(--c) !important; }
+.fw-hacklog p span { color: var(--muted); margin-right: 6px; }
 @keyframes fw-data { to { stroke-dashoffset: -60; } }
-@media (prefers-reduced-motion: reduce) { .fw .fw-data, .fw-sleep .fw-data, .fw-hack .h::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fw .fw-data, .fw-sleep .fw-data, .fw .fw-bad, .fw-sleep .fw-bad, .fw .fw-eye, .fw-hack .h::after, .fw .fw-plate, .fw-sleep .fw-plate, .fw-guard .fw-breach::after { animation: none; } }
 .fw-arc { cursor: pointer; }
 .fw-arc:hover, .fw-arc:focus { stroke: #fff; stroke-width: 1px; outline: none; }
 .fw-time .row { flex-wrap: nowrap; }

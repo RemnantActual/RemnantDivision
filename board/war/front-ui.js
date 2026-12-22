@@ -401,7 +401,8 @@
   // ---- the hacked look: a front with "Automaton" in its name is a cyberattack, so it's drawn as an intrusion.
   // Blocky corrupted sectors instead of a soft blob, circuit traces with data running along them, chips for nodes.
   const isHack = (f) => /automaton/i.test(f?.name ?? "");
-  const CHIP = `<symbol id="fw-chip" viewBox="0 0 48 48" fill="none" stroke="currentColor"><path d="M15 9V2M24 9V2M33 9V2M15 46V39M24 46V39M33 46V39M9 15H2M9 24H2M9 33H2M46 15H39M46 24H39M46 33H39" stroke-width="2.5"/><path d="M9 9H34L39 14V39H9Z" fill="currentColor" fill-opacity=".12" stroke-width="2.5"/><path d="M17 17H31V31H17Z" stroke-width="1.5" stroke-opacity=".7"/><path d="M21 21H27V27H21Z" fill="currentColor" stroke="none"/></symbol>`;
+  // Their emblem: a chip turned into a machine with one scanning eye.
+  const CHIP = `<symbol id="fw-chip" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linejoin="miter"><path d="M32 16V4M44 16V8M56 16V8M68 16V4M32 84V96M44 84V92M56 84V92M68 84V96M16 32H4M16 44H8M16 56H8M16 68H4M84 32H96M84 44H92M84 56H92M84 68H96" stroke-width="4"/><path d="M28 14H72L86 28V66L68 86H32L14 66V28Z" fill="#0b0202" stroke-width="4.5"/><path d="M31 21H69L79 31V38H21V31Z" fill="currentColor" fill-opacity=".3" stroke-width="1.5"/><path d="M20 43H80L74 58H26Z" fill="currentColor" fill-opacity=".22" stroke-width="3"/><path d="M36 66V78M43 66V80M50 66V80M57 66V80M64 66V78" stroke-width="3.5"/><path class="fw-eye" d="M43 46H57L54 55H46Z" fill="#fff" stroke="currentColor" stroke-width="2"/></symbol>`;
   const chipPath = (x, y, r) => { const q = r * 0.45, o = r + 4; return `M${f1(x - r)} ${f1(y - r)}H${f1(x + r)}V${f1(y + r)}H${f1(x - r)}Z${[-q, q].map((d) => `M${f1(x + d)} ${f1(y - r)}V${f1(y - o)}M${f1(x + d)} ${f1(y + r)}V${f1(y + o)}M${f1(x - r)} ${f1(y + d)}H${f1(x - o)}M${f1(x + r)} ${f1(y + d)}H${f1(x + o)}`).join("")}`; };
   // a wire the way a circuit board routes it: straight, one 45-degree run in the middle, straight
   const tracePath = (a, b) => {
@@ -424,17 +425,47 @@
     for (const [a, b] of wires) for (let t = 0.2; t < 0.9; t += 0.2) add(N[a].x + (N[b].x - N[a].x) * t, N[a].y + (N[b].y - N[a].y) * t, 22);
     // close one-cell holes: an empty square looks like a node
     for (const k of [...on]) for (const h of [k + 1, k + 1000]) if (!on.has(h) && [h - 1, h + 1, h - 1000, h + 1000].every((x) => on.has(x))) on.add(h);
-    let fill = "", edge = "", bad = "";
+    let fill = "", edge = "", bad = ["", "", ""], spill = "";
     for (const k of on) {
       const r = k % 1000, c = (k - r) / 1000, x = c * CELL, y = r * CELL;
       fill += `M${x} ${y}h${CELL}v${CELL}h-${CELL}z`;
-      if ((((c * 83492791) ^ (r * 2654435)) >>> 0) % 11 === 0) bad += `M${x} ${y}h${CELL}v${CELL}h-${CELL}z`;
+      const roll = (((c * 83492791) ^ (r * 2654435)) >>> 0) % 24;
+      if (roll < 3) bad[roll] += `M${x} ${y}h${CELL}v${CELL}h-${CELL}z`;
+      // loose fragments breaking off the edge
+      if (roll > 13) { const [ox, oy] = [[-1, 0], [1, 0], [0, -1], [0, 1]][roll % 4], far = 1 + (roll % 2); if (!on.has(key(c + ox * far, r + oy * far)) && !on.has(key(c + ox, r + oy))) spill += `M${x + ox * far * CELL + 4} ${y + oy * far * CELL + 4}h5v5h-5z`; }
       if (!on.has(key(c, r - 1))) edge += `M${x} ${y}h${CELL}`;
       if (!on.has(key(c, r + 1))) edge += `M${x} ${y + CELL}h${CELL}`;
       if (!on.has(key(c - 1, r))) edge += `M${x} ${y}v${CELL}`;
       if (!on.has(key(c + 1, r))) edge += `M${x + CELL} ${y}v${CELL}`;
     }
-    return { fill, edge, bad };
+    return { fill, edge, bad, spill };
+  }
+  // ---- the guarded look: a front with "Defense System" in its name is the opposite of an intrusion.
+  // Its ground is a shield of interlocking hexagon plates, its nodes are guard posts, its wires clean twin rails.
+  const isGuard = (f) => /defen[sc]e system/i.test(f?.name ?? "");
+  const guardPath = (x, y, r) => `M${f1(x)} ${f1(y - r * 1.15)}L${f1(x + r)} ${f1(y - r * 0.7)}V${f1(y + r * 0.25)}L${f1(x)} ${f1(y + r * 1.25)}L${f1(x - r)} ${f1(y + r * 0.25)}V${f1(y - r * 0.7)}Z`;
+  const PLATE = 13;
+  function guardPlates(held, wires) {
+    const w = PLATE * Math.sqrt(3), h = PLATE * 1.5, on = new Set(), key = (q, k) => q * 1000 + k, at = (q, k) => [(q + (k % 2) / 2) * w, k * h];
+    const add = (x, y, rad) => {
+      for (let k = Math.floor((y - rad) / h); k <= (y + rad) / h + 1; k++) for (let q = Math.floor((x - rad) / w) - 1; q <= (x + rad) / w + 1; q++) { const [cx, cy] = at(q, k); if (Math.hypot(cx - x, cy - y) < rad) on.add(key(q, k)); }
+    };
+    for (const i of held) add(N[i].x, N[i].y, 36);
+    for (const [a, b] of wires) for (let t = 0.2; t < 0.9; t += 0.2) add(N[a].x + (N[b].x - N[a].x) * t, N[a].y + (N[b].y - N[a].y) * t, 19);
+    let plates = "", edge = "";
+    const wave = ["", "", "", ""];
+    for (const id of on) {
+      const k = id % 1000, q = (id - k) / 1000, [cx, cy] = at(q, k), odd = k % 2;
+      const d = hexPath(cx, cy, PLATE - 1.6);
+      plates += d; wave[(((q + k) % 4) + 4) % 4] += d;
+      // hexPath's corners start lower right and go clockwise, so its sides face these neighbours in turn
+      [[q + odd - 0, k + 1], [q + odd - 1, k + 1], [q - 1, k], [q + odd - 1, k - 1], [q + odd, k - 1], [q + 1, k]].forEach(([a, b], n) => {
+        if (on.has(key(a, b))) return;
+        const p1 = (Math.PI / 3) * n + Math.PI / 6, p2 = p1 + Math.PI / 3;
+        edge += `M${f1(cx + Math.cos(p1) * PLATE)} ${f1(cy + Math.sin(p1) * PLATE)}L${f1(cx + Math.cos(p2) * PLATE)} ${f1(cy + Math.sin(p2) * PLATE)}`;
+      });
+    }
+    return { plates, edge, wave };
   }
   const hackBits = (f) => `<pattern id="fw-bits-${esc(f.id)}" width="66" height="60" patternUnits="userSpaceOnUse"><g fill="${f.color}" fill-opacity=".34" font-size="11" letter-spacing="4">${["010110", "1A0F01", "100101", "0E1011"].map((t, k) => `<text x="2" y="${11 + k * 15}">${t}</text>`).join("")}</g></pattern>`;
   const STATIC = (() => {
@@ -567,15 +598,21 @@
   function frontPanel(s, v, A) {
     const f = s.fronts.find((x) => x.id === ui.front), held = s.own.filter((o, i) => o === "f" && s.of[i] === f.id).length;
     const field = s.them.reduce((a, n, i) => a + (s.tf[i] === f.id ? n : 0), 0) + s.atk.reduce((a, n, i) => a + (s.af[i] === f.id ? n : 0), 0);
-    const hack = isHack(f);
-    return `<section class="hud pad fw-sel fw-front${hack ? " fw-hack" : ""}" style="--hl:${f.color};--c:${f.color}">
-      <div class="row sb"><div class="row">${f.shield ? shieldIcon("fw-shield-ico lg") : hack ? `<svg class="fw-chip-ico" viewBox="0 0 48 48" aria-hidden="true">${CHIP}<use href="#fw-chip"/></svg>` : `<span class="fw-dot big"></span>`}<div><p class="k slash">${SIDE[sideOf(f)].front}</p><h3 class="h" style="color:${f.color}"${hack ? ` data-t="${esc(f.name)}"` : ""}>${esc(f.name)}</h3></div></div><button class="btn" data-act="frontclose"><span>Close</span></button></div>
-      ${hack && f.on && sideOf(f) === "enemy" ? `<p class="fw-breach"><span>${held ? "Intrusion in progress" : "Probing for a way in"}</span><b>${held}/${s.own.length} nodes compromised</b></p>` : ""}
+    const hack = isHack(f), guard = !hack && isGuard(f);
+    return `<section class="hud pad fw-sel fw-front${hack ? " fw-hack" : guard ? " fw-guard" : ""}" style="--hl:${f.color};--c:${f.color}">
+      <div class="row sb"><div class="row">${f.shield ? shieldIcon("fw-shield-ico lg") : hack ? `<svg class="fw-chip-ico" viewBox="0 0 100 100" aria-hidden="true">${CHIP}<use href="#fw-chip"/></svg>` : `<span class="fw-dot big"></span>`}<div><p class="k slash">${SIDE[sideOf(f)].front}</p><h3 class="h" style="color:${f.color}"${hack ? ` data-t="${esc(f.name)}"` : ""}>${esc(f.name)}</h3></div></div><button class="btn" data-act="frontclose"><span>Close</span></button></div>
+      ${hack && f.on && sideOf(f) === "enemy" ? `<p class="fw-breach"><span>${held ? "Intrusion in progress" : "Probing for a way in"}</span><b>${held}/${s.own.length} nodes compromised</b></p>` : guard && f.on && sideOf(f) === "friend" ? `<p class="fw-breach"><span>${held ? "Firewall online" : "Firewall on standby"}</span><b>${held}/${s.own.length} nodes guarded</b></p>` : ""}
       ${f.bio ? `<p class="fw-bio">${esc(f.bio).replace(/\n/g, "<br>")}</p>` : `<p class="k">${A ? "No story yet. Write one in Fronts → More." : "Intel on this front is still coming in."}</p>`}
       <div class="stats"><div class="stat"><p class="k">Nodes held</p><p class="v">${held}</p></div><div class="stat"><p class="k">Troops in the field</p><p class="v">${field}</p></div>
         <div class="stat"><p class="k">Status</p><p class="v sm">${!f.on ? "Out of the war" : f.side === "friend" ? "On our side" : f.side === "neutral" ? "Neutral" : f.shield ? "Shielded" : "Attackable"}</p></div></div>
       ${traitBadges(f) ? `<div class="row tight">${traitBadges(f)}</div>` : ""}
+      ${hack ? frontLog(s, f, "Breach log") : guard ? frontLog(s, f, "Defense log") : ""}
     </section>`;
+  }
+  // the last things a front did, from the war's own log
+  function frontLog(s, f, title) {
+    const did = (s.feed ?? []).filter((x) => x.text.startsWith(f.name + " ")).slice(0, 4);
+    return did.length ? `<div class="fw-hacklog"><p class="k slash">${title}</p>${did.map((x) => `<p${x.kind === "loss" ? ' class="hit"' : ""}><span>${new Date(x.at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span> ${esc(x.text.slice(f.name.length + 1))}</p>`).join("")}</div>` : "";
   }
 
   function nowBox(v) {
@@ -681,7 +718,7 @@
 
   function mapSvg(s, v) {
     const { ids, FR, fc, colOf, orderAt, rate, touching, border, open } = v;
-    const hacks = FR.filter(isHack), holds = (f, i) => s.own[i] === "f" && s.of[i] === f.id, hackAt = (i) => hacks.find((f) => holds(f, i));
+    const hacks = FR.filter(isHack), guards = FR.filter((f) => isGuard(f) && !isHack(f)), guardAt = (i) => guards.find((f) => holds(f, i)), holds = (f, i) => s.own[i] === "f" && s.of[i] === f.id, hackAt = (i) => hacks.find((f) => holds(f, i));
     const arcs = FR.map((f) => {
       const lower = Math.cos((f.dir * Math.PI) / 180) < -0.2, R = lower ? 526 : 512, [x0, y0] = P(f.dir - f.span / 2, R), [x1, y1] = P(f.dir + f.span / 2, R);
       const mine = ids.filter((i) => v.reg[i] === f.id), held = mine.filter((i) => s.own[i] === "f").length;
@@ -689,7 +726,7 @@
     });
     const wedges = FR.map((f) => {
       const r = RIM - 4, [x0, y0] = P(f.dir - f.span / 2, r), [x1, y1] = P(f.dir + f.span / 2, r);
-      const line = `<path d="M${f1(x0)} ${f1(y0)}A${r} ${r} 0 ${f.span > 180 ? 1 : 0} 1 ${f1(x1)} ${f1(y1)}" fill="none" stroke="${f.color}" stroke-width="${isHack(f) ? 9 : 5}"${isHack(f) ? ' stroke-dasharray="22 3 4 3 10 3 3 3 3 3"' : ""}/>`;
+      const line = `<path d="M${f1(x0)} ${f1(y0)}A${r} ${r} 0 ${f.span > 180 ? 1 : 0} 1 ${f1(x1)} ${f1(y1)}" fill="none" stroke="${f.color}" stroke-width="${isHack(f) ? 9 : isGuard(f) ? 7 : 5}"${isHack(f) ? ' stroke-dasharray="22 3 4 3 10 3 3 3 3 3"' : isGuard(f) ? ' stroke-dasharray="46 5"' : ""}/>`;
       if (!f.shield) return line;
       // shielded: a barrier just outside the rim, capped by a shield at each end
       const rb = RIM + 9, [bx0, by0] = P(f.dir - f.span / 2, rb), [bx1, by1] = P(f.dir + f.span / 2, rb);
@@ -697,19 +734,41 @@
       const cap = (deg) => { const [x, y] = P(deg, RIM + 2); return `<use href="#fw-shield" x="${f1(x - 26)}" y="${f1(y - 31)}" width="52" height="62" style="color:${f.color};filter:drop-shadow(0 0 6px ${f.color}) drop-shadow(0 0 2px #fff)"/>`; };
       return line + barrier + cap(f.dir - f.span / 2) + cap(f.dir + f.span / 2);
     }).join("");
-    const terr = [["u", OURS], ...FR.filter((f) => !isHack(f)).map((f) => [f.id, f.color])].map(([k, c]) => `<g filter="url(#fw-terr)" fill="${c}">${ids.filter((i) => (k === "u" ? s.own[i] === "u" : s.of[i] === k)).map((i) => `<circle cx="${f1(N[i].x)}" cy="${f1(N[i].y)}" r="38"/>`).join("")}</g>`).join("") + hacks.map((f) => {
-      const { fill, edge, bad } = hackCells(ids.filter((i) => holds(f, i)), W.GRAPH.edges.filter(([a, b]) => holds(f, a) && holds(f, b)));
-      return `<path d="${fill}" fill="${f.color}" fill-opacity=".17"/><path d="${fill}" fill="url(#fw-bits-${esc(f.id)})"/><path d="${bad}" fill="${f.color}" fill-opacity=".22"/><path d="${edge}" fill="none" stroke="${f.color}" stroke-width="2" stroke-linecap="square"/>`;
+    let flicker = ""; // corrupted cells and shield plates that light up; they go in the live layer
+    const terr = [["u", OURS], ...FR.filter((f) => !isHack(f) && !isGuard(f)).map((f) => [f.id, f.color])].map(([k, c]) => `<g filter="url(#fw-terr)" fill="${c}">${ids.filter((i) => (k === "u" ? s.own[i] === "u" : s.of[i] === k)).map((i) => `<circle cx="${f1(N[i].x)}" cy="${f1(N[i].y)}" r="38"/>`).join("")}</g>`).join("") + guards.map((f) => {
+      const { plates, edge, wave } = guardPlates(ids.filter((i) => holds(f, i)), W.GRAPH.edges.filter(([a, b]) => holds(f, a) && holds(f, b)));
+      flicker += wave.map((d, k) => `<path d="${d}" class="fw-plate" fill="${f.color}" style="animation-delay:${k * 1.2 - 4.8}s"/>`).join("");
+      return `<path d="${plates}" fill="${f.color}" fill-opacity=".13" stroke="${f.color}" stroke-width="1" stroke-opacity=".4"/><path d="${edge}" fill="none" stroke="${f.color}" stroke-width="8" stroke-opacity=".16"/><path d="${edge}" fill="none" stroke="${f.color}" stroke-width="2.5" stroke-linecap="round"/>`;
+    }).join("") + hacks.map((f) => {
+      const { fill, edge, bad, spill } = hackCells(ids.filter((i) => holds(f, i)), W.GRAPH.edges.filter(([a, b]) => holds(f, a) && holds(f, b)));
+      flicker += bad.map((d, k) => `<path d="${d}" class="fw-bad" fill="${f.color}" fill-opacity=".5" style="animation-delay:-${k * 0.9}s"/>`).join("");
+      return `<path d="${fill}" fill="${f.color}" fill-opacity=".17"/><path d="${fill}" fill="url(#fw-bits-${esc(f.id)})"/><path d="${edge}" fill="none" stroke="${f.color}" stroke-width="9" stroke-opacity=".16"/><path d="${edge}" fill="none" stroke="${f.color}" stroke-width="2" stroke-linecap="square"/><path d="${spill}" fill="${f.color}" fill-opacity=".75"/>`;
     }).join("");
     const edges = W.GRAPH.edges.map(([a, b]) => {
       const fa = s.own[a] === "f", line = fa !== (s.own[b] === "f"), hack = hackAt(a);
       if (hack && holds(hack, b)) { const d = tracePath(N[a], N[b]); return `<path d="${d}" fill="none" stroke="${hack.color}" stroke-width="2" stroke-opacity=".6"/><path d="${d}" class="fw-data" fill="none" stroke="#ffd9d9" stroke-width="3" stroke-dasharray="5 55" style="animation-delay:-${(a * 7 + b * 3) % 24 / 10}s"/>`; }
-      return `<line x1="${f1(N[a].x)}" y1="${f1(N[a].y)}" x2="${f1(N[b].x)}" y2="${f1(N[b].y)}"${line ? ' class="flow"' : ""} stroke="${line ? "#fff" : fa ? colOf(a) : OURS}" stroke-width="${line ? 2.5 : 1.5}" stroke-opacity="${line ? 0.9 : fa ? 0.45 : 0.28}"${line ? ' stroke-dasharray="8 6"' : ""}/>`;
+      const guard = guardAt(a);
+      if (guard && holds(guard, b)) { const l = `x1="${f1(N[a].x)}" y1="${f1(N[a].y)}" x2="${f1(N[b].x)}" y2="${f1(N[b].y)}"`; return `<line ${l} stroke="${guard.color}" stroke-width="5" stroke-opacity=".75"/><line ${l} stroke="#03161a" stroke-width="2"/>`; }
+      // guard post against intruder: a firewall across the wire between them
+      const g = guard ?? guardAt(b);
+      if (g && (hack || hackAt(b))) {
+        const mx = (N[a].x + N[b].x) / 2, my = (N[a].y + N[b].y) / 2, deg = f1((Math.atan2(N[b].y - N[a].y, N[b].x - N[a].x) * 180) / Math.PI), bad = hack ?? hackAt(b), [gx, ex] = guard ? [N[a], N[b]] : [N[b], N[a]];
+        return `<path d="M${f1(gx.x)} ${f1(gx.y)}L${f1(mx)} ${f1(my)}" stroke="${g.color}" stroke-width="3"/><path d="M${f1(ex.x)} ${f1(ex.y)}L${f1(mx)} ${f1(my)}" class="fw-data hot" stroke="${bad.color}" stroke-width="4" stroke-dasharray="10 10"/><g transform="translate(${f1(mx)} ${f1(my)}) rotate(${deg})" style="filter:drop-shadow(0 0 5px ${g.color})"><path d="M-3 -13V13M3 -13V13" stroke="${g.color}" stroke-width="3"/></g>`;
+      }
+      // an open front line of theirs: malware running from their node into ours
+      const from = line ? (hack ? a : hackAt(b) ? b : null) : null, to = from === a ? b : a, evil = from == null ? "" : `<path d="M${f1(N[from].x)} ${f1(N[from].y)}L${f1(N[to].x)} ${f1(N[to].y)}" class="fw-data hot" fill="none" stroke="${hackAt(from).color}" stroke-width="7" stroke-dasharray="14 16" stroke-opacity=".85"/>`;
+      return `${evil}<line x1="${f1(N[a].x)}" y1="${f1(N[a].y)}" x2="${f1(N[b].x)}" y2="${f1(N[b].y)}"${line ? ' class="flow"' : ""} stroke="${line ? "#fff" : fa ? colOf(a) : OURS}" stroke-width="${line ? 2.5 : 1.5}" stroke-opacity="${line ? 0.9 : fa ? 0.45 : 0.28}"${line ? ' stroke-dasharray="8 6"' : ""}/>`;
     }).join("");
     const nodes = ids.filter((i) => i !== HQ).map((i) => {
       const n = N[i], foe = s.own[i] === "f", front = touching(i) || border(i), c = 2 * Math.PI * 15, lost = 100 - s.hp[i], col = colOf(i);
-      return `<g class="fw-node" data-node="${i}" tabindex="0" role="button" aria-label="${n.name}"><circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="20" fill="transparent"/><path d="${hackAt(i) ? chipPath(n.x, n.y, front ? 9 : 6.5) : hexPath(n.x, n.y, front ? 10 : 7)}" fill="${foe ? `color-mix(in srgb, ${col} ${front ? 55 : 30}%, #000)` : front ? "#0a2a18" : "#04100a"}" stroke="${foe ? col : front ? OURS : "#2f8a5a"}" stroke-width="${front ? 2.5 : 1.5}"${front ? ` style="filter:drop-shadow(0 0 5px ${foe ? col : OURS})"` : ""}/>${lost > 0 ? `<circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="15" fill="none" stroke="${foe ? OURS : col}" stroke-width="3" stroke-dasharray="${f1((c * lost) / 100)} ${f1(c)}" transform="rotate(-90 ${f1(n.x)} ${f1(n.y)})"/>` : ""}</g>`;
+      return `<g class="fw-node" data-node="${i}" tabindex="0" role="button" aria-label="${n.name}"><circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="20" fill="transparent"/><path d="${hackAt(i) ? chipPath(n.x, n.y, front ? 9 : 6.5) : guardAt(i) ? guardPath(n.x, n.y, 10) : hexPath(n.x, n.y, front ? 10 : 7)}" fill="${foe ? `color-mix(in srgb, ${col} ${front ? 55 : 30}%, #000)` : front ? "#0a2a18" : "#04100a"}" stroke="${foe ? col : front ? OURS : "#2f8a5a"}" stroke-width="${front ? 2.5 : 1.5}"${front ? ` style="filter:drop-shadow(0 0 5px ${foe ? col : OURS})"` : ""}/>${hackAt(i) ? `<rect x="${f1(n.x - (front ? 3.5 : 2))}" y="${f1(n.y - (front ? 3.5 : 2))}" width="${front ? 7 : 4}" height="${front ? 7 : 4}" fill="${front ? "#fff" : col}"${front ? ' class="ping"' : ""} pointer-events="none"/>` : guardAt(i) ? `<path d="M${f1(n.x)} ${f1(n.y - 5)}L${f1(n.x + 4)} ${f1(n.y)}L${f1(n.x)} ${f1(n.y + 5)}L${f1(n.x - 4)} ${f1(n.y)}Z" fill="#e8feff" pointer-events="none"/>` : ""}${lost > 0 ? `<circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="15" fill="none" stroke="${foe ? OURS : col}" stroke-width="3" stroke-dasharray="${f1((c * lost) / 100)} ${f1(c)}" transform="rotate(-90 ${f1(n.x)} ${f1(n.y)})"/>` : ""}</g>`;
     }).join("");
+    // wires in from beyond the rim to their outermost nodes, and their emblem on the rim
+    const uplinks = hacks.map((f) => ids.filter((i) => i !== HQ && holds(f, i) && Math.hypot(N[i].x - 500, N[i].y - 500) > RIM - 110).map((i) => {
+      const [x, y] = P((Math.atan2(N[i].x - 500, 500 - N[i].y) * 180) / Math.PI, RIM - 4), d = tracePath({ x, y }, N[i]);
+      return `<g pointer-events="none"><path d="${d}" fill="none" stroke="${f.color}" stroke-width="2" stroke-opacity=".8"/><path d="${d}" class="fw-data" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 24"/></g>`;
+    }).join("")).join("");
+    const emblems = hacks.map((f) => { const [x, y] = P(f.dir, RIM + 2); return `<g pointer-events="none" style="color:${f.color};filter:drop-shadow(0 0 7px ${f.color})"><use href="#fw-chip" x="${f1(x - 31)}" y="${f1(y - 31)}" width="62" height="62"/></g>`; }).join("");
     const hc = 2 * Math.PI * 66, hl = 100 - s.hp[HQ], hqCol = s.own[HQ] === "f" ? colOf(HQ) : OURS;
     const hq = `<g class="fw-node" data-node="${HQ}" tabindex="0" role="button" aria-label="Core Systems"><circle cx="500" cy="500" r="60" fill="#020604" stroke="${hqCol}" stroke-opacity=".6" stroke-width="${ui.pick === HQ ? 4 : 2}"/>${hl > 0 ? `<circle cx="500" cy="500" r="66" fill="none" stroke="${colOf(HQ)}" stroke-width="4" stroke-dasharray="${f1((hc * hl) / 100)} ${f1(hc)}" transform="rotate(-90 500 500)"/>` : ""}<use href="#fw-logo" x="442" y="442" width="116" height="116" style="color:${hqCol};filter:drop-shadow(0 0 6px ${hqCol})"/></g><text x="500" y="592" class="fw-hq" fill="${hqCol}">CORE SYSTEMS</text>`;
     const marks = [
@@ -724,7 +783,7 @@
     const bracket = (i) => { const x = N[i].x, y = N[i].y, a = i === HQ ? 80 : 24, b = a * 0.45; return `<path d="${[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => `M${f1(x + sx * a)} ${f1(y + sy * (a - b))}V${f1(y + sy * a)}H${f1(x + sx * (a - b))}`).join("")}" fill="none" stroke="#fff" stroke-width="3" pointer-events="none"/>`; };
     const pick = groupOn() ? ui.group.map(bracket).join("") : ui.pick == null ? "" : bracket(ui.pick);
     return `<section class="hud fw-map"><svg viewBox="-40 -40 1080 1080" role="img" aria-label="Battle map. Core Systems in the centre, nodes around it. Tap a node to select it.">
-      <defs>${LOGO}${SHIELD}${hacks.map(hackBits).join("")}<filter id="fw-terr" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="12" result="b"/><feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" result="shape"/><feMorphology in="shape" operator="erode" radius="2" result="inner"/><feComposite in="shape" in2="inner" operator="out" result="edge"/><feComponentTransfer in="shape" result="fill"><feFuncA type="linear" slope="0.2"/></feComponentTransfer><feComponentTransfer in="edge" result="line"><feFuncA type="linear" slope="0.9"/></feComponentTransfer><feMerge><feMergeNode in="fill"/><feMergeNode in="line"/></feMerge></filter>
+      <defs>${LOGO}${SHIELD}${hacks.length ? CHIP : ""}${hacks.map(hackBits).join("")}<filter id="fw-terr" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="12" result="b"/><feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" result="shape"/><feMorphology in="shape" operator="erode" radius="2" result="inner"/><feComposite in="shape" in2="inner" operator="out" result="edge"/><feComponentTransfer in="shape" result="fill"><feFuncA type="linear" slope="0.2"/></feComponentTransfer><feComponentTransfer in="edge" result="line"><feFuncA type="linear" slope="0.9"/></feComponentTransfer><feMerge><feMergeNode in="fill"/><feMergeNode in="line"/></feMerge></filter>
         <pattern id="fw-scan" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.5" height="6" fill="#000" fill-opacity=".35"/></pattern><clipPath id="fw-disc"><circle cx="500" cy="500" r="${RIM}"/></clipPath>
         ${arcs.map((a) => `<path id="${esc(a.id)}" d="${a.d}" fill="none"/>`).join("")}</defs>
       ${STARS}<circle cx="500" cy="500" r="${RIM}" fill="#020906"/>
@@ -732,7 +791,7 @@
       <g fill="none" stroke="${OURS}" stroke-opacity=".08">${STATIC.rings}</g><g stroke="${OURS}">${STATIC.ticks}</g>
       <circle cx="500" cy="500" r="${RIM}" fill="none" stroke="${OURS}" stroke-opacity=".35" stroke-width="1.5"/>${STATIC.compass}
       ${wedges}<!--fw-split-->${arcs.map((a) => `<text class="fw-arc" fill="${a.color}" pointer-events="bounding-box" data-act="frontinfo" data-f="${esc(a.fid)}" role="button" tabindex="0" aria-label="About ${esc(a.name)}"><textPath href="#${esc(a.id)}" startOffset="50%" text-anchor="middle">${esc(a.label)}</textPath></text>`).join("")}
-      ${edges}${nodes}${hq}${marks}${counts}${pick}
+      <g clip-path="url(#fw-disc)" pointer-events="none">${flicker}</g>${uplinks}${edges}${nodes}${hq}${emblems}${marks}${counts}${pick}
     </svg></section>`;
   }
   const mark = (i, color, dash, cls, label) => `<g class="${cls}" pointer-events="none"><circle cx="${f1(N[i].x)}" cy="${f1(N[i].y)}" r="${i === HQ ? 74 : 22}" fill="none" stroke="${color}" stroke-width="3"${dash ? ` stroke-dasharray="${dash}"` : ""}/><text x="${f1(N[i].x)}" y="${f1(N[i].y - (i === HQ ? 96 : 46))}" class="fw-mark" fill="${color}">${esc(label)}</text></g>`;
