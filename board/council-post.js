@@ -95,14 +95,16 @@ async function open(kind, editing = null, msg = null) {
     : `<label for="cp-link">YouTube link</label><input id="cp-link" maxlength="300" value="${esc(cur?.link ?? "")}" placeholder="https://youtu.be/…" required>
        ${cur ? `<div class="cp-two"><div><label for="cp-stitle">Title</label><input id="cp-stitle" maxlength="200" value="${esc(cur.title)}"></div><div><label for="cp-artist">Artist</label><input id="cp-artist" maxlength="200" value="${esc(cur.artist)}"></div></div>` : `<p class="cp-note">The title and artist come from YouTube.</p>`}
        <label for="cp-caption">Caption (optional)</label><textarea id="cp-caption" maxlength="1000" style="min-height:70px">${esc(cur?.caption ?? "")}</textarea>`;
-  d.innerHTML = `<h2>${esc(KINDS[kind])}${kind === "song" ? "" : "s"}</h2>
-    <p class="cp-note">${kind === "order" ? "Orders here go in the board's scrolling bar. The /a Order from CCN is separate and shows there by itself." : kind === "song" ? "Adding one makes it today's song." : "The banner at the top of the board."} Changes show on the board in a minute or two.</p>
-    ${items.length ? `<div class="cp-list">${items.map((x) => `<div class="cp-item"><div>${line(x)}</div><button type="button" class="cp-btn" data-edit="${esc(x.id)}">Edit</button><button type="button" class="cp-btn bad" data-rm="${esc(x.id)}">Take down</button></div>`).join("")}</div>` : `<p class="cp-note">${kind === "song" ? "No songs yet." : `None up right now.`}</p>`}
-    <h2 style="font-size:18px;margin-top:6px">${cur ? `Edit` : kind === "song" ? "Today's song" : `New ${KINDS[kind].toLowerCase()}`}</h2>
+  const listHtml = `${items.length ? `<div class="cp-list">${items.map((x) => `<div class="cp-item"><div>${line(x)}</div><button type="button" class="cp-btn" data-edit="${esc(x.id)}">Edit</button><button type="button" class="cp-btn bad" data-rm="${esc(x.id)}">Take down</button></div>`).join("")}</div>` : `<p class="cp-note">${kind === "song" ? "No songs yet." : `None up right now.`}</p>`}`;
+  const formHtml = `<h2 style="font-size:18px;margin-top:6px">${cur ? `Edit` : kind === "song" ? "Today's song" : `New ${KINDS[kind].toLowerCase()}`}</h2>
     <form id="cp-form">${form}
       <div class="cp-row"><button type="submit" class="cp-btn main">${cur ? "Save changes" : kind === "song" ? "Add" : "Post"}</button>${cur ? `<button type="button" class="cp-btn" data-new>Cancel edit</button>` : ""}<button type="button" class="cp-btn" data-close>Close</button></div>
       <p class="cp-msg${msg ? ` ${msg[1] ? "ok" : "bad"}` : ""}" id="cp-msg">${msg ? esc(msg[0]) : ""}</p>
     </form>`;
+  d.innerHTML = `<h2>${esc(KINDS[kind])}${kind === "song" ? "" : "s"}</h2>
+    <p class="cp-note">${kind === "order" ? "Orders here go in the board's scrolling bar. The /a Order from CCN is separate and shows there by itself." : kind === "song" ? "Adding one makes it today's song." : "The banner at the top of the board."} Changes show on the board in a minute or two.</p>
+    ${kind === "song" ? formHtml + `<h2 style="font-size:18px;margin-top:18px">Songs</h2>` + listHtml : listHtml + formHtml}`;
+  if (kind === "song") d.scrollTop = 0; // the form is at the top: editing a song lower down jumps back up to it
   const say = (t, ok) => { const m = d.querySelector("#cp-msg"); m.textContent = t; m.className = `cp-msg ${ok ? "ok" : "bad"}`; };
   d.querySelector("[data-close]").onclick = () => d.close();
   d.querySelector("[data-new]")?.addEventListener("click", () => open(kind));
