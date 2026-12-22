@@ -563,6 +563,7 @@
       ${adminFooter()}
     </div>`;
     if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
+    placeCards();
   }
 
   function view(s, A) {
@@ -577,6 +578,7 @@
     const ally = (i) => W.allied(s, i); // a friendly front's node
     const neut = (i) => s.own[i] === "f" && W.neutral(s, s.of[i]); // a neutral front's node
     const need = (i) => (ally(i) ? s.atk[i] + Math.ceil((100 - s.hp[i]) / W.HIT) : Math.ceil(s.them[i] + s.hp[i] / W.hitOn(s, i)));
+    const needTo = (i) => (ally(i) ? need(i) : s.own[i] === "u" ? s.them[i] + Math.ceil((100 - s.hp[i]) / W.hitOn(s, i)) : need(i));
     const ours = (i) => s.own[i] === "u" || ally(i);
     const touching = (i) => s.own[i] === "f" && !ally(i) && ADJ[i].some(ours);
     const border = (i) => s.own[i] === "u" && ADJ[i].some((j) => s.own[j] === "f" && !ally(j));
@@ -609,7 +611,7 @@
     })();
     const day = Math.floor((s.now - s.started) / 86400000) + 1, t = new Date(s.now);
     return {
-      s, A, ids, FR, fn, fc, reg, colOf, open, orderAt, rate, toFall, need, ally, neut, touching, border, heals, objText, accent, now,
+      s, A, ids, FR, fn, fc, reg, colOf, open, orderAt, rate, toFall, need, needTo, ally, neut, touching, border, heals, objText, accent, now,
       clock: s.never ? "No war yet" : s.war === "on" ? `Day ${day} · ${t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}${s.paused ? " · paused" : ""}` : "War over",
       hold: A ? `${s.own.filter((o) => o === "f").length}/${N.length}` : `${s.own.filter((o) => o === "u").length}/${N.length}`,
       pool: A ? FR.reduce((n, f) => n + W.spare(s, f.id), 0) : s.troops
@@ -787,8 +789,95 @@
 
   function mapSvg(s, v) {
     const { base, fx, live } = mapParts(s, v), z = ui.zoom ?? FULL, vb = `viewBox="${f1(z.x)} ${f1(z.y)} ${f1(z.w)} ${f1(z.w)}"`;
-    return `<section class="hud fw-map${ui.zoom ? " zoomed" : ""}"><div class="fw-zoom" role="group" aria-label="Zoom the map"><button class="btn" data-act="zin" aria-label="Zoom in">+</button><button class="btn" data-act="zout" aria-label="Zoom out">−</button><button class="btn" data-act="zreset" aria-label="Whole map"${ui.zoom ? "" : " disabled"}>⟲</button></div><div class="fw-stack"><svg ${vb} class="fw-under" aria-hidden="true">${base}</svg><svg ${vb} class="fw-under" aria-hidden="true">${fx}</svg><svg ${vb} class="fw-top" role="img" aria-label="Battle map. Core Systems in the centre, nodes around it. Tap a node to select it.">${live}</svg></div></section>`;
+    return `<section class="hud fw-map${ui.zoom ? " zoomed" : ""}"><div class="fw-zoom" role="group" aria-label="Zoom the map"><button class="btn" data-act="zin" aria-label="Zoom in">+</button><button class="btn" data-act="zout" aria-label="Zoom out">−</button><button class="btn" data-act="zreset" aria-label="Whole map"${ui.zoom ? "" : " disabled"}>⟲</button></div><div class="fw-stack"><svg ${vb} class="fw-under" aria-hidden="true">${base}</svg><svg ${vb} class="fw-under" aria-hidden="true">${fx}</svg><svg ${vb} class="fw-top" role="img" aria-label="Battle map. Core Systems in the centre, nodes around it. Tap a node to select it.">${live}</svg></div>${cardHtml(s, v)}<div class="fw-card hover" id="fw-hcard" aria-hidden="true" hidden></div></section>`;
   }
+  // ---- the node card ----
+  // Picking a node (or hovering one) shows what it is and what to do right on the map, with a Send button for
+  // a player signed in from Discord, which never sends more than the node needs. The card is placed beside the
+  // node, never over it, on the side where it hides the fewest nodes that matter (being fought over, hurt, under
+  // attack or in the major order); if there's no room on the map, it sits under the map.
+  let last = null; // { s, v } as last drawn, for the hover card
+  function cardBody(s, v, i, live) {
+    const { fn, colOf, needTo, ally, neut, touching, toFall, orderAt } = v, own = s.own[i], n = needTo(i);
+    const color = own === "f" ? colOf(i) : OURS, P1 = !v.A && signedIn() && W.canSend(s, i), pool = s.troops;
+    const who = own === "f" ? `${fn(s.of[i])}${ally(i) ? " · Ally" : neut(i) ? " · Neutral" : ""}` : "Ours";
+    const what = s.war !== "on" ? "No war right now."
+      : s.paused ? "The war is paused."
+      : own === "f" && !ally(i) && W.shielded(s, i) ? `${fn(s.of[i])} is shielded: it can't be attacked right now.`
+      : own === "u" ? (s.them[i] ? `${fn(s.tf[i])} is on it with ${s.them[i]} troops${toFall(i) != null ? ` and takes it in ${toFall(i)}h` : ""}. Send ${n} to push them off and repair it.` : s.hp[i] < 100 ? `Damaged. Send ${n} to repair it.` : "Ours and safe. Nothing to do here.")
+      : ally(i) ? (s.atk[i] ? `${fn(s.af[i])} is attacking our ally. Send ${n} to save it.` : s.hp[i] < 100 ? `Our ally's node is hurt. Send ${n} to repair it.` : "Our ally's. Nothing to do here.")
+      : touching(i) ? `Send ${n} troops to take it.${s.them[i] ? ` ${s.them[i]} of theirs on it go first.` : ""}`
+      : "Behind enemy lines. Take a node next to it first.";
+    const stat = (k, val, c = "") => `<div><p class="k">${k}</p><p class="v"${c ? ` style="color:${c}"` : ""}>${val}</p></div>`;
+    let act = "";
+    if (live && P1) {
+      const max = Math.max(1, Math.min(pool, n)), cur = ui.camt?.node === i ? Math.min(ui.camt.n, max) : max;
+      act = !pool ? `<p class="k">The pool is empty. Buy troops below, or earn them in the Discord.</p>`
+        : ui.player.wait ? `<p class="k">You can send again in ${ui.player.wait}s.</p>`
+        : `<div class="row fw-camt"><input class="num" type="number" min="1" max="${max}" value="${cur}" data-card="amt" aria-label="How many troops"><button class="btn solid" style="--c:${OURS}" data-act="csend"><span>Send</span></button></div><p class="k">${n > pool ? `Needs ${n}; the pool has ${pool}.` : `Needs ${n} · pool ${pool}`}</p>`;
+    } else if (live && !v.A && W.canSend(s, i) && s.war === "on" && !s.paused) {
+      act = me() ? "" : `<p class="k">Log in with Discord below to send troops.</p>`;
+    }
+    return `<div class="row sb"><b class="fw-cname">${esc(N[i].name)}</b>${live ? `<button class="fw-cx" data-act="cardclose" aria-label="Close">✕</button>` : ""}</div>
+      <p class="k" style="color:${color}">${esc(who)}${orderAt(i) ? ` · Major order: ${orderAt(i).kind}` : ""}</p>
+      <div class="fw-cstats">${stat("HP", Math.ceil(s.hp[i]), s.hp[i] < 40 ? RED : s.hp[i] < 75 ? EDIT : "")}${ally(i) ? stat("Attackers", s.atk[i], s.atk[i] ? v.fc(s.af[i]) : "") : stat("Enemy troops", s.them[i], s.them[i] ? v.fc(s.tf[i]) : "")}</div>
+      <p class="fw-cwhat">${esc(what)}</p>${act}`;
+  }
+  function cardHtml(s, v) {
+    last = { s, v };
+    const i = ui.pick;
+    if (i == null || groupOn() || doze) return "";
+    return `<div class="fw-card" id="fw-card" style="--hl:${s.own[i] === "f" ? v.colOf(i) : OURS}" role="dialog" aria-label="${esc(N[i].name)}">${cardBody(s, v, i, true)}</div>`;
+  }
+  // which nodes count as busy: hiding one of these behind the card costs far more than hiding a quiet one
+  function busy(s, v, j) {
+    return j === HQ || s.them[j] > 0 || s.atk[j] > 0 || s.hp[j] < 100 || v.orderAt(j) || v.touching(j) || v.border(j);
+  }
+  function placeCard(card, i) {
+    const map = box?.querySelector(".fw-map"), svg = map?.querySelector(".fw-top");
+    if (!card || !svg || i == null || !last) return;
+    card.classList.remove("docked"); card.style.left = card.style.top = "";
+    const mr = map.getBoundingClientRect(), sr = svg.getBoundingClientRect(), z = ui.zoom ?? FULL, k = sr.width / z.w;
+    const at = (j) => ({ x: sr.left - mr.left + (N[j].x - z.x) * k, y: sr.top - mr.top + (N[j].y - z.y) * k });
+    const me0 = at(i), w = card.offsetWidth, h = card.offsetHeight, pad = 6, gap = 14, rNode = Math.max(14, 24 * k);
+    const L = sr.left - mr.left + pad, T = sr.top - mr.top + pad, R = sr.right - mr.left - pad, B = sr.bottom - mr.top - pad;
+    if (me0.x < L || me0.x > R || me0.y < T || me0.y > B || w > R - L) { card.classList.add("docked"); return; }
+    const d = rNode + gap, spots = [
+      [me0.x + d, me0.y - h / 2], [me0.x - d - w, me0.y - h / 2], [me0.x - w / 2, me0.y + d], [me0.x - w / 2, me0.y - d - h],
+      [me0.x + d, me0.y - h + rNode], [me0.x + d, me0.y - rNode], [me0.x - d - w, me0.y - h + rNode], [me0.x - d - w, me0.y - rNode],
+      [me0.x + d * 0.7, me0.y + d * 0.7], [me0.x - d * 0.7 - w, me0.y + d * 0.7], [me0.x + d * 0.7, me0.y - d * 0.7 - h], [me0.x - d * 0.7 - w, me0.y - d * 0.7 - h]
+    ];
+    const pts = N.map((_, j) => j).filter((j) => j !== i).map((j) => ({ ...at(j), busy: busy(last.s, last.v, j) }));
+    let best = null;
+    spots.forEach(([x, y], n) => {
+      x = Math.min(Math.max(x, L), R - w); y = Math.min(Math.max(y, T), B - h);
+      // never over the picked node itself
+      if (me0.x > x - rNode && me0.x < x + w + rNode && me0.y > y - rNode && me0.y < y + h + rNode) return;
+      if (y + h > B + 0.5 || y < T - 0.5) return;
+      let cost = n * 0.01; // ties go to the first side listed: right, then left, below, above
+      for (const p of pts) if (p.x > x - 10 && p.x < x + w + 10 && p.y > y - 10 && p.y < y + h + 10) cost += p.busy ? 100 : 1;
+      if (!best || cost < best.cost) best = { x, y, cost };
+    });
+    if (!best) { card.classList.add("docked"); return; }
+    card.style.left = `${Math.round(best.x)}px`; card.style.top = `${Math.round(best.y)}px`;
+  }
+  function placeCards() {
+    placeCard(box?.querySelector("#fw-card"), ui.pick);
+    const hc = box?.querySelector("#fw-hcard");
+    if (hc && !hc.hidden) placeCard(hc, Number(hc.dataset.node));
+  }
+  function hoverCard(i) {
+    const hc = box?.querySelector("#fw-hcard"), pinned = box?.querySelector("#fw-card");
+    if (!hc || !last) return;
+    if (i == null || i === ui.pick || matchMedia("(hover: none)").matches) { hc.hidden = true; if (pinned) pinned.style.visibility = ""; return; }
+    hc.dataset.node = i;
+    hc.style.setProperty("--hl", last.s.own[i] === "f" ? last.v.colOf(i) : OURS);
+    hc.innerHTML = cardBody(last.s, last.v, i, false) + `<p class="k">Click for more${!last.v.A && signedIn() && W.canSend(last.s, i) ? " and to send troops" : ""}.</p>`;
+    hc.hidden = false;
+    if (pinned) pinned.style.visibility = "hidden";
+    placeCard(hc, i);
+  }
+
   // ---- zoom ----
   // ui.zoom: { x, y, w } in map units (the whole map is FULL), or null for the whole map. Gestures change the
   // three layers' viewBox straight away; render() draws them with ui.zoom too, so a redraw keeps the view.
@@ -803,6 +892,7 @@
     if (!map) return;
     for (const svg of map.querySelectorAll(".fw-stack > svg")) svg.setAttribute("viewBox", `${f1(z.x)} ${f1(z.y)} ${f1(z.w)} ${f1(z.w)}`);
     map.classList.toggle("zoomed", Boolean(ui.zoom));
+    placeCards();
     const r = map.querySelector('[data-act="zreset"]'); if (r) r.disabled = !ui.zoom;
   }
   // zoom by a factor around a point in map units (default: the middle of the view)
@@ -1006,7 +1096,7 @@
     const canSend = W.canSend(s, sel);
     // a player signed in from Discord sends from here, up to the pool CCN says is free
     const P1 = !A && signedIn() && canSend, pool = s.troops;
-    const max = s.war !== "on" || s.paused ? 0 : A ? (ui.edit ? 0 : Math.max(0, ...fronts.map((f) => W.spare(s, f)), s.them[sel] || 0)) : P1 ? Math.min(9999, pool) : canSend ? Math.max(s.troops, need(sel)) : 0;
+    const max = s.war !== "on" || s.paused ? 0 : A ? (ui.edit ? 0 : Math.max(0, ...fronts.map((f) => W.spare(s, f)), s.them[sel] || 0)) : P1 ? Math.min(9999, pool, Math.max(1, v.needTo(sel))) : canSend ? Math.max(s.troops, need(sel)) : 0;
     const amt = Math.max(1, Math.min(ui.amt, max || 1));
     const hpC = s.hp[sel] < 40 ? RED : s.hp[sel] < 75 ? EDIT : OURS;
     const btn = (label, c, act, extra = "") => `<button class="btn" style="--c:${c};border-color:${c};color:${c}" data-act="${act}"${extra}><span>${label}</span></button>`;
@@ -1027,7 +1117,7 @@
       acts = DISCORD_URL ? `<a class="btn solid" style="--c:${OURS}" href="${esc(DISCORD_URL)}" target="_blank" rel="noopener"><span>Send from Discord</span></a>` : "";
     }
     if (A && s.war === "on") acts += btn(orderAt(sel) ? "Take off major order" : own === "f" && !ally(sel) ? "Add to major order: take" : "Add to major order: hold", "#fff", "order");
-    const picker = (A || P1) && max ? `<div class="row fw-amt" style="--c:${A ? RED : OURS}"><span class="k">Troops</span><input type="range" min="1" max="${max}" step="1" value="${amt}" data-act="amt" aria-label="How many troops"><input class="num" type="number" min="1" max="${max}" value="${amt}" data-act="amt" aria-label="How many troops"><span class="k">${A ? `of ${max}` : `pool ${pool}`}</span>${[10, 50, 100].filter((n) => n < max).map((n) => `<button class="btn" data-act="setamt" data-n="${n}">${n}</button>`).join("")}${!A ? `<button class="btn" data-act="setamt" data-n="${Math.min(need(sel), max)}">Enough</button>` : `<button class="btn" data-act="setamt" data-n="${max}">All</button>`}</div>` : "";
+    const picker = (A || P1) && max ? `<div class="row fw-amt" style="--c:${A ? RED : OURS}"><span class="k">Troops</span><input type="range" min="1" max="${max}" step="1" value="${amt}" data-act="amt" aria-label="How many troops"><input class="num" type="number" min="1" max="${max}" value="${amt}" data-act="amt" aria-label="How many troops"><span class="k">${A ? `of ${max}` : `needs ${v.needTo(sel)} · pool ${pool}`}</span>${[10, 50, 100].filter((n) => n < max).map((n) => `<button class="btn" data-act="setamt" data-n="${n}">${n}</button>`).join("")}${!A ? `<button class="btn" data-act="setamt" data-n="${Math.min(need(sel), max)}">Enough</button>` : `<button class="btn" data-act="setamt" data-n="${max}">All</button>`}</div>` : "";
     return `<section class="hud pad fw-sel" style="--hl:${color}">
       <div class="row sb"><div><p class="k slash">Selected node</p><h3 class="h">${esc(N[sel].name)}</h3></div><div class="row"><span class="tag" style="color:${color}">${W.shielded(s, sel) ? shieldIcon("fw-shield-ico sm") : ""}${own === "f" ? esc(fn(s.of[sel])) + (ally(sel) ? SIDE.friend.tag : neut(sel) ? SIDE.neutral.tag : "") : A ? "Players" : "Ours"}</span>${A ? multiBtn() : ""}</div></div>
       <div class="stats"><div class="stat"><p class="k">Health</p><p class="v">${Math.ceil(s.hp[sel])}</p><div class="seg thin" style="--c:${hpC}"><i style="width:${s.hp[sel]}%"></i></div></div>
@@ -1191,6 +1281,13 @@
       case "color": return move("front", { id: f, color: t.dataset.v });
       case "setamt": ui.amt = n; return render();
       case "psend": return node && playerAct("send", { node, n: amt() });
+      case "csend": {
+        const inp = box.querySelector('#fw-card [data-card="amt"]');
+        const k = Math.max(1, Math.min(Number(inp?.max) || 1, Math.round(Number(inp?.value)) || 1));
+        ui.camt = null;
+        return node && playerAct("send", { node, n: k });
+      }
+      case "cardclose": ui.pick = null; ui.msg = ""; return render();
       case "pbuy": { const k = t.dataset.k; return playerAct("buy", { token: k, amount: Math.max(1, Math.round(Number(box.querySelector(`#fw-buy-${k}`)?.value) || 1)) }); }
       case "psignout": { const wasD = Boolean(dsess()); store.set(ME, null); store.set(DSESS, null); ui.player = null; ui.playerErr = ""; ui.council = false; return say(wasD ? "Signed out here and on Personnel." : "Signed out. Open the map from /war in the Discord to sign in again.", true); }
       case "dlogin": return discordLogin();
@@ -1225,6 +1322,7 @@
   function onInput(e) {
     const t = e.target, a = t.dataset.act;
     if (a === "buyamt") ui.buy[t.dataset.k] = Math.max(1, Math.round(Number(t.value)) || 1);
+    if (t.dataset.card === "amt") ui.camt = { node: ui.pick, n: Math.max(1, Math.round(Number(t.value)) || 1) };
     if (a === "amt") {
       const n = Math.max(1, Math.min(Number(t.max), Math.round(Number(t.value)) || 1)); ui.amt = n;
       box.querySelectorAll(".fw-amt input").forEach((x) => { if (x !== t) x.value = n; });
@@ -1263,7 +1361,10 @@
     if (nodeName) { const i = W.nodeOf(nodeName); if (i != null) ui.pick = i; }
     if (box !== el) {
       box = el;
-      el.addEventListener("click", onClick); wireZoom(); el.addEventListener("input", onInput); el.addEventListener("change", onChange); el.addEventListener("keydown", onKey); el.addEventListener("toggle", onToggle, true);
+      el.addEventListener("click", onClick); wireZoom();
+      el.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse") { const g = e.target.closest?.(".fw-map [data-node]"); if (g) hoverCard(Number(g.dataset.node)); } });
+      el.addEventListener("pointerout", (e) => { const g = e.target.closest?.(".fw-map [data-node]"); if (g && !g.contains(e.relatedTarget)) hoverCard(null); });
+      addEventListener("resize", placeCards); el.addEventListener("input", onInput); el.addEventListener("change", onChange); el.addEventListener("keydown", onKey); el.addEventListener("toggle", onToggle, true);
     }
     if (key() && ui.login == null) { ui.adminName = store.get(WHO); await checkKey(); }
     await Promise.all([load(), refreshMe(true)]);

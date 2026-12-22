@@ -481,6 +481,21 @@ details .old { padding: 18px 0; border-bottom: 1px solid var(--rule); }
 .fw-node { cursor: pointer; outline: none; }
 .fw-node:hover path, .fw-node:focus-visible path { filter: brightness(1.6); }
 .fw-hint { margin: 0; color: #b7c2bd; font-size: 15px; }
+.fw-card { position: absolute; z-index: 3; width: min(270px, calc(100% - 24px)); box-sizing: border-box; padding: 10px 12px; background: rgba(2,5,4,.94); border: 1px solid var(--hl, var(--ours)); box-shadow: 0 0 0 1px #000, 0 8px 24px rgba(0,0,0,.6), 0 0 14px color-mix(in srgb, var(--hl, var(--ours)) 25%, transparent); display: grid; gap: 6px; }
+.fw-card[hidden] { display: none; }
+.fw-card.hover { pointer-events: none; }
+.fw-card.docked { position: static; width: auto; margin: 8px auto 0; max-width: 860px; }
+.fw-card .row.sb { flex-wrap: nowrap; }
+.fw-cname { font: 700 18px/1.2 var(--display); color: var(--text); }
+.fw-cx { background: none; border: 0; color: var(--muted); font-size: 16px; cursor: pointer; padding: 2px 4px; min-height: 0; }
+.fw-cx:hover { color: var(--text); }
+.fw-cstats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.fw-cstats > div { background: #030605; padding: 4px 8px; }
+.fw-cstats .v { margin: 0; font: 700 18px/1.2 var(--display); }
+.fw-cwhat { margin: 0; color: #c9d2ce; font-size: 14px; line-height: 1.35; }
+.fw-camt { gap: 6px; flex-wrap: nowrap; }
+.fw-camt .num { width: 84px; min-height: 40px; }
+.fw-camt .btn { flex: 1; justify-content: center; min-height: 40px; }
 .fw-amt { padding: 8px 10px; border: 1px solid var(--rule); background: #020504; }
 .fw-log { gap: 6px !important; }
 .fw-log p:not(.k) { margin: 0; font: 14px/1.5 var(--mono); }
@@ -1064,7 +1079,7 @@ function showWar() {
   if (window.FrontWarUI) return go();
   if (document.getElementById("fw-script")) return;
   const add = (id, src, then) => { const s = document.createElement("script"); s.id = id; s.src = src; s.onload = then; s.onerror = () => { s.remove(); box.innerHTML = '<p class="note">The war didn\'t load. Check your connection and open the tab again.</p>'; }; document.head.append(s); };
-  add("fw-rules", "war/front.js?v=10", () => add("fw-script", "war/front-ui.js?v=27", go));
+  add("fw-rules", "war/front.js?v=10", () => add("fw-script", "war/front-ui.js?v=28", go));
 }
 
 renderOrders([]); // so the bar is there from the start
