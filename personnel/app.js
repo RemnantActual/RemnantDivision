@@ -188,49 +188,14 @@ async function fileView(id) {
   if (me.canRoster) sched.strip(id).then((html) => { const s = view.querySelector("#strip"); if (s) s.innerHTML = html; }).catch(() => {});
 }
 
-// The Council's own fields on a file (like a detective board card's): any name, any value, seen only by the
-// Council. Saved together with council.extra.save; the detective board's People from Personnel brings them along.
-const XTYPES = [["text", "Text"], ["multiline", "Multi-line"], ["date", "Date"], ["number", "Number"]];
-function extraFields(box, id, list, editing = false, msg = "") {
+// The Council's own fields on a file (like a detective board card's), seen only by the Council. They're edited on
+// the Council's edit screen (council.js); the detective board's People from Personnel brings them along.
+function extraFields(box, id, list) {
   if (!box) return;
   const rows = list.filter((f) => String(f.value).trim());
-  if (!editing) {
-    box.innerHTML = `<h3>Council fields <span class="note small">only the Council sees these</span></h3>
-      ${rows.length ? `<dl class="fields">${rows.map((f) => `<dt>${esc(f.label)}</dt><dd${f.type === "multiline" ? ' class="multi"' : ""}>${esc(f.type === "date" && /^\d{4}-\d{2}-\d{2}$/.test(f.value) ? new Date(f.value + "T12:00").toLocaleDateString() : f.value)}</dd>`).join("")}</dl>` : `<p class="note small">None yet: aliases, socials, last seen, anything you want to keep on them.</p>`}
-      ${list.length > rows.length ? `<p class="note small">${list.length - rows.length} empty field${list.length - rows.length === 1 ? "" : "s"}.</p>` : ""}
-      <div class="row"><button type="button" class="btn" id="xedit">${list.length ? "Edit fields" : "+ Add fields"}</button></div><p class="msg ok small">${esc(msg)}</p>`;
-    box.querySelector("#xedit").onclick = () => extraFields(box, id, list.length ? list : [{ label: "", type: "text", value: "" }], true);
-    return;
-  }
-  const work = list.map((f) => ({ ...f }));
-  const draw = () => {
-    box.innerHTML = `<h3>Council fields <span class="note small">only the Council sees these</span></h3>
-      <div class="xrows">${work.map((f, i) => `<div class="xrow" data-i="${i}">
-        <input class="xl" type="text" maxlength="60" placeholder="Field name, e.g. Alias" value="${esc(f.label)}" aria-label="Field name">
-        <select class="xt" aria-label="Kind">${XTYPES.map(([v, l]) => `<option value="${v}"${v === f.type ? " selected" : ""}>${l}</option>`).join("")}</select>
-        ${f.type === "multiline" ? `<textarea class="xv" maxlength="4000" aria-label="Value">${esc(f.value)}</textarea>` : `<input class="xv" type="${f.type === "date" ? "date" : f.type === "number" ? "number" : "text"}" maxlength="500" value="${esc(f.value)}" aria-label="Value">`}
-        <span class="xbtns"><button type="button" class="btn sm" data-up${i ? "" : " disabled"} aria-label="Move up">↑</button><button type="button" class="btn sm" data-rm aria-label="Remove">✕</button></span></div>`).join("")}</div>
-      <div class="row"><button type="button" class="btn sm" id="xadd">+ Add field</button></div>
-      <div class="row" style="margin-top:12px"><button type="button" class="btn main" id="xsave">Save fields</button><button type="button" class="btn" id="xcancel">Cancel</button></div><p class="msg small" id="xmsg"></p>`;
-    const read = () => { for (const row of box.querySelectorAll(".xrow")) { const f = work[+row.dataset.i]; f.label = row.querySelector(".xl").value; f.type = row.querySelector(".xt").value; f.value = row.querySelector(".xv").value; } };
-    for (const row of box.querySelectorAll(".xrow")) {
-      const i = +row.dataset.i;
-      row.querySelector(".xt").onchange = () => { read(); draw(); };
-      row.querySelector("[data-rm]").onclick = () => { read(); work.splice(i, 1); draw(); };
-      row.querySelector("[data-up]").onclick = () => { read(); [work[i - 1], work[i]] = [work[i], work[i - 1]]; draw(); };
-    }
-    box.querySelector("#xadd").onclick = () => { read(); work.push({ label: "", type: "text", value: "" }); draw(); box.querySelector(".xrow:last-child .xl")?.focus(); };
-    box.querySelector("#xcancel").onclick = () => extraFields(box, id, list);
-    box.querySelector("#xsave").onclick = async (e) => {
-      read();
-      const keep = work.filter((f) => f.label.trim() || f.value.trim());
-      if (keep.some((f) => !f.label.trim())) { const m = box.querySelector("#xmsg"); m.textContent = "Give every field a name, or remove it."; m.className = "msg bad small"; return; }
-      e.target.disabled = true;
-      try { const r = await ask("council.extra.save", { id, extra: keep }); extraFields(box, id, r.extra, false, "Saved."); }
-      catch (err) { e.target.disabled = false; const m = box.querySelector("#xmsg"); m.textContent = err.message; m.className = "msg bad small"; }
-    };
-  };
-  draw();
+  box.innerHTML = `<h3>Council fields <span class="note small">only the Council sees these</span></h3>
+    ${rows.length ? `<dl class="fields">${rows.map((f) => `<dt>${esc(f.label)}</dt><dd${f.type === "multiline" ? ' class="multi"' : ""}>${esc(f.type === "date" && /^\d{4}-\d{2}-\d{2}$/.test(f.value) ? new Date(f.value + "T12:00").toLocaleDateString() : f.value)}</dd>`).join("")}</dl>` : `<p class="note small">None yet: aliases, socials, last seen, anything you want to keep on them.</p>`}
+    <div class="row"><a class="btn" href="#edit/${esc(id)}">${list.length ? "Edit fields" : "+ Add fields"}</a></div>`;
 }
 
 // One field as a form control.

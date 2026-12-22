@@ -220,3 +220,12 @@ button.link { background: none; border: 0; padding: 0; color: var(--green); text
 .xrow .xbtns { display: flex; gap: 4px; }
 @media (max-width: 640px) { .xrow { grid-template-columns: 1fr 110px; } .xrow .xv { grid-column: 1 / -1; } .xrow .xbtns { grid-column: 1 / -1; } }
 .msg:empty { display: none; }
+
+/* The Council's edit screen: who can see each answer, beside it */
+.editfile .frow { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 14px; align-items: start; padding: 4px 0; border-bottom: 1px solid var(--rule); }
+.editfile .frow > .f, .editfile .frow > fieldset { margin-bottom: 10px; }
+.seewho { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; }
+.seewho span { font: 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.seefixed { align-self: center; font: 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--amber); padding: 0 6px; white-space: nowrap; }
+.editfile .savebar { position: sticky; bottom: 0; margin-top: 18px; padding: 12px 0; background: var(--panel); border-top: 1px solid var(--rule-hi); }
+@media (max-width: 640px) { .editfile .frow { grid-template-columns: 1fr; gap: 0; } .seewho { flex-direction: row; align-items: center; margin-bottom: 12px; } .seewho select { flex: 1; } }

@@ -70,71 +70,101 @@ export function councilViews(h) {
   }
 
   // ---------- one member's file ----------
+  // One screen for a file: every answer with who can see it beside it, the agreements, the Council's own fields,
+  // and the seal / hide switches. One Save sends only what changed.
+  const XTYPES = [["text", "Text"], ["multiline", "Multi-line"], ["date", "Date"], ["number", "Number"]];
   async function editView(id) {
     loading("Opening the file for editing");
     let f, r;
     try { [f, r] = await Promise.all([form(), ask("council.file", { id })]); } catch (e) { return failed(e); }
     const p = r.person;
     const edited = new Set(r.councilEdited);
-    const answerSteps = f.steps.filter((s) => s.fields.length);
-    const all = answerSteps.flatMap((s) => s.fields);
+    // only questions they answered: an empty one has nothing to change or hide, so it isn't shown
+    const has = (fd) => String(r.answers?.[fd.id] ?? "").trim() !== "";
+    const answerSteps = f.steps.filter((s) => s.fields.length && !isAgreement(s))
+      .map((s) => ({ ...s, fields: s.fields.filter(has) })).filter((s) => s.fields.length);
+    const all = f.steps.filter((s) => s.fields.length).flatMap((s) => s.fields);
     const rules = { sealed: false, hidden: false, fields: {}, ...r.rules };
     rules.fields ??= {};
+    let extra = (rules.extra ?? []).map((x) => ({ ...x }));
 
-    view.innerHTML = `<div class="panel">
-      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Edit ${esc(p.callsign || p.callName || p.name)}'s file</h2><a class="btn" href="#file/${esc(id)}">Back to the file</a></div>
-      <p class="note small">${esc(p.name)} · ${esc(p.tierLabel)}. Changes show on their file at once. Their signed intake is kept underneath, and CCN's copy isn't changed. If they later change a field themselves, theirs shows.</p>
-    </div>
-    ${r.onFile ? `<form class="panel" id="answers" novalidate style="margin-top:16px"><h2>Answers</h2>
-      ${answerSteps.map((s) => `<h3>${esc(s.label)}</h3>${s.fields.map((fd) => control({ ...fd, required: false, label: fd.label + (edited.has(fd.id) ? " · changed by the Council" : "") }, r.answers[fd.id])).join("")}`).join("")}
-      <h3>Agreements</h3>
-      <div class="checks agreechecks">${r.agreements.map((a) => `<label><input type="checkbox" name="agree" value="${esc(a.step)}"${a.signed ? " checked" : ""}> ${esc(a.label)}</label>`).join("")}</div>
-      <div class="row" style="margin-top:18px"><button class="btn main" type="submit">Save answers</button></div></form>`
-      : `<div class="panel" style="margin-top:16px"><p class="note">No intake on file, so there are no answers to change yet. Who may see the file can still be set below.</p></div>`}
-    <form class="panel" id="rules" novalidate style="margin-top:16px"><h2>Who can see this file</h2>
-      <label class="tick"><input type="checkbox" name="sealed"${rules.sealed ? " checked" : ""}> Seal the file: below the Council, only their name and tier show</label>
-      <label class="tick"><input type="checkbox" name="hidden"${rules.hidden ? " checked" : ""}> Hide them: off the roster and the schedule, and their file doesn't open below the Council</label>
-      <h3>Field by field</h3>
-      <p class="note small">Overrides the site-wide setting for this file only.</p>
-      <div class="vis">${all.map((fd) => `<label><span>${esc(cleanLabel(fd.label))}</span><select name="${esc(fd.id)}">
-        <option value="">Site-wide (${esc(tierName(r.tiers[fd.id]))})</option>${TIER_CHOICES.map(([t, l]) => `<option value="${t}"${rules.fields[fd.id] === t ? " selected" : ""}>${l}</option>`).join("")}</select></label>`).join("")}</div>
-      <div class="row" style="margin-top:18px"><button class="btn main" type="submit">Save who can see it</button></div></form>`;
+    const see = (fd) => '<label class="seewho"><span>Who can see</span><select name="see:' + esc(fd.id) + '" aria-label="Who can see ' + esc(cleanLabel(fd.label)) + '">' +
+      '<option value="">Site-wide (' + esc(tierName(r.tiers[fd.id])) + ")</option>" +
+      TIER_CHOICES.map(([t, l]) => '<option value="' + t + '"' + (rules.fields[fd.id] === t ? " selected" : "") + ">" + l + "</option>").join("") + "</select></label>";
+    const row = (fd) => '<div class="frow">' + control({ ...fd, required: false, label: fd.label + (edited.has(fd.id) ? " · changed by the Council" : "") }, r.answers[fd.id]) + see(fd) + "</div>";
+    const xrow = (x, i) => '<div class="xrow" data-i="' + i + '">' +
+      '<input class="xl" type="text" maxlength="60" placeholder="Field name, e.g. Alias" value="' + esc(x.label) + '" aria-label="Field name">' +
+      '<select class="xt" aria-label="Kind">' + XTYPES.map(([v, l]) => '<option value="' + v + '"' + (v === x.type ? " selected" : "") + ">" + l + "</option>").join("") + "</select>" +
+      (x.type === "multiline" ? '<textarea class="xv" maxlength="4000" aria-label="Value">' + esc(x.value) + "</textarea>"
+        : '<input class="xv" type="' + (x.type === "date" ? "date" : x.type === "number" ? "number" : "text") + '" maxlength="500" value="' + esc(x.value) + '" aria-label="Value">') +
+      '<span class="xbtns"><span class="seefixed">Council only</span><button type="button" class="btn sm" data-xrm aria-label="Remove">✕</button></span></div>';
 
-    const ans = view.querySelector("#answers");
-    if (ans) {
-      liveCounts(ans);
-      ans.onsubmit = async (e) => {
-        e.preventDefault();
-        const now = valuesOf(ans, all), patch = {};
+    view.innerHTML = '<div class="panel">' +
+      '<div class="row" style="justify-content:space-between"><h2 style="margin:0">Edit ' + esc(p.callsign || p.callName || p.name) + "'s file</h2><a class=\"btn\" href=\"#file/" + esc(id) + '">Back to the file</a></div>' +
+      '<p class="note small">' + esc(p.name) + " · " + esc(p.tierLabel) + ". Each answer has who can see it beside it. Their signed intake is kept underneath, and CCN's copy isn't changed. If they later change a field themselves, theirs shows.</p></div>" +
+      '<form class="panel editfile" id="edit" novalidate style="margin-top:16px">' +
+      "<h2>The whole file</h2>" +
+      '<label class="tick"><input type="checkbox" name="sealed"' + (rules.sealed ? " checked" : "") + "> Seal the file: below the Council, only their name and tier show</label>" +
+      '<label class="tick"><input type="checkbox" name="hidden"' + (rules.hidden ? " checked" : "") + "> Hide them: off the roster and the schedule, and their file doesn't open below the Council</label>" +
+      (answerSteps.length ? answerSteps.map((s) => "<h3>" + esc(s.label) + "</h3>" + s.fields.map(row).join("")).join("") : '<p class="note small">' + (r.onFile ? "No answers on file." : "No intake on file, so no answers yet.") + "</p>") +
+      (r.onFile ? '<h3>Agreements</h3><div class="checks agreechecks">' + r.agreements.map((a) => '<label><input type="checkbox" name="agree" value="' + esc(a.step) + '"' + (a.signed ? " checked" : "") + "> " + esc(a.label) + "</label>").join("") + "</div>" : "") +
+      '<h3>Council fields <span class="note small">your own, on this file: aliases, socials, last seen, anything</span></h3><div class="xrows" id="xrows"></div>' +
+      '<div class="row"><button type="button" class="btn sm" id="xadd">+ Add field</button></div>' +
+      '<div class="row savebar"><button class="btn main" type="submit">Save</button><span class="note small" id="dirty"></span></div></form>';
+
+    const ed = view.querySelector("#edit");
+    const xbox = ed.querySelector("#xrows");
+    const readX = () => { for (const el of xbox.querySelectorAll(".xrow")) { const x = extra[+el.dataset.i]; x.label = el.querySelector(".xl").value; x.type = el.querySelector(".xt").value; x.value = el.querySelector(".xv").value; } };
+    const drawX = () => {
+      xbox.innerHTML = extra.map(xrow).join("") || '<p class="note small">None yet.</p>';
+      for (const el of xbox.querySelectorAll(".xrow")) {
+        const i = +el.dataset.i;
+        el.querySelector(".xt").onchange = () => { readX(); drawX(); };
+        el.querySelector("[data-xrm]").onclick = () => { readX(); extra.splice(i, 1); drawX(); mark(); };
+      }
+    };
+    drawX();
+    ed.querySelector("#xadd").onclick = () => { readX(); extra.push({ label: "", type: "text", value: "" }); drawX(); xbox.querySelector(".xrow:last-child .xl")?.focus(); mark(); };
+    const mark = () => { ed.querySelector("#dirty").textContent = "Unsaved changes"; };
+    ed.addEventListener("input", mark);
+    ed.addEventListener("change", mark);
+    if (r.onFile) liveCounts(ed);
+
+    ed.onsubmit = async (e) => {
+      e.preventDefault();
+      readX();
+      const btn = ed.querySelector("[type=submit]");
+      const done = [];
+      // the answers and agreements
+      const patch = {}, agreements = {};
+      if (answerSteps.length) {
+        const now = valuesOf(ed, answerSteps.flatMap((s) => s.fields));
         for (const [k, v] of Object.entries(now)) {
           const flat = Array.isArray(v) ? v.join(", ") : v.trim();
           if (flat !== String(r.answers[k] ?? "")) patch[k] = v;
         }
-        const agreements = {};
-        for (const a of r.agreements) { const on = ans.querySelector(`input[name="agree"][value="${CSS.escape(a.step)}"]`).checked; if (on !== a.signed) agreements[a.step] = on; }
-        if (!Object.keys(patch).length && !Object.keys(agreements).length) return say(ans, "Nothing changed.", true);
-        const btn = ans.querySelector("[type=submit]"); btn.disabled = true;
-        try {
-          if (Object.keys(patch).length) await sendPatch("council.file.save", patch, { id });
-          if (Object.keys(agreements).length) await ask("council.file.save", { id, agreements });
-          for (const [k, v] of Object.entries(patch)) r.answers[k] = Array.isArray(v) ? v.join(", ") : v.trim();
-          for (const a of r.agreements) if (a.step in agreements) a.signed = agreements[a.step];
-          say(ans, "Saved.", true);
-        } catch (err) { say(ans, err.message, false); }
-        btn.disabled = false;
-      };
-    }
-    const ru = view.querySelector("#rules");
-    ru.onsubmit = async (e) => {
-      e.preventDefault();
-      const next = { sealed: ru.elements.sealed.checked, hidden: ru.elements.hidden.checked, fields: {} };
-      for (const s of ru.querySelectorAll(".vis select")) if ((s.value || null) !== (rules.fields[s.name] ?? null)) next.fields[s.name] = s.value || null;
-      const btn = ru.querySelector("[type=submit]"); btn.disabled = true;
+      }
+      if (r.onFile) {
+        for (const a of r.agreements) { const on = ed.querySelector('input[name="agree"][value="' + CSS.escape(a.step) + '"]').checked; if (on !== a.signed) agreements[a.step] = on; }
+      }
+      // who can see what
+      const next = { sealed: ed.elements.sealed.checked, hidden: ed.elements.hidden.checked, fields: {} };
+      for (const sel of ed.querySelectorAll(".seewho select")) { const k = sel.name.slice(4); if ((sel.value || null) !== (rules.fields[k] ?? null)) next.fields[k] = sel.value || null; }
+      const rulesChanged = next.sealed !== Boolean(rules.sealed) || next.hidden !== Boolean(rules.hidden) || Object.keys(next.fields).length;
+      // the Council's fields
+      const keepX = extra.filter((x) => x.label.trim() || String(x.value).trim());
+      if (keepX.some((x) => !x.label.trim())) return say(ed, "Give every Council field a name, or remove it.", false);
+      const xChanged = JSON.stringify(keepX.map(({ label, type, value }) => [label.trim(), type, value])) !== JSON.stringify((rules.extra ?? []).map(({ label, type, value }) => [label, type, value]));
+      if (!Object.keys(patch).length && !Object.keys(agreements).length && !rulesChanged && !xChanged) return say(ed, "Nothing changed.", true);
+      btn.disabled = true;
       try {
-        const x = await ask("council.rules.save", { id, rules: next });
-        Object.assign(rules, { sealed: false, hidden: false, fields: {} }, x.rules);
-        say(ru, "Saved.", true);
-      } catch (err) { say(ru, err.message, false); }
+        if (Object.keys(patch).length) { await sendPatch("council.file.save", patch, { id }); for (const [k, v] of Object.entries(patch)) r.answers[k] = Array.isArray(v) ? v.join(", ") : v.trim(); done.push("answers"); }
+        if (Object.keys(agreements).length) { await ask("council.file.save", { id, agreements }); for (const a of r.agreements) if (a.step in agreements) a.signed = agreements[a.step]; done.push("agreements"); }
+        if (rulesChanged) { const x = await ask("council.rules.save", { id, rules: next }); Object.assign(rules, { sealed: false, hidden: false, fields: {} }, x.rules); done.push("who can see it"); }
+        if (xChanged) { const x = await ask("council.extra.save", { id, extra: keepX }); rules.extra = x.extra; extra = x.extra.map((y) => ({ ...y })); drawX(); done.push("Council fields"); }
+        ed.querySelector("#dirty").textContent = "";
+        say(ed, "Saved: " + done.join(", ") + ".", true);
+      } catch (err) { say(ed, (done.length ? "Saved " + done.join(", ") + ", then: " : "") + err.message, false); }
       btn.disabled = false;
     };
   }
