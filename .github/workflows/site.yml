@@ -23,9 +23,11 @@ permissions:
   issues: read
   pages: write
   id-token: write
+# A newer run replaces one still going: each run rebuilds everything from the issues, so the newest has it all,
+# and a new post doesn't wait in line behind war moves.
 concurrency:
   group: site
-  cancel-in-progress: false
+  cancel-in-progress: true
 env:
   SOURCE_REPO: RemnantActual/RemnantDivision
 jobs:

@@ -652,26 +652,39 @@ const dueText = (due) => (due.length > 10
   ? `<time datetime="${esc(due)}">${dueAt(due).toLocaleString(undefined, { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</time>`
   : day(`${due}T12:00`));
 
-// The hourly job (scripts/tick.js) saves the posts here, so most visits never touch GitHub's API,
-// which allows only 60 loads an hour. If the file is missing or more than two hours old, the API it is.
+// The site's job (scripts/tick.js) saves the posts here a minute or two after they change, so visits
+// mostly read a file instead of GitHub's API, which allows only 60 loads an hour per visitor.
+// If the file is missing or more than two hours old, the API it is.
 async function savedIssues() {
   try {
     const res = await fetch("data/board.json", { cache: "no-cache" });
     if (!res.ok) return null;
     const saved = await res.json();
-    return Date.now() - new Date(saved.at) < 2 * 3600000 ? saved.issues : null;
+    return Date.now() - new Date(saved.at) < 2 * 3600000 ? saved : null;
   } catch { return null; }
+}
+// So a new post shows in seconds, not after the job: one small question to the API, whether any post
+// was made, edited or taken down since the file was saved. If so, the posts come from the API this time.
+// The war's moves issue changes all the time and doesn't count. No answer (offline, limit reached): no.
+async function changedSince(at) {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/issues?state=all&creator=${AUTHOR}&since=${encodeURIComponent(at)}&per_page=20`, { cache: "no-store" });
+    if (!res.ok) return false;
+    return (await res.json()).some((i) => !i.pull_request && i.user.login === AUTHOR && i.title.trim() !== "War moves");
+  } catch { return false; }
 }
 async function load() {
   // The "full" media type returns each post rendered and sanitised by GitHub, plus
   // the original text, whose hidden lines hold the banner colour, look and date.
-  let issues = await savedIssues();
+  const saved = await savedIssues();
+  let issues = saved && !(await changedSince(saved.at)) ? saved.issues : null;
   if (!issues) {
     const res = await fetch(`https://api.github.com/repos/${REPO}/issues?state=open&creator=${AUTHOR}&per_page=100`, {
-      headers: { Accept: "application/vnd.github.full+json" }
-    });
-    if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
-    issues = await res.json();
+      headers: { Accept: "application/vnd.github.full+json" }, cache: "no-store"
+    }).catch(() => null);
+    if (res?.ok) issues = await res.json();
+    else if (saved) issues = saved.issues;
+    else throw new Error(`GitHub answered ${res?.status ?? "nothing"}`);
   }
   // "War YYYY-MM" issues are the war's log, written by CCN: data, not posts.
   issues = issues.filter((i) => !i.pull_request && i.user.login === AUTHOR && i.title.trim() !== "War moves");
@@ -1026,13 +1039,17 @@ function render({ posts, jobs, songs, lore, fronts = [] }) {
   for (const id of ["notice", "feed", "project-list", "lore-list"]) embedLinks(document.getElementById(id));
 }
 
+let shown = null; // what's on the page now
 async function refresh() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(CACHE)); } catch { /* storage blocked */ }
   try {
     const data = await load();
+    const json = JSON.stringify(data);
+    if (json === shown) return; // nothing new: leave the page (and anything open on it) alone
+    shown = json;
     render(data);
-    try { localStorage.setItem(CACHE, JSON.stringify(data)); } catch { /* storage blocked */ }
+    try { localStorage.setItem(CACHE, json); } catch { /* storage blocked */ }
   } catch {
     if (saved) render(saved); // GitHub limits visitors to 60 loads an hour
     else for (const id of ["feed", "project-list", "song-list", "lore-list"]) document.getElementById(id).innerHTML = `<p class="note">Couldn't load this. Try again in a few minutes.</p>`;
@@ -1067,15 +1084,17 @@ async function update() {
   } catch { /* offline or storage blocked */ }
 }
 update();
-// Installed on a phone, the page can stay open for days: reload posts when it's
-// brought back, at most once a minute.
+// Installed on a phone, the page can stay open for days: look for new posts when it's brought back
+// (at most once every 20 seconds), and every 90 seconds while it's on screen. That's at most 40 of
+// GitHub's 60 an hour; the page is only redrawn when something changed, and never while something plays.
 let last = Date.now();
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden || Date.now() - last < 60000 || isPlaying()) return;
+const recheck = (gap) => {
+  if (document.hidden || Date.now() - last < gap || isPlaying()) return;
   last = Date.now();
   refresh();
-  update();
-});
+};
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - last >= 60000) update(); recheck(20000); });
+setInterval(() => recheck(85000), 90000);
 </script>
 <script type="module" src="council-post.js?v=5"></script>
 <script src="../hub/hub.js" data-section="board"></script>
