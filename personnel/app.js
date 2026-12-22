@@ -4,6 +4,7 @@
 // Core Systems from your Discord roles, never by this page.
 import config from "./config.js";
 import { scheduleViews } from "./schedule.js";
+import { warViews } from "./war.js";
 import { councilViews, viewingAs } from "./council.js";
 import { mailbox, MailboxError } from "./mailbox.js";
 
@@ -25,7 +26,7 @@ async function liveHook() {
 
 // ---------- session ----------
 // Requests that only read: the Council's "view as" goes along with these (council.js).
-const READS = new Set(["me", "form", "intake", "profile", "roster", "dossier", "avail", "avail.group"]);
+const READS = new Set(["me", "form", "intake", "profile", "roster", "dossier", "avail", "avail.group", "warnames"]);
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
 const meNow = () => (viewingAs()?.me ?? session()?.me);
 const session = () => { const s = read(SESSION); return s && s.exp > Date.now() ? s : null; };
@@ -118,6 +119,7 @@ const council = councilViews({ ask, esc, say, view, loading: (w) => loading(w), 
   control: (...x) => control(...x), valuesOf: (...x) => valuesOf(...x), liveCounts: (x) => liveCounts(x), sendPatch: (...x) => sendPatch(...x),
   isAgreement: (s) => isAgreement(s), cleanLabel: (l) => cleanLabel(l), render: () => render() });
 const sched = scheduleViews({ ask, esc, say, view, loading: (w) => loading(w), failed: (e) => failed(e), session: () => session() });
+const warTab = warViews({ ask, esc, view, loading: (w) => loading(w), failed: (e) => failed(e), avatar: (p) => avatar(p), canOpen: () => true });
 
 // ---------- views ----------
 function signedOutView() {
@@ -181,11 +183,14 @@ async function fileView(id) {
     ${r.hidden && !r.sealed ? `<p class="note small">🔒 ${r.hidden} more line${r.hidden === 1 ? " is" : "s are"} sealed to higher tiers.</p>` : ""}
     ${council ? `<div id="extra" class="extra"></div>` : ""}
     <div id="strip"></div>
+    <div id="warline"></div>
     ${(id === me.id && r.submittedAt && !viewingAs()) || council ? `<div class="row" style="margin-top:18px">${id === me.id && r.submittedAt && !viewingAs() ? `<a class="btn" href="#profile">Edit my file</a>` : ""}${council ? `<a class="btn" href="#edit/${esc(id)}">Edit file (Council)</a>` : ""}</div>` : ""}
   </div>`;
   if (council) extraFields(view.querySelector("#extra"), id, r.rules?.extra ?? []);
   // when they're free, for those who can see the schedule; quietly left out otherwise
   if (me.canRoster) sched.strip(id).then((html) => { const s = view.querySelector("#strip"); if (s) s.innerHTML = html; }).catch(() => {});
+  // their part in the war, if they've played
+  if (me.canRoster) warTab.fileLine(id).then((html) => { const s = view.querySelector("#warline"); if (s) s.innerHTML = html; }).catch(() => {});
 }
 
 // The Council's own fields on a file (like a detective board card's), seen only by the Council. They're edited on
@@ -395,6 +400,7 @@ function render() {
   who.textContent = as ? `Signed in as ${s.me.name} · viewing as ${as.me.viewingAs.name}` : `Signed in as ${me.name} · ${me.tierLabel}`;
   tabs.querySelector('[data-r="roster"]').hidden = !me.canRoster;
   tabs.querySelector('[data-r="schedule"]').hidden = !me.canRoster;
+  tabs.querySelector('[data-r="war"]').hidden = !me.canRoster;
   const tierOnly = Boolean(as?.as.tier); // viewing as a tier: there's no "own file"
   tabs.querySelector('[data-r="me"]').hidden = tierOnly;
   tabs.querySelector('[data-r="intake"]').hidden = Boolean(as);
@@ -412,6 +418,7 @@ function render() {
   for (const a of tabs.querySelectorAll("a")) a.toggleAttribute("aria-current", a.dataset.r === route || (route === "file" && arg === me.id && a.dataset.r === "me"));
   for (const a of tabs.querySelectorAll("a[aria-current]")) a.setAttribute("aria-current", "page");
   if (route === "roster" && me.canRoster) return rosterView();
+  if (route === "war" && me.canRoster) return warTab.warView();
   if (route === "schedule" && me.canRoster) return arg === "mine" && !as ? sched.mineView() : sched.groupView();
   if (route === "council" && isCouncil && !as) return council.fieldsView();
   if (route === "edit" && isCouncil && !as && /^\d{15,25}$/.test(arg ?? "")) return council.editView(arg);

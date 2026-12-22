@@ -305,6 +305,15 @@
   }
 
   const int = (v) => (Number.isFinite(Number(v)) ? Math.trunc(Number(v)) : NaN);
+  // Each player's part, by Discord ID: moves made through Core Systems say who made them ("by"). Only counts;
+  // nothing in the war depends on it. Personnel's War tab shows it.
+  function credit(s, by, add, node) {
+    if (!/^\d{15,25}$/.test(String(by ?? ""))) return;
+    const p = ((s.players ??= {})[by] ??= { bought: 0, sent: 0, sends: 0, taken: 0, nodes: [], first: s.now, last: s.now });
+    for (const [k, v] of Object.entries(add)) p[k] += v;
+    if (node != null && !p.nodes.includes(N[node].name) && p.nodes.length < 200) p.nodes.push(N[node].name);
+    p.last = s.now;
+  }
   // apply one move at its time; returns a reason when it is refused
   function apply(s, move) {
     const [type, , d = {}] = move;
@@ -323,6 +332,7 @@
           const n2 = int(d.n);
           if (!(n2 >= 1 && n2 <= BUY_MAX)) return `Buy 1 to ${BUY_MAX} troops.`;
           s.troops += n2; s.stats.earned += n2;
+          credit(s, d.by, { bought: n2 });
           say(s, "earn", `+${n2} troops to the player pool (bought).`);
           return;
         }
@@ -346,6 +356,7 @@
           if (fix) { s.hp[i] = Math.round((s.hp[i] + fix) * 10) / 10; parts.push(`${Math.round(fix * 10) / 10} health repaired`); }
           if (rest > used) { s.troops += rest - used; parts.push(`${rest - used} not needed, back in the pool`); }
           s.stats.sent += n - Math.max(0, rest - used);
+          credit(s, d.by, { sent: n - Math.max(0, rest - used), sends: 1 }, i);
           say(s, "fight", `Players sent ${n} troops to help ${name(s, s.of[i])} hold ${N[i].name}${parts.length ? `: ${parts.join(", ")}` : ""}.`);
           return;
         }
@@ -357,8 +368,9 @@
         if (dmg) { s.hp[i] += s.own[i] === "f" ? -dmg : dmg; parts.push(`${Math.round(dmg * 10) / 10} health ${s.own[i] === "f" ? "off" : "repaired"}`); }
         if (rest > used) { s.troops += rest - used; parts.push(`${rest - used} not needed, back in the pool`); }
         s.stats.sent += n - Math.max(0, rest - used);
+        credit(s, d.by, { sent: n - Math.max(0, rest - used), sends: 1 }, i);
         say(s, "fight", `Players sent ${n} troops at ${N[i].name}${parts.length ? `: ${parts.join(", ")}` : ""}.`);
-        if (s.own[i] === "f" && s.hp[i] <= 0) capture(s, i);
+        if (s.own[i] === "f" && s.hp[i] <= 0) { capture(s, i); credit(s, d.by, { taken: 1 }); }
         return;
       }
       case "place": {
@@ -504,7 +516,8 @@
       nodes: N.map((n, i) => ({ name: n.name, own: s.own[i] === "f" ? s.of[i] : "us", hp: s.hp[i], them: s.them[i], tf: s.tf[i], atk: s.atk[i], af: s.af[i], send: canSend(s, i), eta: rate(s, i) > 0 ? Math.ceil(s.hp[i] / rate(s, i)) : null, need: allied(s, i) ? s.atk[i] + Math.ceil((100 - s.hp[i]) / HIT) : s.them[i] + Math.ceil((s.own[i] === "f" ? s.hp[i] : 100 - s.hp[i]) / hitOn(s, i)) })),
       orders: s.orders.map((o) => ({ node: N[o.node].name, kind: o.kind, state: o.state })), openOrders: open.length,
       feed: s.feed.map((f) => ({ ...f, at: new Date(f.at).toISOString() })), rejected: s.rejected.map((r) => ({ ...r, at: new Date(r.at).toISOString() })),
-      stats: s.stats
+      stats: s.stats,
+      players: Object.fromEntries(Object.entries(s.players ?? {}).map(([id, p]) => [id, { ...p, first: new Date(p.first).toISOString(), last: new Date(p.last).toISOString() }]))
     };
   }
 

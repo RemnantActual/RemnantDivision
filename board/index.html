@@ -1064,7 +1064,7 @@ function showWar() {
   if (window.FrontWarUI) return go();
   if (document.getElementById("fw-script")) return;
   const add = (id, src, then) => { const s = document.createElement("script"); s.id = id; s.src = src; s.onload = then; s.onerror = () => { s.remove(); box.innerHTML = '<p class="note">The war didn\'t load. Check your connection and open the tab again.</p>'; }; document.head.append(s); };
-  add("fw-rules", "war/front.js?v=9", () => add("fw-script", "war/front-ui.js?v=27", go));
+  add("fw-rules", "war/front.js?v=10", () => add("fw-script", "war/front-ui.js?v=27", go));
 }
 
 renderOrders([]); // so the bar is there from the start

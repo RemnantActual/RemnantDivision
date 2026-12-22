@@ -238,3 +238,15 @@ button.link { background: none; border: 0; padding: 0; color: var(--green); text
 .pdays { list-style: none; padding: 0; margin: 10px 0 14px; display: grid; gap: 4px; }
 .pdays li { display: flex; gap: 10px; flex-wrap: wrap; font-size: 15px; }
 .pdays b { min-width: 9em; }
+
+/* war */
+.wartotals { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 12px 0 18px; }
+.wartotals div { padding: 10px 12px; border: 1px solid var(--rule); background: var(--panel); }
+.wartotals b { display: block; font: 600 22px/1.1 var(--display); color: var(--green); }
+.wartotals span { font: 12px/1.4 var(--mono); color: var(--muted); }
+.warlist { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.warlist .card { align-items: center; }
+.warlist .card span { white-space: normal; }
+.warlist .rank { flex: none; width: 2ch; text-align: right; font: 600 18px/1 var(--display); color: var(--muted); }
+.warlist li:first-child .rank { color: var(--amber); }
+.warlist .outsider { border-style: dashed; }
