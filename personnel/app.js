@@ -169,7 +169,7 @@ async function fileView(id) {
   const when = r.submittedAt ? new Date(r.submittedAt.replace(" ", "T") + "Z").toLocaleDateString() : null;
   view.innerHTML = `<div class="panel">
     <div class="file-head">${avatar(p)}<div><h2>${esc(p.callsign || p.callName || p.name)}</h2><div class="row">${tierTag(p)}${r.rules?.sealed ? `<span class="tier sealed">Sealed</span>` : ""}${r.rules?.hidden ? `<span class="tier sealed">Hidden</span>` : ""}<span class="note small">${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span></div></div></div>
-    ${r.submittedAt ? `<p class="note small">Intake on file since ${esc(when)}${r.source === "google_form" ? " (copied from the Google Form)" : ""}.</p>` : `<p class="note">No intake on file${id === me.id ? ` yet. <a href="#intake">Start it</a>.` : "."}</p>`}
+    ${r.submittedAt ? `<p class="note small">Intake on file since ${esc(when)}${r.source === "google_form" ? " (copied from the Google Form)" : ""}.</p>` : `<p class="note">No intake on file${id === me.id ? (viewingAs() ? " yet." : ` yet. <a href="#intake">Start it</a>.`) : "."}</p>`}
     ${sections}${sign}${agreements}
     ${r.sealed ? `<p class="note small">🔒 This file is sealed to the Council.</p>` : ""}
     ${r.hidden && !r.sealed ? `<p class="note small">🔒 ${r.hidden} more line${r.hidden === 1 ? " is" : "s are"} sealed to higher tiers.</p>` : ""}
@@ -326,6 +326,8 @@ function render() {
   who.textContent = as ? `Signed in as ${s.me.name} · viewing as ${as.me.viewingAs.name}` : `Signed in as ${me.name} · ${me.tierLabel}`;
   tabs.querySelector('[data-r="roster"]').hidden = !me.canRoster;
   tabs.querySelector('[data-r="schedule"]').hidden = !me.canRoster;
+  const tierOnly = Boolean(as?.as.tier); // viewing as a tier: there's no "own file"
+  tabs.querySelector('[data-r="me"]').hidden = tierOnly;
   tabs.querySelector('[data-r="intake"]').hidden = Boolean(as);
   tabs.querySelector('[data-r="profile"]').hidden = Boolean(as);
   tabs.querySelector('[data-r="council"]').hidden = !isCouncil || Boolean(as);
@@ -344,6 +346,12 @@ function render() {
   if (route === "schedule" && me.canRoster) return arg === "mine" && !as ? sched.mineView() : sched.groupView();
   if (route === "council" && isCouncil && !as) return council.fieldsView();
   if (route === "edit" && isCouncil && !as && /^\d{15,25}$/.test(arg ?? "")) return council.editView(arg);
+  if (tierOnly) {
+    if (route === "file" && /^\d{15,25}$/.test(arg ?? "")) return fileView(arg);
+    if (me.canRoster) return rosterView();
+    view.innerHTML = `<div class="panel"><h2>${esc(as.me.viewingAs.name)}</h2><p>Below the roster's tier, members see only their own file and the intake form; nothing of anyone else's. To see one of them exactly as they would, pick that member under View as.</p></div>`;
+    return;
+  }
   if ((route === "intake" || route === "profile") && as) return fileView(me.id);
   if (route === "file" && /^\d{15,25}$/.test(arg ?? "")) return fileView(arg);
   if (route === "intake") return intakeView();

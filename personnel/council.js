@@ -14,6 +14,8 @@ const tierName = (t) => TIER_CHOICES.find(([k]) => k === t)?.[1] ?? "Council onl
 export function councilViews(h) {
   const { ask, esc, say, view, loading, failed, form, fieldsOf, control, valuesOf, liveCounts, sendPatch, isAgreement, cleanLabel, render } = h;
 
+  const go = (hash) => (location.hash === hash ? render() : (location.hash = hash)); // the hashchange draws it
+
   // ---------- View as ----------
   // Drawn under the tabs for the Council. The choice lasts until changed or the tab is closed.
   async function drawBar(bar, people) {
@@ -30,17 +32,16 @@ export function councilViews(h) {
     if (v?.as.id && !sel.value) sel.insertAdjacentHTML("beforeend", `<option value="id:${esc(v.as.id)}" selected>${esc(v.me.viewingAs.name)}</option>`);
     sel.onchange = async () => {
       const [kind, val] = sel.value.split(":");
-      if (!kind) { setViewingAs(null); return render(); }
+      if (!kind) { setViewingAs(null); return go(location.hash || "#roster"); }
       const as = kind === "tier" ? { tier: val } : { id: val };
       sel.disabled = true;
       try {
         const r = await ask("me", { as });
         setViewingAs({ as, me: r.me });
-        location.hash = r.me.canRoster ? "#roster" : "#me";
-        render();
+        go(r.me.canRoster ? "#roster" : as.tier ? "#roster" : "#me");
       } catch (e) { sel.disabled = false; alert(e.message); }
     };
-    bar.querySelector("#asoff")?.addEventListener("click", () => { setViewingAs(null); render(); });
+    bar.querySelector("#asoff")?.addEventListener("click", () => { setViewingAs(null); go(location.hash || "#roster"); });
   }
 
   // ---------- site-wide field visibility ----------
