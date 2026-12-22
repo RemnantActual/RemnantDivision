@@ -2,10 +2,11 @@
 // Announcements on the Notices page, Projects on Projects, Lore on Lore, Song of the Day on its page. Made
 // and changed from here as the /site menu does in Discord. Signed in with the Personnel section's Discord
 // login (personnel/connect.js); Core Systems checks the Council rank and posts them with its GitHub token.
-// Everyone else sees nothing of this. New posts show once the board refreshes, a minute or two later: the bar
-// watches for that and says when it's live. Each form can show a preview, and what was taken down lately can
-// be put back.
+// Everyone else sees nothing of this. Changes reach the board within seconds: the bar checks GitHub and says
+// when it's live. Each form can show a preview, what was taken down lately can be put back, and anything not
+// on Discord yet can be sent there (Core Systems remembers what it sent).
 const BAR_ID = "council-post";
+const DC_LAST = "cp-dc-channel"; // the channel Send to Discord used last, picked first next time
 const tab = document.documentElement.dataset.tab ?? "";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const COLOR_NAMES = { none: "No colour", purple: "Purple", blue: "Blue", green: "Green", gold: "Gold", orange: "Orange", red: "Red", grey: "Grey" };
@@ -83,7 +84,12 @@ function style() {
 #cp-dlg .cp-prev { margin-top: 14px; padding: 12px; border: 1px dashed var(--rule-hi, #2a3a33); background: var(--bg, #050807); }
 #cp-dlg .cp-prev > small { display: block; margin-bottom: 8px; font: 11px/1 var(--mono, monospace); letter-spacing: .14em; text-transform: uppercase; color: var(--muted, #8e9b96); }
 #cp-dlg .cp-prev .notice { padding: 0; } #cp-dlg .cp-prev .wrap { padding: 0; max-width: none; }
-@media (max-width: 560px) { #cp-dlg .cp-two { grid-template-columns: 1fr; } }`;
+#cp-dlg .cp-acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+#cp-dlg a.cp-btn { text-decoration: none; display: inline-block; }
+#cp-dlg .cp-dc { color: var(--muted, #8e9b96); }
+#cp-dlg .cp-dcpick { padding: 8px 0 12px; border-bottom: 1px solid var(--rule, #1c2622); }
+#cp-dlg .cp-dcpick select { width: auto; flex: 1; min-width: 160px; }
+@media (max-width: 560px) { #cp-dlg .cp-two { grid-template-columns: 1fr; } #cp-dlg .cp-item { flex-wrap: wrap; } }`;
   const el = document.createElement("style");
   el.textContent = css;
   document.head.append(el);
@@ -148,7 +154,10 @@ async function open(kind, editing = null, msg = null) {
     : `<label for="cp-link">YouTube link</label><input id="cp-link" maxlength="300" value="${esc(cur?.link ?? "")}" placeholder="https://youtu.be/…" required>
        ${cur ? `<div class="cp-two"><div><label for="cp-stitle">Title</label><input id="cp-stitle" maxlength="200" value="${esc(cur.title)}"></div><div><label for="cp-artist">Artist</label><input id="cp-artist" maxlength="200" value="${esc(cur.artist)}"></div></div>` : `<p class="cp-note">The title and artist come from YouTube.</p>`}
        <label for="cp-caption">Caption (optional)</label><textarea id="cp-caption" maxlength="1000" style="min-height:70px">${esc(cur?.caption ?? "")}</textarea>`;
-  const listHtml = `${items.length ? `<div class="cp-list">${items.map((x) => `<div class="cp-item"><div>${line(x)}</div><button type="button" class="cp-btn" data-edit="${esc(x.id)}">Edit</button><button type="button" class="cp-btn bad" data-rm="${esc(x.id)}">Take down</button></div>`).join("")}</div>` : `<p class="cp-note">${kind === "song" ? "No songs yet." : `None up right now.`}</p>`}`;
+  // on Discord already (a link to it), or a Send to Discord button when Core Systems has channels it can post in
+  const dc = (x) => x.discord ? `<a class="cp-btn cp-dc" href="${esc(x.discord)}" target="_blank" rel="noopener noreferrer" title="Open it in Discord">On Discord ↗</a>`
+    : all.channels?.length ? `<button type="button" class="cp-btn" data-dc="${esc(x.id)}">Send to Discord</button>` : "";
+  const listHtml = `${items.length ? `<div class="cp-list">${items.map((x) => `<div class="cp-item" data-item="${esc(x.id)}"><div>${line(x)}</div><span class="cp-acts">${dc(x)}<button type="button" class="cp-btn" data-edit="${esc(x.id)}">Edit</button><button type="button" class="cp-btn bad" data-rm="${esc(x.id)}">Take down</button></span></div>`).join("")}</div>` : `<p class="cp-note">${kind === "song" ? "No songs yet." : `None up right now.`}</p>`}`;
   const gone = (all.removed ?? []).filter((x) => x.kind === kind);
   const goneHtml = gone.length ? `<h3>Taken down lately</h3><div class="cp-list">${gone.map((x) => `<div class="cp-item"><div><b>${esc(x.title)}</b><small>by ${esc(x.by)} · ${esc(new Date(x.at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))}</small></div><button type="button" class="cp-btn" data-back="${esc(x.id)}">Put back</button></div>`).join("")}</div>` : "";
   const formHtml = `<h2 style="font-size:18px;margin-top:6px">${cur ? `Edit` : kind === "song" ? "Today's song" : `New ${KINDS[kind].toLowerCase()}`}</h2>
@@ -158,7 +167,7 @@ async function open(kind, editing = null, msg = null) {
       <div class="cp-prev" id="cp-prev" hidden></div>
     </form>`;
   d.innerHTML = `<h2>${esc(KINDS[kind])}${kind === "song" ? "" : "s"}</h2>
-    <p class="cp-note">${kind === "announcement" ? "Announcements are listed under the notice. A Look other than Normal replaces the colour." : kind === "lore" ? "Entries go on the Lore tab, oldest first." : kind === "project" ? "Projects go on the Projects tab; Done ones fold away at the bottom." : kind === "order" ? "Orders here go in the board's scrolling bar. The /a Order from CCN is separate and shows there by itself." : kind === "song" ? "Adding one makes it today's song." : "The banner at the top of the board."} Changes show on the board in a minute or two; the Council bar says when.</p>
+    <p class="cp-note">${kind === "announcement" ? "Announcements are listed under the notice. A Look other than Normal replaces the colour." : kind === "lore" ? "Entries go on the Lore tab, oldest first." : kind === "project" ? "Projects go on the Projects tab; Done ones fold away at the bottom." : kind === "order" ? "Orders here go in the board's scrolling bar. The /a Order from CCN is separate and shows there by itself." : kind === "song" ? "Adding one makes it today's song." : "The banner at the top of the board."} Changes reach the board within seconds; the Council bar says when they're live.</p>
     ${kind === "song" ? formHtml + `<h2 style="font-size:18px;margin-top:18px">Songs</h2>` + listHtml : listHtml + formHtml + goneHtml}`;
   if (kind === "song") d.scrollTop = 0; // the form is at the top: editing a song lower down jumps back up to it
   const say = (t, ok) => { const m = d.querySelector("#cp-msg"); m.textContent = t; m.className = `cp-msg ${ok ? "ok" : "bad"}`; };
@@ -170,13 +179,37 @@ async function open(kind, editing = null, msg = null) {
     if (!confirm(`Take this down from the board?\n\n${kind === "notice" ? x.body.slice(0, 120) : x.title}`)) return;
     b.disabled = true;
     const t0 = Date.now();
-    try { await pw.ask("council.site.remove", { kind, id: x.id }); await load(true); open(kind, null, ["Taken down. It leaves the board in a minute or two.", true]); watch(kind === "song" ? { song: x.id, present: false, t0, what: "Taken down" } : { id: x.id, present: false, t0, what: "Taken down" }); }
+    try { await pw.ask("council.site.remove", { kind, id: x.id }); await load(true); open(kind, null, ["Taken down.", true]); watch(kind === "song" ? { song: x.id, present: false, t0, what: "Taken down" } : { id: x.id, present: false, t0, what: "Taken down" }); }
     catch (e) { b.disabled = false; say(e.message, false); }
+  };
+  // Send to Discord: pick a channel (the last one used is picked already), then send
+  for (const b of d.querySelectorAll("[data-dc]")) b.onclick = () => {
+    const x = items.find((i) => String(i.id) === b.dataset.dc), row = b.closest(".cp-item");
+    let last = ""; try { last = localStorage.getItem(DC_LAST) ?? ""; } catch { /* storage blocked */ }
+    const groups = [...new Set(all.channels.map((c) => c.group))];
+    const options = groups.map((g) => { const list = all.channels.filter((c) => c.group === g).map((c) => `<option value="${esc(c.id)}"${c.id === last ? " selected" : ""}># ${esc(c.name)}</option>`).join("");
+      return g ? `<optgroup label="${esc(g)}">${list}</optgroup>` : list; }).join("");
+    const pick = document.createElement("div");
+    pick.className = "cp-dcpick";
+    pick.innerHTML = `<label for="cp-dc-ch">Send to which channel? Nobody gets pinged.</label><div class="cp-row" style="margin-top:4px"><select id="cp-dc-ch">${options}</select><button type="button" class="cp-btn main" data-dc-go>Send</button><button type="button" class="cp-btn" data-dc-no>Cancel</button></div>`;
+    row.after(pick);
+    b.disabled = true;
+    pick.querySelector("[data-dc-no]").onclick = () => { pick.remove(); b.disabled = false; };
+    pick.querySelector("[data-dc-go]").onclick = async (e) => {
+      const channel = pick.querySelector("select").value;
+      e.target.disabled = true; e.target.textContent = "Sending…";
+      try {
+        await pw.ask("council.site.discord", { kind, id: x.id, channel });
+        try { localStorage.setItem(DC_LAST, channel); } catch { /* storage blocked */ }
+        await load(true);
+        open(kind, null, [`Sent to #${all.channels.find((c) => c.id === channel)?.name ?? "the channel"}.`, true]);
+      } catch (err) { e.target.disabled = false; e.target.textContent = "Send"; say(err.message, false); }
+    };
   };
   for (const b of d.querySelectorAll("[data-back]")) b.onclick = async () => {
     b.disabled = true;
     const t0 = Date.now();
-    try { await pw.ask("council.site.restore", { id: Number(b.dataset.back) }); await load(true); open(kind, null, ["Put back. It's on the board again in a minute or two.", true]); watch({ id: Number(b.dataset.back), present: true, t0, what: "Put back" }); }
+    try { await pw.ask("council.site.restore", { id: Number(b.dataset.back) }); await load(true); open(kind, null, ["Put back.", true]); watch({ id: Number(b.dataset.back), present: true, t0, what: "Put back" }); }
     catch (e) { b.disabled = false; say(e.message, false); }
   };
   // the preview: drawn as the board draws it, and kept up to date while typing
@@ -206,7 +239,7 @@ async function open(kind, editing = null, msg = null) {
       const r = await pw.ask("council.site.save", req);
       watch(kind === "song" ? { song: r.id ?? cur?.id ?? null, present: true, t0, what: cur ? "Saved" : "Added" } : { id: r.id ?? cur?.id, present: true, t0, what: cur ? "Saved" : "Posted" });
       await load(true);
-      open(kind, null, [kind === "song" ? `Added: ${r.title} by ${r.artist}. It's on the board in a minute or two.` : `${cur ? "Saved" : "Posted"}. It's on the board in a minute or two.`, true]);
+      open(kind, null, [kind === "song" ? `Added: ${r.title} by ${r.artist}.` : `${cur ? "Saved" : "Posted"}.`, true]);
     } catch (err) {
       btn.disabled = false;
       say(/too (long|big)|doesn't fit|fit in/i.test(err.message) ? "That's too long to send from the page. Shorten it, or post it with /site in Discord." : err.message, false);
@@ -215,8 +248,9 @@ async function open(kind, editing = null, msg = null) {
 }
 
 // ---- "Is it live yet?" ------------------------------------------------------------------------------------
-// The board reads data/board.json, which the site's job writes again a minute or two after a post changes.
-// Once that file is newer than the change and shows it (or no longer shows it), the change is live.
+// The board shows what GitHub has as soon as it's opened (it asks what changed since its saved copy), so a
+// change is live once GitHub shows it: asked a few times, quickly at first. GitHub allows 60 questions an
+// hour per visitor; if it says no, the saved copy (data/board.json) is checked instead, as before.
 let live = null; // { text, ok }
 function showLive() {
   const el = document.getElementById("cp-live");
@@ -227,15 +261,21 @@ function showLive() {
 let watching = 0;
 async function watch({ id = null, song = null, present, t0, what }) {
   const mine = ++watching, until = Date.now() + 8 * 60000;
-  live = { text: `${what}. Waiting for the board…`, ok: false }; showLive();
-  while (Date.now() < until && mine === watching) {
-    await new Promise((r) => setTimeout(r, 10000));
+  live = { text: `${what}. Checking the board…`, ok: false }; showLive();
+  const waits = [1500, 3000, 5000, 10000, 15000, 20000, 30000];
+  for (let k = 0; Date.now() < until && mine === watching; k++) {
+    await new Promise((r) => setTimeout(r, waits[k] ?? 30000));
     try {
-      const res = await fetch(new URL("data/board.json", location.href), { cache: "no-store" });
-      if (!res.ok) continue;
-      const saved = await res.json();
-      if (new Date(saved.at).getTime() < t0) continue; // not written since the change
-      const issues = saved.issues ?? [];
+      let issues = null;
+      const api = await fetch(`https://api.github.com/repos/RemnantActual/RemnantDivision/issues?state=open&creator=RemnantActual&per_page=100`, { cache: "no-store" }).catch(() => null);
+      if (api?.ok) issues = (await api.json()).map((i) => ({ number: i.number, title: i.title, body: i.body ?? "" }));
+      else {
+        const res = await fetch(new URL("data/board.json", location.href), { cache: "no-store" });
+        if (!res.ok) continue;
+        const saved = await res.json();
+        if (new Date(saved.at).getTime() < t0) continue; // not written since the change
+        issues = saved.issues ?? [];
+      }
       const shown = song != null
         ? issues.some((i) => /^Songs \d{4}$/.test(i.title) && i.body.includes(JSON.stringify(String(song))))
         : id != null ? issues.some((i) => i.number === Number(id)) : present;
