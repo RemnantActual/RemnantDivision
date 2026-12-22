@@ -109,13 +109,14 @@ export function councilViews(h) {
       (answerSteps.length ? answerSteps.map((s) => "<h3>" + esc(s.label) + "</h3>" + s.fields.map(row).join("")).join("") : '<p class="note small">' + (r.onFile ? "No answers on file." : "No intake on file, so no answers yet.") + "</p>") +
       (r.onFile ? '<h3>Agreements</h3><div class="checks agreechecks">' + r.agreements.map((a) => '<label><input type="checkbox" name="agree" value="' + esc(a.step) + '"' + (a.signed ? " checked" : "") + "> " + esc(a.label) + "</label>").join("") + "</div>" : "") +
       '<h3>Council fields <span class="note small">your own, on this file: aliases, socials, last seen, anything</span></h3><div class="xrows" id="xrows"></div>' +
+      '<div class="row xquick" id="xquick"></div>' +
       '<div class="row"><button type="button" class="btn sm" id="xadd">+ Add field</button></div>' +
       '<div class="row savebar"><button class="btn main" type="submit">Save</button><span class="note small" id="dirty"></span></div></form>';
 
     const ed = view.querySelector("#edit");
     const xbox = ed.querySelector("#xrows");
     const readX = () => { for (const el of xbox.querySelectorAll(".xrow")) { const x = extra[+el.dataset.i]; x.label = el.querySelector(".xl").value; x.type = el.querySelector(".xt").value; x.value = el.querySelector(".xv").value; } };
-    const drawX = () => {
+    let drawX = () => {
       xbox.innerHTML = extra.map(xrow).join("") || '<p class="note small">None yet.</p>';
       for (const el of xbox.querySelectorAll(".xrow")) {
         const i = +el.dataset.i;
@@ -123,6 +124,23 @@ export function councilViews(h) {
         el.querySelector("[data-xrm]").onclick = () => { readX(); extra.splice(i, 1); drawX(); mark(); };
       }
     };
+    // one click for the usual ones; a button goes once the file has that field
+    const QUICK = [["Alias", "text"], ["Socials", "link"], ["Last seen", "date"], ["Vehicle", "text"], ["Workplace", "text"], ["Notes", "multiline"]];
+    const drawQuick = () => {
+      const have = new Set(extra.map((x) => x.label.trim().toLowerCase()));
+      const left = QUICK.filter(([l]) => !have.has(l.toLowerCase()));
+      ed.querySelector("#xquick").innerHTML = left.length ? '<span class="note small">Quick add:</span>' + left.map(([l, t]) => '<button type="button" class="btn sm" data-q="' + esc(l) + '" data-t="' + t + '">+ ' + esc(l) + "</button>").join("") : "";
+    };
+    ed.querySelector("#xquick").onclick = (e) => {
+      const b = e.target.closest("[data-q]");
+      if (!b) return;
+      readX();
+      extra.push({ label: b.dataset.q, type: b.dataset.t, value: "" });
+      drawX(); mark();
+      xbox.querySelector(".xrow:last-child .xv")?.focus();
+    };
+    const drawX0 = drawX;
+    drawX = () => { drawX0(); drawQuick(); };
     drawX();
     ed.querySelector("#xadd").onclick = () => { readX(); extra.push({ label: "", type: "text", value: "" }); drawX(); xbox.querySelector(".xrow:last-child .xl")?.focus(); mark(); };
     const mark = () => { ed.querySelector("#dirty").textContent = "Unsaved changes"; };
