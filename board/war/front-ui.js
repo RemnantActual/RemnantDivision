@@ -1107,9 +1107,10 @@
         + btn("HP −25", EDIT, "hp", ' data-n="-25"') + btn("HP +25", EDIT, "hp", ' data-n="25"') + btn("Troops −10", EDIT, "troops", ' data-n="-10"') + btn("Troops +10", EDIT, "troops", ' data-n="10"');
     } else if (A && max) {
       const verb = (f) => (own === "f" && f !== s.of[sel] ? "attack" : "move");
-      acts = fronts.map((f, _, all) => btn(`${all.length > 1 ? `${esc(fn(f))}: ${verb(f)}` : verb(f) === "attack" ? "Attack with" : "Move"} <span data-amt>${amt}</span>${all.length > 1 || verb(f) === "attack" ? "" : " here"}`, all.length > 1 ? fc(f) : RED, "place", ` data-f="${esc(f)}"`)
-          + btn(`+ Ready ${all.length > 1 ? `${esc(fn(f))} ` : ""}<span data-amt>${amt}</span>`, all.length > 1 ? fc(f) : RED, "readyplace", ` data-f="${esc(f)}"`)).join("")
-        + (s.them[sel] ? btn(`Pull <span data-amt>${amt}</span> off`, RED, "pull") + btn(`+ Ready pull <span data-amt>${amt}</span>`, RED, "readypull") : "")
+      const cap = (c) => `<span data-amt data-cap="${c}">${Math.min(amt, c)}</span>`;
+      acts = fronts.map((f, _, all) => btn(`${all.length > 1 ? `${esc(fn(f))}: ${verb(f)}` : verb(f) === "attack" ? "Attack with" : "Move"} ${cap(W.spare(s, f))}${all.length > 1 || verb(f) === "attack" ? "" : " here"}`, all.length > 1 ? fc(f) : RED, "place", ` data-f="${esc(f)}"`)
+          + btn(`+ Ready ${all.length > 1 ? `${esc(fn(f))} ` : ""}${cap(W.spare(s, f))}`, all.length > 1 ? fc(f) : RED, "readyplace", ` data-f="${esc(f)}"`)).join("")
+        + (s.them[sel] ? btn(`Pull ${cap(s.them[sel])} off`, RED, "pull") + btn(`+ Ready pull ${cap(s.them[sel])}`, RED, "readypull") : "")
         + (s.atk[sel] ? btn(`Call off ${esc(fn(s.af[sel]))}'s attack`, fc(s.af[sel]), "pullatk", ` data-f="${esc(s.af[sel])}"`) : "");
     } else if (P1) {
       acts = max ? btn(`Send <span data-amt>${amt}</span> troops`, OURS, "psend") + (ui.player.wait ? `<span class="k">You can send again in ${ui.player.wait}s.</span>` : "") : `<span class="k">The pool is empty. Buy troops below, or earn them in the Discord.</span>`;
@@ -1326,7 +1327,7 @@
     if (a === "amt") {
       const n = Math.max(1, Math.min(Number(t.max), Math.round(Number(t.value)) || 1)); ui.amt = n;
       box.querySelectorAll(".fw-amt input").forEach((x) => { if (x !== t) x.value = n; });
-      box.querySelectorAll("[data-amt]").forEach((x) => { x.textContent = n; });
+      box.querySelectorAll("[data-amt]").forEach((x) => { x.textContent = x.dataset.cap ? Math.min(n, Number(x.dataset.cap)) : n; });
     }
     if (a === "trait" || a === "autoset") { const out = t.parentElement.querySelector("[data-out]"), u = out.dataset.unit; out.textContent = u === "×" ? `×${t.value}` : `${t.value}${u}`; }
     if (a === "rewind") { stopPlay(); const st = state().s; if (!st) return; const h = Number(t.value), max = Number(t.max); ui.rewind = h >= max ? null : st.started + h * 3600000; render(); box.querySelector('[data-act="rewind"]')?.focus(); }
