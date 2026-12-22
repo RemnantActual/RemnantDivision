@@ -608,6 +608,7 @@ html.fw-dozing body > :not(.fw-sleep) { visibility: hidden; } /* the page undern
   <div><h1 data-text="Outer Heaven">Outer Heaven</h1><p class="unit">Remnant Division</p></div>
 </div></header>
 <div class="orders idle" id="orders"></div>
+<div class="wrap" id="council-post" hidden></div>
 <div id="board">
   <section class="notice" id="notice" hidden></section>
   <main class="wrap" id="feed"><p class="note">Loading…</p></main>
@@ -1076,6 +1077,7 @@ document.addEventListener("visibilitychange", () => {
   update();
 });
 </script>
+<script type="module" src="council-post.js?v=1"></script>
 <script src="../hub/hub.js" data-section="board"></script>
 </body>
 </html>

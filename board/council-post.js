@@ -1,0 +1,148 @@
+// The Council's posting tools on the board: Notices, Orders for the scrolling bar, and Song of the Day, made
+// and changed from here as the /site menu does in Discord. Signed in with the Personnel section's Discord
+// login (personnel/connect.js); Core Systems checks the Council rank and posts them with its GitHub token.
+// Everyone else sees nothing of this. New posts show once the board refreshes, a minute or two later.
+const BAR_ID = "council-post";
+const tab = document.documentElement.dataset.tab ?? "";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const COLOR_NAMES = { none: "No colour", purple: "Purple", blue: "Blue", green: "Green", gold: "Gold", orange: "Orange", red: "Red", grey: "Grey" };
+const FRONT_NAMES = { none: "No front colours", terminids: "Terminids", automatons: "Automatons", illuminate: "Illuminate" };
+const KINDS = { notice: "Notice", order: "Order", song: "Song of the Day" };
+
+let pw = null, data = null;
+
+async function start() {
+  if (tab && tab !== "songs") return; // the Notices page and the Song of the Day page
+  try { pw = await import("../personnel/connect.js"); } catch { return; }
+  const s = pw.session();
+  if (s?.me?.tier !== "council") return;
+  const bar = document.getElementById(BAR_ID);
+  if (!bar) return;
+  style();
+  const kinds = tab === "songs" ? ["song"] : ["notice", "order", "song"];
+  bar.innerHTML = `<span class="cp-k">// Council</span>${kinds.map((k) => `<button type="button" class="cp-btn" data-k="${k}">${k === "song" ? "Song of the Day" : `${KINDS[k]}s`}</button>`).join("")}`;
+  bar.hidden = false;
+  bar.onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) open(b.dataset.k); };
+}
+
+function style() {
+  const css = `
+#${BAR_ID} { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+#${BAR_ID} .cp-k { font: 13px/1 var(--mono, monospace); letter-spacing: .14em; text-transform: uppercase; color: var(--muted, #8e9b96); margin-right: 4px; }
+.cp-btn { padding: 9px 14px; background: transparent; border: 1px solid var(--rule-hi, #2a3a33); color: var(--green, #4ef08a); font: 600 12px/1 var(--mono, monospace); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.cp-btn:hover, .cp-btn:focus-visible { border-color: var(--green, #4ef08a); }
+.cp-btn.main { background: var(--green, #4ef08a); color: #000; border-color: var(--green, #4ef08a); }
+.cp-btn.bad { color: #ff6b6b; }
+.cp-btn:disabled { opacity: .5; cursor: default; }
+#cp-dlg { background: #000; color: var(--text, #e6ece9); border: 1px solid var(--rule-hi, #2a3a33); padding: 18px 20px; width: min(620px, 94vw); max-height: 88vh; overflow: auto; }
+#cp-dlg::backdrop { background: rgba(0,0,0,.7); }
+#cp-dlg h2 { margin: 0 0 4px; font-size: 22px; }
+#cp-dlg .cp-note { color: var(--muted, #8e9b96); font-size: 14px; margin: 4px 0 12px; }
+#cp-dlg label { display: block; margin: 10px 0 4px; font: 12px/1 var(--mono, monospace); letter-spacing: .12em; text-transform: uppercase; color: var(--muted, #8e9b96); }
+#cp-dlg input, #cp-dlg textarea, #cp-dlg select { width: 100%; box-sizing: border-box; padding: 9px 10px; background: #020403; color: inherit; border: 1px solid var(--rule-hi, #2a3a33); font: 15px/1.4 inherit; }
+#cp-dlg textarea { min-height: 120px; resize: vertical; }
+#cp-dlg .cp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+#cp-dlg .cp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#cp-dlg .cp-list { margin: 8px 0 16px; border-top: 1px solid var(--rule, #1c2622); }
+#cp-dlg .cp-item { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--rule, #1c2622); }
+#cp-dlg .cp-item > div { flex: 1; min-width: 0; }
+#cp-dlg .cp-item b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#cp-dlg .cp-item small { color: var(--muted, #8e9b96); }
+#cp-dlg .cp-msg { margin: 10px 0 0; font-size: 14px; }
+#cp-dlg .cp-msg.ok { color: var(--green, #4ef08a); } #cp-dlg .cp-msg.bad { color: #ff6b6b; }
+@media (max-width: 560px) { #cp-dlg .cp-two { grid-template-columns: 1fr; } }`;
+  const el = document.createElement("style");
+  el.textContent = css;
+  document.head.append(el);
+}
+
+function dialog() {
+  let d = document.getElementById("cp-dlg");
+  if (!d) { d = document.createElement("dialog"); d.id = "cp-dlg"; document.body.append(d); }
+  return d;
+}
+
+async function load(force = false) {
+  if (data && !force) return data;
+  return (data = await pw.ask("council.site"));
+}
+
+// the dialog for one kind: what's up now (edit / take down), and the form for a new one or the one being edited
+async function open(kind, editing = null, msg = null) {
+  const d = dialog();
+  if (!d.open) d.showModal();
+  if (!data) d.innerHTML = `<p class="cp-note">Opening…</p>`;
+  let all;
+  try { all = await load(); } catch (e) { d.innerHTML = `<p class="cp-msg bad">${esc(e.message)}</p><div class="cp-row"><button type="button" class="cp-btn" data-close>Close</button></div>`; d.querySelector("[data-close]").onclick = () => d.close(); return; }
+  const items = kind === "notice" ? all.notices : kind === "order" ? all.orders : all.songs;
+  const cur = editing != null ? items.find((x) => String(x.id) === String(editing)) : null;
+  const line = (x) => kind === "notice" ? `<b>${esc(x.body.split("\n")[0])}</b><small>${esc(COLOR_NAMES[x.color] ?? x.color)} · ${esc(x.at ?? "")}</small>`
+    : kind === "order" ? `<b>${esc(x.title)}</b><small>${x.status === "paused" ? "On hold" : "Active"}${x.due ? ` · due ${esc(x.due.length > 10 ? new Date(x.due.replace("Z", ":00Z")).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : new Date(x.due + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "short" }))}` : ""}${x.front !== "none" ? ` · ${esc(FRONT_NAMES[x.front] ?? x.front)}` : ""}</small>`
+    : `<b>${esc(x.title)} · ${esc(x.artist)}</b><small>${esc(x.date)}${x.caption ? ` · ${esc(x.caption.slice(0, 60))}` : ""}</small>`;
+  const opts = (list, names, sel) => list.map((v) => `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(names[v] ?? v)}</option>`).join("");
+  // a deadline: a day, or a day and a time (the time is in this device's clock and saved as UTC)
+  const dueDay = cur?.due ? (cur.due.length > 10 ? localParts(cur.due).day : cur.due) : "";
+  const dueTime = cur?.due?.length > 10 ? localParts(cur.due).time : "";
+  const form = kind === "notice"
+    ? `<label for="cp-body">Notice</label><textarea id="cp-body" maxlength="1500" required>${esc(cur?.body ?? "")}</textarea>
+       <label for="cp-color">Colour</label><select id="cp-color">${opts(all.colors, COLOR_NAMES, cur?.color ?? "none")}</select>`
+    : kind === "order"
+    ? `<label for="cp-title">Order</label><input id="cp-title" maxlength="200" value="${esc(cur?.title ?? "")}" placeholder="e.g. Hold the line" required>
+       <label for="cp-body">Details (optional)</label><textarea id="cp-body" maxlength="1500" style="min-height:80px">${esc(cur?.body ?? "")}</textarea>
+       <div class="cp-two"><div><label for="cp-day">Deadline (optional)</label><input id="cp-day" type="date" value="${esc(dueDay)}"></div><div><label for="cp-time">Time (optional)</label><input id="cp-time" type="time" value="${esc(dueTime)}"></div></div>
+       <div class="cp-two"><div><label for="cp-front">Board colours</label><select id="cp-front">${opts(all.fronts, FRONT_NAMES, cur?.front ?? "none")}</select></div><div><label for="cp-color">Bar colour</label><select id="cp-color">${opts(all.colors, COLOR_NAMES, cur?.color ?? "none")}</select></div></div>
+       <label for="cp-status">Status</label><select id="cp-status"><option value="active"${cur?.status !== "paused" ? " selected" : ""}>Active: in the bar</option><option value="paused"${cur?.status === "paused" ? " selected" : ""}>On hold: out of the bar for now</option></select>`
+    : `<label for="cp-link">YouTube link</label><input id="cp-link" maxlength="300" value="${esc(cur?.link ?? "")}" placeholder="https://youtu.be/…" required>
+       ${cur ? `<div class="cp-two"><div><label for="cp-stitle">Title</label><input id="cp-stitle" maxlength="200" value="${esc(cur.title)}"></div><div><label for="cp-artist">Artist</label><input id="cp-artist" maxlength="200" value="${esc(cur.artist)}"></div></div>` : `<p class="cp-note">The title and artist come from YouTube.</p>`}
+       <label for="cp-caption">Caption (optional)</label><textarea id="cp-caption" maxlength="1000" style="min-height:70px">${esc(cur?.caption ?? "")}</textarea>`;
+  d.innerHTML = `<h2>${esc(KINDS[kind])}${kind === "song" ? "" : "s"}</h2>
+    <p class="cp-note">${kind === "order" ? "Orders here go in the board's scrolling bar. The /a Order from CCN is separate and shows there by itself." : kind === "song" ? "Adding one makes it today's song." : "The banner at the top of the board."} Changes show on the board in a minute or two.</p>
+    ${items.length ? `<div class="cp-list">${items.map((x) => `<div class="cp-item"><div>${line(x)}</div><button type="button" class="cp-btn" data-edit="${esc(x.id)}">Edit</button><button type="button" class="cp-btn bad" data-rm="${esc(x.id)}">Take down</button></div>`).join("")}</div>` : `<p class="cp-note">${kind === "song" ? "No songs yet." : `None up right now.`}</p>`}
+    <h2 style="font-size:18px;margin-top:6px">${cur ? `Edit` : kind === "song" ? "Today's song" : `New ${KINDS[kind].toLowerCase()}`}</h2>
+    <form id="cp-form">${form}
+      <div class="cp-row"><button type="submit" class="cp-btn main">${cur ? "Save changes" : kind === "song" ? "Add" : "Post"}</button>${cur ? `<button type="button" class="cp-btn" data-new>Cancel edit</button>` : ""}<button type="button" class="cp-btn" data-close>Close</button></div>
+      <p class="cp-msg${msg ? ` ${msg[1] ? "ok" : "bad"}` : ""}" id="cp-msg">${msg ? esc(msg[0]) : ""}</p>
+    </form>`;
+  const say = (t, ok) => { const m = d.querySelector("#cp-msg"); m.textContent = t; m.className = `cp-msg ${ok ? "ok" : "bad"}`; };
+  d.querySelector("[data-close]").onclick = () => d.close();
+  d.querySelector("[data-new]")?.addEventListener("click", () => open(kind));
+  for (const b of d.querySelectorAll("[data-edit]")) b.onclick = () => open(kind, b.dataset.edit);
+  for (const b of d.querySelectorAll("[data-rm]")) b.onclick = async () => {
+    const x = items.find((i) => String(i.id) === b.dataset.rm);
+    if (!confirm(`Take this down from the board?\n\n${kind === "notice" ? x.body.slice(0, 120) : x.title}`)) return;
+    b.disabled = true;
+    try { await pw.ask("council.site.remove", { kind, id: x.id }); await load(true); open(kind, null, ["Taken down. It leaves the board in a minute or two.", true]); }
+    catch (e) { b.disabled = false; say(e.message, false); }
+  };
+  d.querySelector("#cp-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const v = (id) => d.querySelector(`#${id}`)?.value ?? "";
+    const req = { kind, ...(cur ? { id: cur.id } : {}) };
+    if (kind === "notice") Object.assign(req, { body: v("cp-body"), color: v("cp-color") });
+    else if (kind === "order") {
+      const day = v("cp-day"), time = v("cp-time");
+      if (time && !day) return say("Pick a day for the deadline, or clear the time.", false);
+      const due = day ? (time ? new Date(`${day}T${time}`).toISOString().slice(0, 16) + "Z" : day) : "";
+      Object.assign(req, { title: v("cp-title"), body: v("cp-body"), due, front: v("cp-front"), color: v("cp-color"), status: v("cp-status") });
+    } else Object.assign(req, { link: v("cp-link"), caption: v("cp-caption"), ...(cur ? { title: v("cp-stitle"), artist: v("cp-artist") } : {}) });
+    const btn = e.submitter ?? d.querySelector('#cp-form [type="submit"]');
+    btn.disabled = true; say("Sending…", true);
+    try {
+      const r = await pw.ask("council.site.save", req);
+      await load(true);
+      open(kind, null, [kind === "song" ? `Added: ${r.title} by ${r.artist}. It's on the board in a minute or two.` : `${cur ? "Saved" : "Posted"}. It's on the board in a minute or two.`, true]);
+    } catch (err) {
+      btn.disabled = false;
+      say(/too (long|big)|doesn't fit|fit in/i.test(err.message) ? "That's too long to send from the page. Shorten it, or post it with /site in Discord." : err.message, false);
+    }
+  };
+}
+
+// "2026-12-31T20:00Z" as this device's day and time, for the date and time boxes
+function localParts(iso) {
+  const t = new Date(iso.length === 17 ? iso.replace("Z", ":00Z") : iso);
+  const p = (n) => String(n).padStart(2, "0");
+  return { day: `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`, time: `${p(t.getHours())}:${p(t.getMinutes())}` };
+}
+
+start();
