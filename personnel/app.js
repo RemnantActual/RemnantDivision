@@ -163,7 +163,7 @@ let light = "wait", health = null;
 function setLight(to = light) {
   light = to;
   const el = document.getElementById("light"), low = document.getElementById("lowbat");
-  const b = light === "on" && session()?.me?.tier === "council" ? health?.battery : null;
+  const b = light === "on" && session()?.me?.tier === "council" && !viewingAs() ? health?.battery : null;
   el.className = `light ${light}`;
   el.textContent = LIGHT[light] + (b ? ` · phone ${b.level}%, ${b.charging ? "charging" : "not charging"}` : "");
   low.hidden = !(b && !b.charging && b.level <= LOW);

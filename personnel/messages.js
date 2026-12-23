@@ -347,7 +347,7 @@ export function chatViews({ ask, tell, esc, view, loading, failed, session, api,
         <form class="compose"><textarea rows="1" maxlength="${st.max}" enterkeyhint="send"></textarea><button class="btn main" type="submit">Send</button></form>
       </div></div>
       <label class="rcpt"><input type="checkbox"${st.receipts ? " checked" : ""}> <span><b>Read receipts</b><span class="note small">If you turn them off, no one sees what you've read and you don't see what they've read.</span></span></label>
-      <p class="note small">Messages are kept for ${st.keepDays} days on the phone Core Systems runs on. Discord only carries them encrypted. Whoever runs that phone could technically read them.</p>
+      <p class="note small">Messages are kept for ${st.keepDays} days. Discord only carries them encrypted. Whoever runs Core Systems could technically read them.</p>
       <dialog class="pick" aria-label="New message"><input type="search" placeholder="Who to?" aria-label="Find a member"><div class="names"></div><div class="row"><button class="btn" type="button" data-close>Cancel</button></div></dialog>`;
     const log = $(".log"), box = $(".compose textarea"), here = () => st.rooms.get(st.room);
     drawn = null; els = new Map();
