@@ -9,7 +9,8 @@ import { councilViews, viewingAs } from "./council.js";
 import { mailbox, MailboxError } from "./mailbox.js";
 
 const SESSION = "pw-session", FORM = "pw-form", STATE = "pw-oauth-state";
-const view = document.getElementById("view"), tabs = document.getElementById("tabs"), who = document.getElementById("who");
+let stage = document.getElementById("view"); // the part of the page a view draws in: a new one each time (freshStage)
+const tabs = document.getElementById("tabs"), who = document.getElementById("who");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ready = () => Boolean(config.clientId && config.webhook && config.siteKey);
 let mb = null;
@@ -35,20 +36,26 @@ const setSession = (s) => (s ? localStorage.setItem(SESSION, JSON.stringify(s)) 
 async function ask(op, extra = {}) {
   const s = session();
   if (!s && op !== "login") throw new MailboxError("Your sign-in has run out. Log in with Discord again.", 401);
+  if (/^(intake|avail|profile)\./.test(op) && op !== "avail.group") meAt = 0; // what's left to do may have changed
   const v = viewingAs();
   const req = { op, ...(s ? { pass: s.pass } : {}), ...(v && READS.has(op) && !("as" in extra) ? { as: v.as } : {}), ...extra };
   const used = config.webhook;
   try {
     try {
-      return await mb.ask(req);
+      const r = await mb.ask(req);
+      setLight("on");
+      return r;
     } catch (e) {
+      lightFrom(e);
       // the webhook is gone: Core Systems will have made a new one and published it. Pick it up and try once more.
       // (Requests made together all fail together; the first to get here switches, the rest just retry.)
       if (e.status !== 503) throw e;
       const h = await liveHook();
       if (!h || h === used) throw new MailboxError("Core Systems is setting up a new mailbox. Try again in a few minutes.", 503);
       if (h !== config.webhook) { config.webhook = h; mb = mailbox(config); }
-      return await mb.ask(req);
+      const r = await mb.ask(req);
+      setLight("on");
+      return r;
     }
   } catch (e) {
     if (e.status === 401) { setSession(null); render(); }
@@ -57,7 +64,10 @@ async function ask(op, extra = {}) {
 }
 
 const RETURN = "pw-return"; // set by the War map (board/war/front-ui.js) before sending you here to log in
+const WANT = "pw-want"; // the page a link was for, to open once signed in
+const PAGE = /^#(roster|me|schedule(\/mine)?|war|intake|profile|council|(file|edit)\/\d{15,25})$/;
 function login() {
+  if (PAGE.test(location.hash)) sessionStorage.setItem(WANT, location.hash); else sessionStorage.removeItem(WANT);
   const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
   sessionStorage.setItem(STATE, state);
   const redirect = location.origin + location.pathname;
@@ -71,10 +81,14 @@ async function finishLogin() {
   if (!token && !error) return false;
   const want = sessionStorage.getItem(STATE);
   sessionStorage.removeItem(STATE);
-  history.replaceState(null, "", location.pathname + location.search);
-  if (error) return say(view, "Discord login was cancelled.", false), true;
-  if (!want || p.get("state") !== want) return say(view, "That login didn't start on this page, so it wasn't used. Try again.", false), true;
-  view.innerHTML = `<p class="loading">Checking your login with Core Systems</p>`;
+  const page = sessionStorage.getItem(WANT);
+  sessionStorage.removeItem(WANT);
+  history.replaceState(null, "", location.pathname + location.search + (page ?? ""));
+  // didn't work: the sign-in button again, and why
+  const no = (why) => { render(); say(stage.querySelector(".panel") ?? stage, why, false); return true; };
+  if (error) return no("Discord login was cancelled.");
+  if (!want || p.get("state") !== want) return no("That login didn't start on this page, so it wasn't used. Try again.");
+  stage.innerHTML = `<p class="loading">Checking your login with Core Systems</p>`;
   try {
     const r = await ask("login", { token });
     const exp = JSON.parse(atob(r.pass.split(".")[0].replace(/-/g, "+").replace(/_/g, "/"))).e;
@@ -84,9 +98,10 @@ async function finishLogin() {
     const back = sessionStorage.getItem(RETURN);
     sessionStorage.removeItem(RETURN);
     if (back && /^\/[\w\/.-]*(\?[\w=&.-]*)?(#[\w\/-]*)?$/.test(back)) { location.href = back; return true; }
-    location.hash = r.me.canRoster ? "#roster" : "#me";
+    // replaceState, not location.hash: that would draw the page twice
+    history.replaceState(null, "", location.pathname + location.search + (page ?? (r.me.canRoster ? "#roster" : "#me")));
   } catch (e) {
-    say(view, e.message, false);
+    return no(e.message);
   }
   return true;
 }
@@ -112,17 +127,100 @@ function say(where, text, ok) {
 }
 const avatar = (p) => (p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<div class="noav" aria-hidden="true"></div>`);
 const tierTag = (p) => `<span class="tier ${esc(p.tier ?? "")}">${esc(p.tierLabel ?? "No tier")}</span>`;
-const loading = (what) => (view.innerHTML = `<p class="loading">${esc(what)}</p>`);
-const failed = (e) => { view.innerHTML = `<div class="panel"><p>${esc(e.message)}</p><button class="btn" type="button" id="again">Try again</button></div>`; view.querySelector("#again").onclick = render; };
+// Each time a page is opened it gets a fresh box to draw in, and keeps to it. An answer that comes back after
+// you've moved on is drawn in the old box, which is gone, instead of over the page you're on now.
+const loadingOn = (view) => (what) => (view.innerHTML = `<p class="loading">${esc(what)}</p>`);
+const failedOn = (view) => (e) => { view.innerHTML = `<div class="panel"><p>${esc(e.message)}</p><button class="btn" type="button" id="again">Try again</button></div>`; view.querySelector("#again").onclick = render; };
 
-const council = councilViews({ ask, esc, say, view, loading: (w) => loading(w), failed: (e) => failed(e), form: () => form(), fieldsOf: (s) => fieldsOf(s),
+const pagesOn = (view) => ({
+  council: councilViews({ ask, esc, say, view, loading: loadingOn(view), failed: failedOn(view), form: () => form(), fieldsOf: (s) => fieldsOf(s),
   control: (...x) => control(...x), valuesOf: (...x) => valuesOf(...x), liveCounts: (x) => liveCounts(x), sendPatch: (...x) => sendPatch(...x),
-  isAgreement: (s) => isAgreement(s), cleanLabel: (l) => cleanLabel(l), render: () => render() });
-const sched = scheduleViews({ ask, esc, say, view, loading: (w) => loading(w), failed: (e) => failed(e), session: () => session() });
-const warTab = warViews({ ask, esc, view, loading: (w) => loading(w), failed: (e) => failed(e), avatar: (p) => avatar(p), canOpen: () => true });
+  isAgreement: (s) => isAgreement(s), cleanLabel: (l) => cleanLabel(l), render: () => render() }),
+  sched: scheduleViews({ ask, esc, say, view, loading: loadingOn(view), failed: failedOn(view), session: () => session() }),
+  warTab: warViews({ ask, esc, view, loading: loadingOn(view), failed: failedOn(view), avatar: (p) => avatar(p), canOpen: () => true })
+});
+let pages = pagesOn(stage);
+function freshStage() {
+  const el = document.createElement("section");
+  el.id = "view"; el.setAttribute("aria-live", "polite");
+  stage.replaceWith(el);
+  stage = el; pages = pagesOn(el);
+}
+
+// ---------- is Core Systems there? ----------
+// The light under the title. Any answer at all means it's on; silence means it's off. The Council also sees
+// the battery of the phone it runs on, and a warning when that's low and not charging.
+const LIGHT = { wait: "Checking Core Systems", on: "Core Systems online", off: "Core Systems isn't answering", unknown: "Can't reach Discord" };
+const LOW = 30;
+let light = "wait", health = null;
+function setLight(to = light) {
+  light = to;
+  const el = document.getElementById("light"), low = document.getElementById("lowbat");
+  const b = light === "on" && session()?.me?.tier === "council" ? health?.battery : null;
+  el.className = `light ${light}`;
+  el.textContent = LIGHT[light] + (b ? ` · phone ${b.level}%, ${b.charging ? "charging" : "not charging"}` : "");
+  low.hidden = !(b && !b.charging && b.level <= LOW);
+  if (!low.hidden) low.textContent = `The phone Core Systems runs on is at ${b.level}% and isn't charging. If it dies, Personnel, the war map's sends and the bot stop until it's back.`;
+}
+// What a failed request says about it: 504 is no answer, 0 is no way to Discord. An error Core Systems sent is still an answer.
+const lightFrom = (e) => { if (e.status === 504) setLight("off"); else if (e.status === 0) setLight("unknown"); else if ([400, 401, 403, 404, 408, 409].includes(e.status)) setLight("on"); };
+async function ping() { try { await mb.ask({ op: "status" }); setLight("on"); } catch (e) { lightFrom(e); } }
+
+// ---------- you, kept up to date ----------
+// The sign-in lasts 12 hours, but a rank can change meanwhile, or someone can join the server: asked again when
+// the page opens, when it's looked at again after a while, and before the to-do card is drawn.
+let meAt = 0, todo = null, mePending = null;
+const FORMS = /^#(intake|profile|council|edit\/|schedule\/mine)/; // pages with typing on them: never redrawn under you
+function refreshMe() {
+  return (mePending ??= (async () => {
+    const s = session();
+    if (!s) return;
+    const r = await ask("me", { as: undefined }).catch((e) => { meAt = Date.now(); throw e; });
+    const now = session();
+    if (!now || now.pass !== s.pass) return;
+    meAt = Date.now(); todo = r.todo ?? null; health = r.health ?? null;
+    const key = (m) => JSON.stringify([m.tier, m.canRoster, m.inServer, m.name, m.avatar, m.intake === "none", m.onFile]);
+    const changed = key(now.me) !== key(r.me);
+    setSession({ ...now, me: r.me });
+    setLight();
+    if (!changed) return;
+    if (now.me.inServer === false || !FORMS.test(location.hash)) render(); else chrome(session());
+  })().finally(() => { mePending = null; }));
+}
+const freshen = (after) => { if (!document.hidden && session() && Date.now() - meAt > after) refreshMe().catch(() => {}); };
+document.addEventListener("visibilitychange", () => freshen(5 * 60000));
+setInterval(() => { if (session()?.me?.tier === "council") freshen(4.5 * 60000); }, 5 * 60000);
+
+// The card on your own file: what's left for you to do, and the orders in force.
+async function ordersNow() {
+  const r = await fetch("../board/data/board.json", { cache: "no-cache" });
+  if (!r.ok) return [];
+  return (await r.json()).issues.filter((i) => /^\s*order\s*:/i.test(i.title)).map((i) => ({
+    title: i.title.replace(/^\s*order\s*:\s*/i, ""), status: i.body?.match(/<!-- status: (\w+) -->/)?.[1] ?? "active",
+    due: i.body?.match(/<!-- due: (\d{4}-\d\d-\d\d(?:T\d\d:\d\dZ)?) -->/)?.[1] ?? null
+  })).map((o) => ({ ...o, at: o.due && new Date(o.due.length > 10 ? o.due : `${o.due}T23:59:59`) }))
+    .filter((o) => o.status === "active" && !(o.at && o.at <= new Date()));
+}
+async function todoCard(box) {
+  const [, orders] = await Promise.all([Date.now() - meAt > 60000 ? refreshMe().catch(() => {}) : null, ordersNow().catch(() => [])]);
+  const me = session()?.me;
+  if (!me) return;
+  const t = todo ?? { intake: me.intake, left: [], avail: null };
+  const things = [];
+  const again = me.onFile ? "new intake" : "intake";
+  if (t.intake === "none") things.push(["#intake", "Fill in your intake", "It saves as you go, so you can stop and come back."]);
+  if (t.intake === "draft") things.push(["#intake", `Finish your ${again}`, t.left.length ? `Still to do: ${t.left.join(", ")}.` : "You started it but haven't handed it in."]);
+  if (t.intake === "ready") things.push(["#intake", `Hand in your ${again}`, "Everything's filled in, but the Council doesn't have it until you hand it in."]);
+  if (t.avail === false) things.push(["#schedule/mine", "Set when you're free", "So ops land at times you can make."]);
+  const when = (o) => (o.due.length > 10 ? o.at.toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : o.at.toLocaleDateString(undefined, { day: "numeric", month: "short" }));
+  box.innerHTML = `<div class="panel todo"><h2>What's left to do</h2>
+    ${things.length ? `<ul class="todos">${things.map(([href, title, text]) => `<li><a href="${href}">${esc(title)}</a><span class="note small">${esc(text)}</span></li>`).join("")}</ul>` : `<p class="note">Nothing. You're all set.</p>`}
+    ${orders.length ? `<h3>Current orders</h3><ul class="todos">${orders.map((o) => `<li><a href="../board/war.html">${esc(o.title)}</a>${o.due ? `<span class="note small">Due ${esc(when(o))}</span>` : ""}</li>`).join("")}</ul>` : ""}</div>`;
+}
 
 // ---------- views ----------
 function signedOutView() {
+  const view = stage;
   if (!ready()) {
     view.innerHTML = `<div class="panel"><h2>Not connected yet</h2><p class="note">This page isn't hooked up to Core Systems yet (personnel/config.js).</p></div>`;
     return;
@@ -134,13 +232,16 @@ function signedOutView() {
     <div class="row"><button class="btn main" type="button" id="go">Log in with Discord</button></div>
   </div>`;
   view.querySelector("#go").onclick = login;
+  if (mb && light === "wait") ping();
 }
 
 async function rosterView() {
+  const view = stage, loading = loadingOn(view), failed = failedOn(view);
   loading("Opening the roster");
   let r;
   try { r = await ask("roster"); } catch (e) { return failed(e); }
   const people = r.people;
+  if (!viewingAs() && session()?.me.tier === "council") gotPeople(people); // the View as list is the same one
   view.innerHTML = `<h2>Roster <span class="note small">${people.length}</span></h2>
     <input type="search" class="filter" placeholder="Find a name, callsign or operative" aria-label="Filter the roster">
     <div id="groups"></div>`;
@@ -163,6 +264,8 @@ async function rosterView() {
 
 async function fileView(id) {
   const me = meNow(), council = session().me.tier === "council" && !viewingAs();
+  const view = stage, loading = loadingOn(view), failed = failedOn(view);
+  const { sched, warTab } = pages, mine = id === me.id && !viewingAs();
   loading(id === me.id ? "Opening your file" : "Opening the file");
   let r, f;
   try { [r, f] = await Promise.all([ask("dossier", { id }), form()]); } catch (e) { return failed(e); }
@@ -175,9 +278,9 @@ async function fileView(id) {
   const sign = "legal_name" in a ? `<h3>Signature</h3><dl class="fields"><dt>Full legal name</dt><dd class="locked">${esc(a.legal_name)}</dd></dl>` : "";
   const agreements = r.agreements ? `<h3>Agreements</h3><ul class="agree">${r.agreements.map((x) => `<li>${x.signed ? "✅" : "⬜"} ${esc(x.label)}</li>`).join("")}</ul>` : "";
   const when = r.submittedAt ? new Date(r.submittedAt.replace(" ", "T") + "Z").toLocaleDateString() : null;
-  view.innerHTML = `<div class="panel">
+  view.innerHTML = `${mine ? `<div id="todo"></div>` : ""}<div class="panel">
     <div class="file-head">${avatar(p)}<div><h2>${esc(p.callsign || p.callName || p.name)}</h2><div class="row">${tierTag(p)}${r.rules?.sealed ? `<span class="tier sealed">Sealed</span>` : ""}${r.rules?.hidden ? `<span class="tier sealed">Hidden</span>` : ""}<span class="note small">${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span></div></div></div>
-    ${r.submittedAt ? `<p class="note small">Intake on file since ${esc(when)}${r.source === "google_form" ? " (copied from the Google Form)" : ""}.</p>` : `<p class="note">No intake on file${id === me.id ? (viewingAs() ? " yet." : ` yet. <a href="#intake">Start it</a>.`) : "."}</p>`}
+    ${r.submittedAt ? `<p class="note small">Intake on file since ${esc(when)}${r.source === "google_form" ? " (copied from the Google Form)" : ""}.</p>` : `<p class="note">No intake on file${id === me.id ? (viewingAs() ? " yet." : me.intake === "none" ? ` yet. <a href="#intake">Start it</a>.` : ` yet: yours is started but not handed in. <a href="#intake">Finish it</a>.`) : "."}</p>`}
     ${sections}${sign}${agreements}
     ${r.sealed ? `<p class="note small">🔒 This file is sealed to the Council.</p>` : ""}
     ${r.hidden && !r.sealed ? `<p class="note small">🔒 ${r.hidden} more line${r.hidden === 1 ? " is" : "s are"} sealed to higher tiers.</p>` : ""}
@@ -186,6 +289,7 @@ async function fileView(id) {
     <div id="warline"></div>
     ${(id === me.id && r.submittedAt && !viewingAs()) || council ? `<div class="row" style="margin-top:18px">${id === me.id && r.submittedAt && !viewingAs() ? `<a class="btn" href="#profile">Edit my file</a>` : ""}${council ? `<a class="btn" href="#edit/${esc(id)}">Edit file (Council)</a>` : ""}</div>` : ""}
   </div>`;
+  if (mine) todoCard(view.querySelector("#todo"));
   if (council) extraFields(view.querySelector("#extra"), id, r.rules?.extra ?? []);
   // when they're free, for those who can see the schedule; quietly left out otherwise
   if (me.canRoster) sched.strip(id).then((html) => { const s = view.querySelector("#strip"); if (s) s.innerHTML = html; }).catch(() => {});
@@ -245,13 +349,14 @@ async function sendPatch(op, patch, extra = {}) {
 }
 
 async function intakeView() {
+  const view = stage, loading = loadingOn(view), failed = failedOn(view);
   loading("Opening your intake");
   let f, r;
   try { [f, r] = await Promise.all([form(), ask("intake")]); } catch (e) { return failed(e); }
   let answers = { ...r.answers };
   const visible = () => f.steps.filter((s) => !s.showIf || answers[s.showIf.field] === s.showIf.equals);
   const done = (s) => s.fields.every((fd) => !fd.required || String(answers[fd.id] ?? "").trim()) && (!isAgreement(s) || answers[`${s.id}_agree`] === "I agree");
-  const start = () => { const k = visible().findIndex((s) => !done(s)); draw(k === -1 ? 0 : k); };
+  const start = () => { const k = visible().findIndex((s) => !done(s)); draw(k === -1 ? visible().length - 1 : k); }; // all filled in: the last step, where it's handed in
   if (r.state === "submitted") {
     view.innerHTML = `<div class="panel"><h2>Intake handed in</h2>
       <p>Your intake is on file${r.submittedAt ? ` since ${esc(new Date(r.submittedAt.replace(" ", "T") + "Z").toLocaleDateString())}` : ""}. To change your callsign, pronouns or operative, <a href="#profile">edit your file</a> instead.</p>
@@ -273,21 +378,34 @@ async function intakeView() {
       <form class="panel" novalidate>
         <h2>${esc(step.title ?? step.label)}</h2>${articles}
         ${step.fields.map((fd) => control(fd, Array.isArray(answers[fd.id]) ? answers[fd.id].join(", ") : answers[fd.id])).join("")}
-        ${last ? `<p class="note small">${esc(f.finalAgreement ?? "")}</p>` : ""}
+        ${last ? `<p class="note small">${esc(f.finalAgreement ?? "")}</p>${steps.every(done) ? `<p class="msg ok">Everything's filled in. The Council doesn't have it until you press the button below.</p>` : ""}` : ""}
         <div class="row">${i > 0 ? `<button class="btn" type="button" id="back">Back</button>` : ""}
           <button class="btn main" type="submit">${last ? "Save and hand in" : "Save and next"}</button></div>
       </form>`;
     const el = view.querySelector("form");
     liveCounts(el);
     const save = async () => {
-      const patch = valuesOf(el, step.fields);
+      // only what changed, so looking through the steps doesn't send (or start) anything
+      const flat = (v) => (Array.isArray(v) ? v.join(", ") : String(v ?? "").trim());
+      const patch = Object.fromEntries(Object.entries(valuesOf(el, step.fields)).filter(([k, v]) => flat(v) !== flat(answers[k])));
+      if (!Object.keys(patch).length) return null;
       const res = await sendPatch("intake.save", patch);
       for (const [k, v] of Object.entries(patch)) answers[k] = Array.isArray(v) ? v.join(", ") : v.trim();
       if (isAgreement(step)) answers[`${step.id}_agree`] = answers[step.fields[0].id] ? "I agree" : "";
       return res;
     };
-    view.querySelectorAll(".steps button").forEach((b) => (b.onclick = async () => { try { await save(); } catch {} draw(Number(b.dataset.k)); }));
-    view.querySelector("#back")?.addEventListener("click", async () => { try { await save(); } catch {} draw(i - 1); });
+    // to another step: only once this one is saved, so nothing typed is lost
+    const leave = async (to) => {
+      const btns = view.querySelectorAll(".steps button, form .row button");
+      for (const b of btns) b.disabled = true;
+      try { await save(); } catch (e) {
+        for (const b of btns) b.disabled = false;
+        return say(el, `${e.message} This step isn't saved yet, so you're still on it.`, false);
+      }
+      draw(Math.max(0, visible().findIndex((s) => s.id === to.id)));
+    };
+    view.querySelectorAll(".steps button").forEach((b) => (b.onclick = () => leave(steps[Number(b.dataset.k)])));
+    view.querySelector("#back")?.addEventListener("click", () => leave(steps[i - 1]));
     el.onsubmit = async (e) => {
       e.preventDefault();
       const btn = el.querySelector("[type=submit]");
@@ -298,7 +416,7 @@ async function intakeView() {
         const missing = visible().filter((s) => !done(s));
         if (missing.length) { btn.disabled = false; return say(el, `Still to finish: ${missing.map((s) => s.label).join(", ")}.`, false); }
         const out = await ask("intake.submit");
-        const s = session(); s.me.intake = "submitted"; setSession(s);
+        const s = session(); s.me.intake = "submitted"; s.me.onFile = true; setSession(s); chrome(s);
         view.innerHTML = `<div class="panel"><h2>Handed in</h2><p>${esc(out.text)}</p><div class="row"><a class="btn main" href="#me">See my file</a></div></div>`;
       } catch (err) { btn.disabled = false; say(el, err.message, false); }
     };
@@ -307,6 +425,7 @@ async function intakeView() {
 }
 
 async function profileView() {
+  const view = stage, loading = loadingOn(view), failed = failedOn(view);
   loading("Opening your file");
   let f, r;
   try { [f, r] = await Promise.all([form(), ask("profile")]); } catch (e) { return failed(e); }
@@ -338,7 +457,12 @@ async function profileView() {
 }
 
 // ---------- routing ----------
-let peopleCache = null; // the roster, for the Council's View as list
+let peopleCache = null, peoplePending = false; // the roster, for the Council's View as list
+function gotPeople(people) {
+  peopleCache = people;
+  const bar = document.getElementById("viewas");
+  if (!bar.hidden) pages.council.drawBar(bar, people);
+}
 // The site's yellow takes the colour of the signed-in member's Discord picture: its most common vivid hue,
 // made bright enough to read on black. Kept per picture, so it's worked out once. A grey picture keeps the yellow.
 const ACCENT = "pw-accent";
@@ -382,18 +506,14 @@ function applyAccent(url) {
   accentOf(url).then(set, () => set(null));
 }
 
-function render() {
-  const s = session();
+// The title, the tabs and the Council's bar.
+function chrome(s) {
   applyAccent(s?.me?.avatar ?? null);
   tabs.hidden = !s;
-  if (!s) { who.textContent = "Files are sealed. Sign in to open them."; return signedOutView(); }
-  if (s.me.inServer === false) {
-    // signed in for the War map, but not in the server: nothing of Personnel is theirs to see
-    who.textContent = `Signed in as ${s.me.name}`;
-    tabs.hidden = true;
-    view.innerHTML = `<div class="panel"><h2>Not in the server</h2><p>You're signed in, so you can play the War. Personnel files are only for members of the Outer Heaven Discord.</p><p><a class="btn" href="../board/war.html">Open the War</a></p></div>`;
-    return;
-  }
+  const bar = document.getElementById("viewas");
+  setLight();
+  if (!s) { who.textContent = "Files are sealed. Sign in to open them."; bar.hidden = true; return; }
+  if (s.me.inServer === false) { who.textContent = `Signed in as ${s.me.name}`; tabs.hidden = bar.hidden = true; return; }
   const isCouncil = s.me.tier === "council";
   if (!isCouncil) sessionStorage.removeItem("pw-as");
   const as = viewingAs(), me = meNow();
@@ -404,15 +524,41 @@ function render() {
   const tierOnly = Boolean(as?.as.tier); // viewing as a tier: there's no "own file"
   tabs.querySelector('[data-r="me"]').hidden = tierOnly;
   tabs.querySelector('[data-r="intake"]').hidden = Boolean(as);
-  tabs.querySelector('[data-r="profile"]').hidden = Boolean(as);
+  tabs.querySelector('[data-r="profile"]').hidden = Boolean(as) || (me.onFile === undefined ? me.intake === "none" : !me.onFile); // nothing to edit before an intake
   tabs.querySelector('[data-r="council"]').hidden = !isCouncil || Boolean(as);
   document.body.classList.toggle("viewing-as", Boolean(as));
-  const bar = document.getElementById("viewas");
   bar.hidden = !isCouncil;
   if (isCouncil) {
-    council.drawBar(bar, peopleCache);
-    if (!peopleCache) ask("roster", { as: undefined }).then((x) => { peopleCache = x.people; council.drawBar(bar, peopleCache); }).catch(() => {});
+    pages.council.drawBar(bar, peopleCache);
+    // the roster page asks for the same list itself
+    if (!peopleCache && !peoplePending && (as || !/^(#roster)?$/.test(location.hash))) {
+      peoplePending = true;
+      ask("roster", { as: undefined }).then((x) => gotPeople(x.people)).catch(() => {}).finally(() => { peoplePending = false; });
+    }
   }
+}
+
+// Signed in for the War map, but not in the server: nothing of Personnel is theirs to see.
+function outsiderView() {
+  const view = stage;
+  view.innerHTML = `<div class="panel"><h2>Not in the server</h2><p>You're signed in, so you can play the War. Personnel files are only for members of the Outer Heaven Discord.</p>
+    <div class="row"><a class="btn main" href="https://discord.gg/By6V7quSFK" target="_blank" rel="noopener">Join the Discord</a><button class="btn" type="button" id="joined">I've joined: check again</button><a class="btn" href="../board/war.html">Open the War</a><button class="btn" type="button" id="out">Sign out</button></div></div>`;
+  view.querySelector("#out").onclick = signOut;
+  view.querySelector("#joined").onclick = async (e) => {
+    e.target.disabled = true;
+    try { await refreshMe(); } catch (err) { say(view.querySelector(".panel"), err.status === 403 ? "Core Systems doesn't see you in the server yet. Check you joined with this Discord account." : err.message, false); }
+    e.target.disabled = false;
+  };
+}
+
+function render() {
+  const s = session();
+  freshStage();
+  chrome(s);
+  if (!s) return signedOutView();
+  if (s.me.inServer === false) return outsiderView();
+  const isCouncil = s.me.tier === "council", as = viewingAs(), me = meNow(), tierOnly = Boolean(as?.as.tier);
+  const { council, sched, warTab } = pages, view = stage;
   const h = location.hash.replace(/^#/, "") || (me.canRoster ? "roster" : "me");
   const [route, arg] = h.split("/");
   for (const a of tabs.querySelectorAll("a")) a.toggleAttribute("aria-current", a.dataset.r === route || (route === "file" && arg === me.id && a.dataset.r === "me"));
@@ -435,7 +581,8 @@ function render() {
   return fileView(me.id);
 }
 
-document.getElementById("signout").onclick = () => { sessionStorage.removeItem("pw-as"); peopleCache = null; setSession(null); history.replaceState(null, "", location.pathname); render(); };
+function signOut() { sessionStorage.removeItem("pw-as"); peopleCache = todo = health = null; meAt = 0; setSession(null); history.replaceState(null, "", location.pathname); render(); }
+document.getElementById("signout").onclick = signOut;
 addEventListener("hashchange", () => {
   if (location.hash === "#login" && !session() && ready()) { history.replaceState(null, "", location.pathname + location.search); return login(); }
   if (!/access_token=|error=/.test(location.hash)) render();
@@ -444,7 +591,7 @@ addEventListener("hashchange", () => {
   const h = await liveHook();
   if (h) config.webhook = h;
   if (ready()) mb = mailbox(config);
-  if (mb && (await finishLogin())) { if (session()) render(); return; }
+  if (mb && (await finishLogin())) { if (session()) { render(); freshen(60000); } return; }
   // #login: the War map sent you here to log in with Discord
   if (location.hash === "#login") {
     if (session() && sessionStorage.getItem(RETURN)) { const back = sessionStorage.getItem(RETURN); sessionStorage.removeItem(RETURN); location.href = back; return; }
@@ -452,4 +599,5 @@ addEventListener("hashchange", () => {
     if (ready()) return login();
   }
   render();
+  freshen(60000);
 })();

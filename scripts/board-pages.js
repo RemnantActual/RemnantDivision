@@ -25,8 +25,8 @@ for (const [file, tab, app, title] of PAGES) {
   s = swap(s, '<html lang="en">', `<html lang="en" data-tab="${tab}">`);
   s = swap(s, '<link rel="manifest" href="manifest.webmanifest">', `<link rel="manifest" href="${file}.webmanifest">`);
   s = swap(s, '<meta name="apple-mobile-web-app-title" content="Outer Heaven">', `<meta name="apple-mobile-web-app-title" content="${app}">`);
-  s = swap(s, "<title>Outer Heaven · Announcements</title>", `<title>Outer Heaven · ${title}</title>`);
-  s = swap(s, '<meta property="og:title" content="Outer Heaven · Announcements">', `<meta property="og:title" content="Outer Heaven · ${title}">`);
+  s = swap(s, "<title>Outer Heaven · Notices</title>", `<title>Outer Heaven · ${title}</title>`);
+  s = swap(s, '<meta property="og:title" content="Outer Heaven · Notices">', `<meta property="og:title" content="Outer Heaven · ${title}">`);
   if (!fs.existsSync(path.join(dir, `${file}.webmanifest`))) throw new Error(`board/${file}.webmanifest is missing`);
   fs.writeFileSync(path.join(dir, `${file}.html`), s);
 }

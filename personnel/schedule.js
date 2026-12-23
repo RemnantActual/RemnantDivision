@@ -99,6 +99,10 @@ function paintGrid(el, rows, onChange, { head = true, after = () => "" } = {}) {
   function end() { stroke = null; if (mode === null) return; mode = null; for (const k of touched) if (rows.find((x) => x.key === k).bits.some((v, h) => v !== before[rows.findIndex((x) => x.key === k)][h])) onChange(k, rows.find((x) => x.key === k).bits); }
 }
 
+// Hours or notes that haven't reached Core Systems yet: the browser asks before the page is closed.
+let unsaved = false;
+addEventListener("beforeunload", (e) => { if (unsaved) e.preventDefault(); });
+
 export function scheduleViews({ ask, esc, say, view, loading, failed, session }) {
   const subtabs = (on) => document.body.classList.contains("viewing-as") ? "" : `<div class="row subtabs"><a class="btn${on === "group" ? " main" : ""}" href="#schedule">Group</a><a class="btn${on === "mine" ? " main" : ""}" href="#schedule/mine">My availability</a></div>`;
 
@@ -106,7 +110,9 @@ export function scheduleViews({ ask, esc, say, view, loading, failed, session })
   // Day cards first (each day's best stretch, in plain words), or the full grid; the choice is kept
   const MODE = "pw-sched-mode";
   const savedMode = () => { try { return localStorage.getItem(MODE) === "grid" ? "grid" : "days"; } catch { return "days"; } };
+  let turn = 0; // only the newest pick of Days or Who is drawn, however the answers come back
   async function groupView(state = { days: 7, len: 2, tier: "", mode: savedMode() }) {
+    const my = ++turn;
     loading("Opening the schedule");
     // the viewer's days, midnight to midnight, as UTC hours (an hour early, for zones on the half hour)
     const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
@@ -119,7 +125,8 @@ export function scheduleViews({ ask, esc, say, view, loading, failed, session })
     const from = Math.floor(midnight.getTime() / HOUR) * HOUR - HOUR;
     const hours = Math.ceil((cells.at(-1).ms - from) / HOUR) + 1;
     let r;
-    try { r = await ask("avail.group", { from, hours }); } catch (e) { return failed(e); }
+    try { r = await ask("avail.group", { from, hours }); } catch (e) { return my === turn ? failed(e) : undefined; }
+    if (my !== turn) return;
     // "Who" is a group, or one person ("p:<id>") who has filled theirs in
     let person = state.tier.startsWith("p:") ? r.people.find((p) => p.id === state.tier.slice(2)) ?? null : null;
     if (state.tier.startsWith("p:") && !person) state = { ...state, tier: "" };
@@ -332,20 +339,27 @@ export function scheduleViews({ ask, esc, say, view, loading, failed, session })
         if (busy) { again = true; return; }
         busy = true; status("Saving…");
         try {
-          if (weekDirty) { weekDirty = false; await ask("avail.save", { tz: r.tz, week: toHex(week.flat()) }); }
-          const changed = dates.filter((d) => dayState.get(d).dirty);
-          for (const d of changed) dayState.get(d).dirty = false;
+          // marked saved before it's sent, so a change made meanwhile counts as new; marked unsaved again if it fails
+          if (weekDirty) { weekDirty = false; try { await ask("avail.save", { tz: r.tz, week: toHex(week.flat()) }); } catch (err) { weekDirty = true; throw err; } }
+          const today = new Intl.DateTimeFormat("en-CA", { timeZone: r.tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(Date.now());
+          const changed = dates.filter((d) => dayState.get(d).dirty && d >= today); // a day that's over can't be changed any more
           for (let i = 0; i < changed.length; i += 4) {
-            const days = {};
-            for (const d of changed.slice(i, i + 4)) { const st = dayState.get(d); days[d] = st.hours || st.note.trim() ? { hours: st.hours ? toHex(st.hours) : null, note: st.note } : null; }
-            await ask("avail.save", { days });
+            const days = {}, some = changed.slice(i, i + 4);
+            for (const d of some) { const st = dayState.get(d); st.dirty = false; days[d] = st.hours || st.note.trim() ? { hours: st.hours ? toHex(st.hours) : null, note: st.note } : null; }
+            try { await ask("avail.save", { days }); } catch (err) { for (const d of some) dayState.get(d).dirty = true; throw err; }
           }
+          unsaved = again;
           status("Saved ✓ " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) + " · everyone sees it now", "ok");
-        } catch (err) { weekDirty = true; status("Not saved: " + err.message + " It'll try again on your next change.", "bad"); }
+        } catch (err) {
+          // no answer or no connection: tried again by itself. Anything Core Systems turned down needs a change first.
+          const retry = !(err.status >= 400 && err.status < 500) || [408, 429].includes(err.status);
+          status("Not saved yet: " + err.message + (retry ? " Trying again in 15 seconds; keep this page open." : ""), "bad");
+          if (retry) { clearTimeout(timer); timer = setTimeout(run, 15000); }
+        }
         busy = false;
         if (again) { again = false; run(); }
       }
-      return (soon = 700) => { status("Saving…"); clearTimeout(timer); timer = setTimeout(run, soon); };
+      return (soon = 700) => { unsaved = true; status("Saving…"); clearTimeout(timer); timer = setTimeout(run, soon); };
     })();
 
     function draw() {
