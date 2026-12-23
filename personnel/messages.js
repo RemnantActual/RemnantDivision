@@ -1,4 +1,4 @@
-// Messages: chat rooms by rank, and a line between each new member and the Council (Core Systems: src/lib/chat.js).
+// Messages: chat rooms by rank, direct messages, and a line between each new member and the Council (Core Systems: src/lib/chat.js).
 //
 // chat.open gives this page the rooms you may see, a key for each, and where the feed is: one Discord message that
 // Core Systems rewrites when anything changes. The page reads that every few seconds, checks Core Systems signed it,
@@ -18,7 +18,7 @@ async function unseal(key, s) {
 }
 
 let S = null; // everything Messages knows, for the member signed in now
-const fresh = (who, tier) => ({ who, tier, rooms: new Map(), people: new Map(), room: null, n: 0, at: 0, opened: 0, tried: 0, which: Math.random() < 0.5 ? 0 : 1, miss: 0, every: 4, drafts: new Map(), showing: new Set(), edit: null, asking: null, owed: new Map(), beat: 0 });
+const fresh = (who, tier) => ({ who, tier, rooms: new Map(), people: new Map(), room: null, n: 0, at: 0, opened: 0, tried: 0, which: Math.random() < 0.5 ? 0 : 1, miss: 0, every: 4, drafts: new Map(), showing: new Set(), edit: null, asking: null, reporting: null, reported: new Set(), reports: [], seenAt: 0, owed: new Map(), beat: 0 });
 
 export function chatViews({ ask, tell, esc, view, loading, failed, session, api, unread: badge }) {
   const base = `${api ?? "https://discord.com/api"}/webhooks`;
@@ -26,24 +26,26 @@ export function chatViews({ ask, tell, esc, view, loading, failed, session, api,
   const live = () => view.isConnected && S && session()?.me?.id === S.who;
 
   // ---------- what's known ----------
+  async function roomOf(x, had) {
+    const room = had ?? { msgs: [], loaded: false, more: false, reads: {}, seen: new Set(), pend: [], rev: x.rev, last: x.last, upto: 0 };
+    if (!room.loaded) { room.rev = x.rev; room.last = x.last; }
+    Object.assign(room, { id: x.id, name: x.name, line: x.line, dm: x.dm, blocked: x.blocked, due: x.rev, tag: x.tag, kid: x.kid, key: await aes(x.key), rkid: x.rkid, rkey: x.rkey ? await aes(x.rkey) : null, count: x.unread, upto: Math.max(room.upto, x.upto) });
+    if (!x.rkey) room.reads = {};
+    return room;
+  }
   async function open() {
     const me = session().me;
     if (S?.who !== me.id) S = fresh(me.id, me.tier);
     const st = S;
     st.tried = Date.now();
-    const r = await ask("chat.open");
+    const r = await ask("chat.open", /^(dm|line):/.test(st.room ?? "") ? { keep: st.room } : {});
     if (S !== st) return;
     st.sign = await crypto.subtle.importKey("spki", unb64(r.sign), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
     const rooms = new Map();
     for (const x of r.rooms) {
-      const had = st.rooms.get(x.id);
-      const room = had ?? { msgs: [], loaded: false, more: false, reads: {}, seen: new Set(), pend: [], rev: x.rev, last: x.last, upto: 0 };
-      if (!room.loaded) { room.rev = x.rev; room.last = x.last; }
-      Object.assign(room, { id: x.id, name: x.name, line: x.line, tag: x.tag, kid: x.kid, key: await aes(x.key), rkid: x.rkid, rkey: x.rkey ? await aes(x.rkey) : null, count: x.unread, upto: Math.max(room.upto, x.upto) });
-      if (!x.rkey) room.reads = {};
-      rooms.set(x.id, room);
+      rooms.set(x.id, await roomOf(x, st.rooms.get(x.id)));
     }
-    Object.assign(st, { rooms, people: new Map(r.people.map(([id, name]) => [id, name])), receipts: r.receipts, feeds: r.feeds, inbox: r.inbox, max: r.max, keepDays: r.keepDays, tier: me.tier, at: r.at, n: 0, miss: 0, opened: Date.now() });
+    Object.assign(st, { rooms, people: new Map(r.people.map(([id, name]) => [id, name])), writable: r.people.filter((p) => p[2]), you: r.you, reports: r.reports ?? [], seenAt: Date.now(), receipts: r.receipts, feeds: r.feeds, inbox: r.inbox, max: r.max, keepDays: r.keepDays, tier: me.tier, at: r.at, n: 0, miss: 0, opened: Date.now() });
     if (!rooms.has(st.room)) st.room = [...rooms.values()].find((x) => x.count)?.id ?? r.rooms[0].id;
   }
   // Everything after what you've read is loaded, so it can be counted here.
@@ -93,6 +95,8 @@ export function chatViews({ ask, tell, esc, view, loading, failed, session, api,
   // ---------- the feed ----------
   // -> true when something changed
   async function readFeed() {
+    // away for a while: the feed may have moved past things it told others
+    if (Date.now() - S.seenAt > 60000 && Date.now() - S.tried > 10000) { await open(); return true; }
     const st = S, f = st.feeds?.[st.which];
     if (!f) { if (Date.now() - st.tried > 10000) await open(); return true; }
     const r = await fetch(`${base}/${f.webhook}/messages/${f.message}`, { cache: "no-store", signal: AbortSignal.timeout(10000) });
@@ -112,12 +116,13 @@ export function chatViews({ ask, tell, esc, view, loading, failed, session, api,
       if (await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, st.sign, unb64(j.content.slice(0, dot)), new TextEncoder().encode([head, ...blobs].join("\n")))) h = JSON.parse(head);
     } catch { /* not Core Systems' */ }
     if (!h) return lost();
-    st.miss = 0; st.every = h.e;
+    st.miss = 0; st.every = h.e; st.seenAt = Date.now();
     if (h.n <= st.n || h.n < st.at) return false; // seen, or from before the keys we have
-    // a room's key was changed, a new line came in (the Council has every room), or your rank did
-    const known = new Set([...st.rooms.values()].map((x) => x.tag));
+    // someone started a conversation with you
+    if (h.w?.[st.you] > st.at) { if (Date.now() - st.tried < 5000) return false; await open(); return true; }
+    // a room's key was changed, or your rank was
     const stale = [...st.rooms.values()].some((x) => h.d[x.tag] && (h.d[x.tag][0] !== x.kid || (st.receipts && h.d[x.tag][2] !== x.rkid)))
-      || (st.tier === "council" && Object.keys(h.d).some((t) => !known.has(t))) || session().me.tier !== st.tier;
+      || session().me.tier !== st.tier;
     if (stale) {
       if (Date.now() - st.tried < 10000) return false;
       await sleep(Math.random() * 3000); // not everyone at once
@@ -126,7 +131,7 @@ export function chatViews({ ask, tell, esc, view, loading, failed, session, api,
     }
     for (const room of st.rooms.values()) {
       const d = h.d[room.tag];
-      if (!d) continue;
+      if (!d) { if (room.loaded && room.due > room.rev) await catchUp(room); continue; } // too quiet to be in the feed
       const block = (kind) => blobs.find((b) => b.startsWith(`${room.tag}.${kind}.`))?.split(".")[2];
       const reads = room.rkey && block("r");
       if (reads) room.reads = await unseal(room.rkey, reads);
@@ -134,6 +139,12 @@ export function chatViews({ ask, tell, esc, view, loading, failed, session, api,
       const m = block("m"), v = m ? await unseal(room.key, m) : null;
       if (v && v.from <= room.rev) { absorb(room, v.m.filter((x) => x.rev > room.rev)); room.rev = d[1]; }
       else await catchUp(room);
+    }
+    const council = st.rooms.get("council"), mark = council && blobs.find((b) => b.startsWith(`${council.tag}.p.`))?.split(".")[2];
+    if (mark) {
+      const at = await unseal(council.key, mark);
+      if (st.reportsAt && at !== st.reportsAt) st.reports = (await ask("chat.reports")).reports;
+      st.reportsAt = at;
     }
     st.n = [...st.rooms.values()].some((x) => h.d[x.tag]?.[1] > x.rev) ? 0 : h.n; // something's still to be asked for: look again
     return true;
@@ -172,6 +183,11 @@ export function chatViews({ ask, tell, esc, view, loading, failed, session, api,
   function receipt(room, m) {
     if (!mine(m) || m.x) return "";
     if (!S.receipts) return "";
+    if (room.dm) {
+      const [upto, at] = room.reads[room.dm] ?? [0, 0];
+      if (upto < m.id) return `<span class="rc">Sent</span>`;
+      return `<span class="rc">Read${upto === m.id && at ? ` ${day(at) === day(Date.now()) ? "" : `${esc(new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short" }))}, `}${esc(time(at))}` : ""}</span>`;
+    }
     const ids = Object.entries(room.reads).filter(([id, upto]) => id !== S.who && upto >= m.id && !(id === "council" && S.tier === "council")).map(([id]) => id);
     if (!ids.length) return `<span class="rc">Sent</span>`;
     const names = ids.map((id) => (id === "council" ? "the Council" : S.people.get(id) ?? "Someone")).sort((a, b) => a.localeCompare(b));
@@ -192,7 +208,8 @@ export function chatViews({ ask, tell, esc, view, loading, failed, session, api,
         body = `<p class="t">${text(m.t)}${m.e ? ` <span class="ed">(edited)</span>` : ""}</p>`;
         if (!m.id) foot = m.err ? `<span class="rc bad">Not sent: ${esc(m.err)}</span> <button type="button" data-act="retry" data-c="${esc(m.c)}">Try again</button> <button type="button" data-act="drop" data-c="${esc(m.c)}">Discard</button>` : `<span class="rc">Sending</span>`;
         else if (S.asking === m.id) foot = `<span class="rc">${mine(m) ? "Delete this message?" : `Remove ${esc(m.n)}'s message?`}</span> <button type="button" data-act="del" data-id="${m.id}">Yes</button> <button type="button" data-act="undel">No</button>`;
-        else foot = `${receipt(room, m)}<span class="acts">${mine(m) ? `<button type="button" data-act="edit" data-id="${m.id}">Edit</button>` : ""}${mine(m) || S.tier === "council" ? `<button type="button" data-act="askdel" data-id="${m.id}">${mine(m) ? "Delete" : "Remove"}</button>` : ""}</span>`;
+        else if (S.reporting === m.id) foot = `<form class="report" data-id="${m.id}"><p>The Council will see this message, who sent it, your name and your note. Nothing else from this conversation.</p><input type="text" maxlength="300" placeholder="What's wrong? (optional)" aria-label="A note for the Council"><div class="row"><button class="btn main" type="submit">Report</button><button class="btn" type="button" data-act="unreport">Cancel</button></div></form>`;
+        else foot = `${receipt(room, m)}${S.reported.has(m.id) ? `<span class="rc">Reported to the Council</span>` : ""}<span class="acts">${room.dm && !mine(m) && !S.reported.has(m.id) ? `<button type="button" data-act="askreport" data-id="${m.id}">Report</button>` : ""}${mine(m) ? `<button type="button" data-act="edit" data-id="${m.id}">Edit</button>` : ""}${mine(m) || (S.tier === "council" && !room.dm) ? `<button type="button" data-act="askdel" data-id="${m.id}">${mine(m) ? "Delete" : "Remove"}</button>` : ""}</span>`;
       }
       rows.push([m.id ? `m${m.id}` : `p${m.c}`, `<div class="m${mine(m) ? " mine" : ""}${head ? " head" : ""}">${head ? `<div class="by"><b>${esc(m.n)}</b> <time>${esc(time(m.at))}</time></div>` : ""}${body}${foot ? `<div class="foot">${foot}</div>` : ""}<i class="end" data-id="${m.id ?? ""}"></i></div>`]);
       prev = m;
@@ -210,7 +227,7 @@ export function chatViews({ ask, tell, esc, view, loading, failed, session, api,
     if (!room.loaded) return void (log.innerHTML = `<p class="loading">Opening ${esc(room.name)}</p>`);
     const rows = rowsOf(room), next = new Map();
     if (room.more) rows.unshift(["more", `<div class="older"><button class="btn" type="button" data-act="older">Older messages</button></div>`]);
-    if (!room.msgs.length && !room.pend.length) rows.push(["none", `<p class="note">${room.line && S.tier !== "council" ? "Ask the Council anything here. Only you and the Council can see it." : "No messages yet."}</p>`]);
+    if (!room.msgs.length && !room.pend.length) rows.push(["none", `<p class="note">${room.line && S.tier !== "council" ? "Ask the Council anything here. Only you and the Council can see it." : room.dm ? `Say something to ${esc(room.name)}. Only the two of you can see it, unless one of you reports a message.` : "No messages yet."}</p>`]);
     let at = null;
     for (const [key, html] of rows) {
       let row = els.get(key);
@@ -244,16 +261,37 @@ export function chatViews({ ask, tell, esc, view, loading, failed, session, api,
   function paintRooms() {
     const nav = $(".rooms");
     if (!nav) return;
-    const html = [...S.rooms.values()].map((x) => { const n = count(x); return `<button type="button" data-room="${esc(x.id)}"${x.id === S.room ? ' aria-current="true"' : ""}>${x.line && S.tier === "council" ? `<small>New member</small>` : ""}<span>${esc(x.name)}</span>${n ? `<span class="badge" aria-label="${n} unread">${n > 99 ? "99+" : n}</span>` : ""}</button>`; }).join("");
+    const all = [...S.rooms.values()], ranks = all.filter((x) => !x.line && !x.dm), rest = all.filter((x) => x.line || x.dm).sort((a, b) => b.last - a.last);
+    const button = (x) => { const n = count(x); return `<button type="button" data-room="${esc(x.id)}"${x.id === S.room ? ' aria-current="true"' : ""}>${x.dm ? `<small>${x.blocked ? "Blocked" : "Direct"}</small>` : x.line && S.tier === "council" ? `<small>New member</small>` : ""}<span>${esc(x.name)}</span>${n ? `<span class="badge" aria-label="${n} unread">${n > 99 ? "99+" : n}</span>` : ""}</button>`; };
+    const html = ranks.map(button).join("") + (S.writable.length ? `<button type="button" class="new" data-new><span>+ New message</span></button>` : "") + rest.map(button).join("");
     if (nav.dataset.html !== html) { nav.innerHTML = html; nav.dataset.html = html; }
-    badge([...S.rooms.values()].reduce((t, x) => t + count(x), 0));
+    badge([...S.rooms.values()].reduce((t, x) => t + count(x), S.reports.length));
   }
-  function paint(stick) { if (live()) { paintRooms(); paintLog(stick); } }
+  // Who a direct conversation is with, and blocking them.
+  function paintWho() {
+    const el = $(".with"), room = S.rooms.get(S.room), dm = room?.dm;
+    el.hidden = !dm;
+    $(".compose").hidden = Boolean(dm && room.blocked);
+    if (!dm) return;
+    const html = room.blocked ? `<span>You've blocked ${esc(room.name)}. Neither of you can send direct messages to the other. Rooms aren't affected.</span><button type="button" data-block="0">Unblock</button>`
+      : S.asking === "block" ? `<span>Block ${esc(room.name)}? Neither of you will be able to send the other direct messages.</span><button type="button" data-block="1">Block</button><button type="button" data-block="no">Cancel</button>`
+      : `<span>Only you and ${esc(room.name)} can read this, unless one of you reports a message.</span><button type="button" data-block="ask">Block</button>`;
+    if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+  }
+  // Reported direct messages, for the Council.
+  function paintReports() {
+    const el = $(".reports");
+    el.hidden = !S.reports.length;
+    const when = (at) => `${new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}, ${time(at)}`;
+    const html = `<h3>Reported messages · ${S.reports.length}</h3>${S.reports.map((r) => `<div class="rep"><p class="note small"><b>${esc(r.about)}</b> to <b>${esc(r.by)}</b>, ${esc(when(r.sent))}</p><blockquote>${text(r.t)}</blockquote>${r.note ? `<p class="small">${esc(r.by)}: ${esc(r.note)}</p>` : ""}<div class="row">${r.gone ? `<span class="note small">The message is already gone.</span>` : `<button class="btn" type="button" data-rep="${r.id}" data-remove="1">Remove message</button>`}<button class="btn" type="button" data-rep="${r.id}">${r.gone ? "Done" : "Leave it, done"}</button></div></div>`).join("")}`;
+    if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+  }
+  function paint(stick) { if (live()) { paintRooms(); paintWho(); paintReports(); paintLog(stick); } }
   const status = (t) => { const el = $(".chatmsg"); if (el) { el.hidden = !t; el.textContent = t ?? ""; } };
 
   async function go(id) {
     const st = S;
-    st.room = id; st.edit = st.asking = null;
+    st.room = id; st.edit = st.asking = st.reporting = null; status(null);
     const room = shown = st.rooms.get(id), box = $(".compose textarea");
     box.value = st.drafts.get(id) ?? ""; size(box);
     box.placeholder = `Message ${room.name}`; box.setAttribute("aria-label", box.placeholder);
@@ -298,9 +336,10 @@ export function chatViews({ ask, tell, esc, view, loading, failed, session, api,
       if (!live()) return;
     }
     const st = S;
-    view.innerHTML = `<h2 class="sr">Messages</h2><div class="chat">
+    view.innerHTML = `<h2 class="sr">Messages</h2><div class="panel reports" hidden></div><div class="chat">
       <div class="rooms" role="group" aria-label="Rooms"></div>
       <div class="talk">
+        <div class="with" hidden></div>
         <div class="log" role="log" aria-label="Messages" tabindex="0"></div>
         <div class="jumps"><button class="jump" type="button" hidden></button></div>
         <button class="allread" type="button" hidden>Mark all read</button>
@@ -308,7 +347,8 @@ export function chatViews({ ask, tell, esc, view, loading, failed, session, api,
         <form class="compose"><textarea rows="1" maxlength="${st.max}" enterkeyhint="send"></textarea><button class="btn main" type="submit">Send</button></form>
       </div></div>
       <label class="rcpt"><input type="checkbox"${st.receipts ? " checked" : ""}> <span><b>Read receipts</b><span class="note small">If you turn them off, no one sees what you've read and you don't see what they've read.</span></span></label>
-      <p class="note small">Messages are kept for ${st.keepDays} days on the phone Core Systems runs on. Discord only carries them encrypted. Whoever runs that phone could technically read them.</p>`;
+      <p class="note small">Messages are kept for ${st.keepDays} days on the phone Core Systems runs on. Discord only carries them encrypted. Whoever runs that phone could technically read them.</p>
+      <dialog class="pick" aria-label="New message"><input type="search" placeholder="Who to?" aria-label="Find a member"><div class="names"></div><div class="row"><button class="btn" type="button" data-close>Cancel</button></div></dialog>`;
     const log = $(".log"), box = $(".compose textarea"), here = () => st.rooms.get(st.room);
     drawn = null; els = new Map();
     eyes = new IntersectionObserver((list) => {
@@ -325,12 +365,53 @@ export function chatViews({ ask, tell, esc, view, loading, failed, session, api,
     };
     document.addEventListener("visibilitychange", look);
 
-    $(".rooms").onclick = (e) => { const b = e.target.closest("[data-room]"); if (b && b.dataset.room !== st.room) go(b.dataset.room); };
+    $(".rooms").onclick = (e) => { if (e.target.closest("[data-new]")) return pick(); const b = e.target.closest("[data-room]"); if (b && b.dataset.room !== st.room) go(b.dataset.room); };
     log.onscroll = paintJump;
+    const dlg = $(".pick"), find = dlg.querySelector("input");
+    const names = () => {
+      const want = find.value.trim().toLowerCase(), list = st.writable.filter(([, name]) => name.toLowerCase().includes(want)).sort((a, b) => a[1].localeCompare(b[1]));
+      dlg.querySelector(".names").innerHTML = list.map(([id, name]) => `<button type="button" data-to="${esc(id)}">${esc(name)}</button>`).join("") || `<p class="note small">No one matches.</p>`;
+    };
+    const pick = () => { find.value = ""; names(); dlg.showModal(); };
+    find.oninput = names;
+    find.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); const all = dlg.querySelectorAll("[data-to]"); if (all.length === 1) all[0].click(); } };
+    dlg.onclick = async (e) => {
+      if (e.target === dlg || e.target.closest("[data-close]")) return dlg.close();
+      const b = e.target.closest("[data-to]");
+      if (!b) return;
+      dlg.close();
+      const had = [...st.rooms.values()].find((x) => x.dm === b.dataset.to || x.id === `line:${b.dataset.to}`);
+      if (had) return go(had.id);
+      status(null);
+      try { const r = await ask("chat.dm", { to: b.dataset.to }); st.rooms.set(r.room.id, await roomOf(r.room, st.rooms.get(r.room.id))); if (live()) { await go(r.room.id); box.focus(); } } catch (err) { status(err.message); }
+    };
+    $(".with").onclick = async (e) => {
+      const b = e.target.closest("[data-block]"), room = here();
+      if (!b) return;
+      if (b.dataset.block === "ask" || b.dataset.block === "no") { st.asking = b.dataset.block === "ask" ? "block" : null; return paint(); }
+      b.disabled = true;
+      try { room.blocked = (await ask("chat.block", { id: room.dm, on: b.dataset.block === "1" })).blocked; st.asking = null; status(null); } catch (err) { b.disabled = false; status(err.message); }
+      paint();
+    };
+    $(".reports").onclick = async (e) => {
+      const b = e.target.closest("[data-rep]");
+      if (!b) return;
+      b.disabled = true;
+      try { st.reports = (await ask("chat.report.close", { id: Number(b.dataset.rep), remove: Boolean(b.dataset.remove) })).reports; } catch (err) { b.disabled = false; status(err.message); if (err.status === 404) st.reports = (await ask("chat.reports").catch(() => st)).reports; }
+      paint();
+    };
     $(".jump").onclick = () => { log.scrollTop = log.scrollHeight; };
     $(".allread").onclick = () => { const r = here(); r.upto = r.last; r.count = 0; r.from = null; st.owed.set(r.id, r.last); paint(true); };
     log.addEventListener("toggle", (e) => { const id = Number(e.target.dataset?.id); if (id) e.target.open ? st.showing.add(id) : st.showing.delete(id); }, true);
-    log.onsubmit = (e) => { e.preventDefault(); const t = e.target.querySelector("textarea").value; e.target.querySelector("[type=submit]").disabled = true; change("chat.edit", { id: st.edit, text: t }).then(() => { const b = log.querySelector(".editing [type=submit]"); if (b) b.disabled = false; }); };
+    log.onsubmit = async (e) => {
+      e.preventDefault();
+      if (!e.target.matches(".report")) return saveEdit(e);
+      const id = Number(e.target.dataset.id), b = e.target.querySelector("[type=submit]");
+      b.disabled = true;
+      try { await ask("chat.report", { id, note: e.target.querySelector("input").value }); st.reported.add(id); st.reporting = null; status(null); } catch (err) { b.disabled = false; return status(err.message); }
+      paint();
+    };
+    const saveEdit = (e) => { const t = e.target.querySelector("textarea").value; e.target.querySelector("[type=submit]").disabled = true; change("chat.edit", { id: st.edit, text: t }).then(() => { const b = log.querySelector(".editing [type=submit]"); if (b) b.disabled = false; }); };
     log.onclick = async (e) => {
       const b = e.target.closest("[data-act]");
       if (!b) return;
@@ -339,6 +420,8 @@ export function chatViews({ ask, tell, esc, view, loading, failed, session, api,
         case "edit": { st.edit = id; st.asking = null; paint(); const t = log.querySelector(".editing textarea"); size(t); t.focus(); t.setSelectionRange(t.value.length, t.value.length); break; }
         case "unedit": st.edit = null; status(null); paint(); break;
         case "askdel": st.asking = id; paint(); log.querySelector('[data-act="del"]')?.focus(); break;
+        case "askreport": st.reporting = id; st.asking = null; paint(); log.querySelector(".report input")?.focus(); break;
+        case "unreport": st.reporting = null; status(null); paint(); break;
         case "undel": st.asking = null; paint(); break;
         case "del": b.disabled = true; change("chat.delete", { id }); break;
         case "retry": if (p) send(room, p); break;

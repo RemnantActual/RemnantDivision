@@ -313,3 +313,23 @@ button.link { background: none; border: 0; padding: 0; color: var(--green); text
   .rooms button[aria-current] { border-bottom-color: var(--green); }
   .m .foot button { padding: 4px 0; }
 }
+.rooms button.new { color: var(--text); font: 13px/1.2 var(--mono); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.with { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; padding: 10px 16px; font-size: 14px; color: var(--muted); border-bottom: 1px solid var(--rule-hi); }
+.with span { flex: 1 1 220px; }
+.with button { padding: 4px 0; font: 12px/1.4 var(--mono); color: var(--muted); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.with button:hover { color: var(--red); }
+.report { flex: 1 1 100%; max-width: 520px; margin: 6px 0; padding: 12px; font: 14px/1.5 system-ui, sans-serif; border: 1px solid var(--rule-hi); }
+.report p { margin: 0 0 10px; }
+.report .row { margin-top: 10px; }
+.m .foot .report .btn { padding: 10px 14px; font: 600 12px/1 var(--mono); color: var(--text); border: 1px solid var(--rule-hi); text-decoration: none; }
+.m .foot .report .btn.main { color: #000; background: var(--green); }
+.reports { margin-bottom: 20px; }
+.reports h3 { margin-top: 0; }
+.rep { padding: 12px 0; border-top: 1px solid var(--rule); }
+.rep p { margin: 0 0 6px; }
+.rep blockquote { margin: 0 0 10px; padding: 8px 12px; border-left: 2px solid var(--red); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pick { width: min(420px, calc(100vw - 32px)); padding: 18px; color: var(--text); background: #050a08; border: 1px solid var(--rule-hi); }
+.pick::backdrop { background: rgba(0, 0, 0, .7); }
+.pick .names { max-height: 46vh; margin: 12px 0; overflow-y: auto; }
+.pick .names button { display: block; width: 100%; padding: 12px; font: 600 15px/1.2 var(--display); text-align: left; color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--rule); cursor: pointer; }
+.pick .names button:hover, .pick .names button:focus-visible { color: var(--green); }
