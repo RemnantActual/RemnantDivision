@@ -5,6 +5,7 @@
 import config from "./config.js";
 import { scheduleViews } from "./schedule.js";
 import { warViews } from "./war.js";
+import { chatViews } from "./messages.js";
 import { councilViews, viewingAs } from "./council.js";
 import { mailbox, MailboxError } from "./mailbox.js";
 
@@ -65,7 +66,7 @@ async function ask(op, extra = {}) {
 
 const RETURN = "pw-return"; // set by the War map (board/war/front-ui.js) before sending you here to log in
 const WANT = "pw-want"; // the page a link was for, to open once signed in
-const PAGE = /^#(roster|me|schedule(\/mine)?|war|intake|profile|council|(file|edit)\/\d{15,25})$/;
+const PAGE = /^#(roster|me|messages|schedule(\/mine)?|war|intake|profile|council|(file|edit)\/\d{15,25})$/;
 function login() {
   if (PAGE.test(location.hash)) sessionStorage.setItem(WANT, location.hash); else sessionStorage.removeItem(WANT);
   const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -137,8 +138,14 @@ const pagesOn = (view) => ({
   control: (...x) => control(...x), valuesOf: (...x) => valuesOf(...x), liveCounts: (x) => liveCounts(x), sendPatch: (...x) => sendPatch(...x),
   isAgreement: (s) => isAgreement(s), cleanLabel: (l) => cleanLabel(l), render: () => render() }),
   sched: scheduleViews({ ask, esc, say, view, loading: loadingOn(view), failed: failedOn(view), session: () => session() }),
-  warTab: warViews({ ask, esc, view, loading: loadingOn(view), failed: failedOn(view), avatar: (p) => avatar(p), canOpen: () => true })
+  warTab: warViews({ ask, esc, view, loading: loadingOn(view), failed: failedOn(view), avatar: (p) => avatar(p), canOpen: () => true }),
+  chat: chatViews({ ask, tell: (req, webhook) => mb.tell({ ...req, pass: session()?.pass }, webhook), esc, view, loading: loadingOn(view), failed: failedOn(view), session: () => session(), api: config.api, unread: setUnread })
 });
+// The number on the Messages tab: from Core Systems with "me", then kept by the Messages page while it's open.
+function setUnread(n) {
+  const el = document.getElementById("unread");
+  el.hidden = !n; el.textContent = n > 99 ? "99+" : n || ""; el.setAttribute("aria-label", n ? `${n} unread` : "");
+}
 let pages = pagesOn(stage);
 function freshStage() {
   const el = document.createElement("section");
@@ -170,7 +177,7 @@ async function ping() { try { await mb.ask({ op: "status" }); setLight("on"); } 
 // The sign-in lasts 12 hours, but a rank can change meanwhile, or someone can join the server: asked again when
 // the page opens, when it's looked at again after a while, and before the to-do card is drawn.
 let meAt = 0, todo = null, mePending = null;
-const FORMS = /^#(intake|profile|council|edit\/|schedule\/mine)/; // pages with typing on them: never redrawn under you
+const FORMS = /^#(messages|intake|profile|council|edit\/|schedule\/mine)/; // pages with typing on them: never redrawn under you
 function refreshMe() {
   return (mePending ??= (async () => {
     const s = session();
@@ -181,8 +188,11 @@ function refreshMe() {
     meAt = Date.now(); todo = r.todo ?? null; health = r.health ?? null;
     const key = (m) => JSON.stringify([m.tier, m.canRoster, m.inServer, m.name, m.avatar, m.intake === "none", m.onFile]);
     const changed = key(now.me) !== key(r.me);
-    setSession({ ...now, me: r.me });
+    const hadChat = Boolean(now.chat);
+    setSession({ ...now, me: r.me, chat: Boolean(r.chat) });
+    if (location.hash !== "#messages") setUnread(r.chat?.unread ?? 0);
     setLight();
+    if (!changed && hadChat !== Boolean(r.chat)) chrome(session());
     if (!changed) return;
     if (now.me.inServer === false || !FORMS.test(location.hash)) render(); else chrome(session());
   })().finally(() => { mePending = null; }));
@@ -521,6 +531,7 @@ function chrome(s) {
   tabs.querySelector('[data-r="roster"]').hidden = !me.canRoster;
   tabs.querySelector('[data-r="schedule"]').hidden = !me.canRoster;
   tabs.querySelector('[data-r="war"]').hidden = !me.canRoster;
+  tabs.querySelector('[data-r="messages"]').hidden = !s.chat || Boolean(as); // only you read your messages, so not while viewing as someone
   const tierOnly = Boolean(as?.as.tier); // viewing as a tier: there's no "own file"
   tabs.querySelector('[data-r="me"]').hidden = tierOnly;
   tabs.querySelector('[data-r="intake"]').hidden = Boolean(as);
@@ -558,13 +569,14 @@ function render() {
   if (!s) return signedOutView();
   if (s.me.inServer === false) return outsiderView();
   const isCouncil = s.me.tier === "council", as = viewingAs(), me = meNow(), tierOnly = Boolean(as?.as.tier);
-  const { council, sched, warTab } = pages, view = stage;
+  const { council, sched, warTab, chat } = pages, view = stage;
   const h = location.hash.replace(/^#/, "") || (me.canRoster ? "roster" : "me");
   const [route, arg] = h.split("/");
   for (const a of tabs.querySelectorAll("a")) a.toggleAttribute("aria-current", a.dataset.r === route || (route === "file" && arg === me.id && a.dataset.r === "me"));
   for (const a of tabs.querySelectorAll("a[aria-current]")) a.setAttribute("aria-current", "page");
   if (route === "roster" && me.canRoster) return rosterView();
   if (route === "war" && me.canRoster) return warTab.warView();
+  if (route === "messages" && me.tier && !as) return chat.messagesView();
   if (route === "schedule" && me.canRoster) return arg === "mine" && !as ? sched.mineView() : sched.groupView();
   if (route === "council" && isCouncil && !as) return council.fieldsView();
   if (route === "edit" && isCouncil && !as && /^\d{15,25}$/.test(arg ?? "")) return council.editView(arg);
@@ -581,7 +593,7 @@ function render() {
   return fileView(me.id);
 }
 
-function signOut() { sessionStorage.removeItem("pw-as"); peopleCache = todo = health = null; meAt = 0; setSession(null); history.replaceState(null, "", location.pathname); render(); }
+function signOut() { sessionStorage.removeItem("pw-as"); peopleCache = todo = health = null; meAt = 0; setUnread(0); setSession(null); history.replaceState(null, "", location.pathname); render(); }
 document.getElementById("signout").onclick = signOut;
 addEventListener("hashchange", () => {
   if (location.hash === "#login" && !session() && ready()) { history.replaceState(null, "", location.pathname + location.search); return login(); }

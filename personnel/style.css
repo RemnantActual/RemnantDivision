@@ -262,3 +262,54 @@ button.link { background: none; border: 0; padding: 0; color: var(--green); text
 .todos { list-style: none; margin: 0; padding: 0; }
 .todos li { padding: 9px 0; border-top: 1px solid var(--rule); }
 .todos li span { display: block; }
+
+/* messages */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.badge { display: inline-block; min-width: 18px; margin-left: 8px; padding: 3px 5px; font: 11px/1 var(--mono); letter-spacing: 0; text-align: center; color: #000; background: var(--amber); }
+.chat { display: grid; grid-template-columns: 200px minmax(0, 1fr); border: 1px solid var(--rule-hi); height: clamp(380px, 66vh, 680px); height: clamp(380px, 66dvh, 680px); }
+.rooms { overflow-y: auto; border-right: 1px solid var(--rule-hi); }
+.rooms button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; width: 100%; padding: 13px 14px; font: 600 15px/1.2 var(--display); text-align: left; color: var(--muted); background: none; border: 0; border-left: 2px solid transparent; cursor: pointer; }
+.rooms button > span:not(.badge) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rooms small { grid-column: 1 / -1; margin-bottom: 4px; font: 11px/1 var(--mono); color: var(--muted); }
+.rooms button:hover { color: var(--text); }
+.rooms button[aria-current] { color: var(--green); border-left-color: var(--green); background: rgba(78, 240, 138, .05); }
+.talk { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.log { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px; }
+.log .day, .log .newline { margin: 14px 0 8px; font: 12px/1 var(--mono); text-align: center; color: var(--muted); }
+.log .newline { display: flex; gap: 10px; align-items: center; color: var(--amber); }
+.log .newline::before, .log .newline::after { content: ""; flex: 1; border-top: 1px solid var(--amber); }
+.log .older { text-align: center; }
+.m { padding: 1px 0; }
+.m.head { margin-top: 12px; }
+.m .by b { font: 600 15px/1.3 var(--display); }
+.m.mine .by b { color: var(--green); }
+.m time { margin-left: 6px; font: 12px/1 var(--mono); color: var(--muted); }
+.m .t, .m .gone { margin: 0; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.m .gone, .m .ed { color: var(--muted); font-size: 14px; }
+.m .foot { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font: 12px/1.6 var(--mono); color: var(--muted); }
+.m .foot button { padding: 0; font: inherit; color: var(--muted); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.m .foot button:hover { color: var(--green); }
+.m .rc.bad { color: var(--red); }
+.m .rc summary { cursor: pointer; }
+.m .acts { display: inline-flex; gap: 12px; }
+.m .end { display: block; height: 1px; }
+@media (hover: hover) { .m .acts { opacity: 0; } .m:hover .acts, .m:focus-within .acts { opacity: 1; } }
+.editing textarea, .compose textarea { display: block; width: 100%; min-height: 0; resize: none; }
+.editing .row { margin: 8px 0; }
+.jumps { position: relative; height: 0; }
+.jumps button { position: absolute; bottom: 10px; right: 16px; padding: 9px 12px; font: 12px/1 var(--mono); color: #000; background: var(--amber); border: 0; cursor: pointer; }
+.allread { padding: 9px 12px; font: 12px/1 var(--mono); color: var(--muted); background: none; border: 0; border-top: 1px solid var(--rule-hi); cursor: pointer; }
+.allread:hover { color: var(--green); }
+.talk .chatmsg { margin: 0 12px 8px; }
+.compose { display: flex; gap: 10px; align-items: flex-end; padding: 12px; border-top: 1px solid var(--rule-hi); }
+.compose textarea { flex: 1; }
+.rcpt { display: flex; gap: 10px; align-items: flex-start; margin: 18px 0 0; }
+.rcpt input { margin-top: 6px; }
+.rcpt b, .rcpt span span { display: block; }
+@media (max-width: 600px) {
+  .chat { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .rooms { display: flex; overflow: auto hidden; border-right: 0; border-bottom: 1px solid var(--rule-hi); }
+  .rooms button { flex: none; width: auto; max-width: 200px; border-left: 0; border-bottom: 2px solid transparent; }
+  .rooms button[aria-current] { border-bottom-color: var(--green); }
+  .m .foot button { padding: 4px 0; }
+}

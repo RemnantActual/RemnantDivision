@@ -94,5 +94,14 @@ export function mailbox(config) {
     return answer;
   }
 
-  return { ask, fits };
+  // Sends something that needs no answer (Messages' read receipts), through another webhook. -> Discord's status
+  async function tell(req, webhook) {
+    const { msg } = await seal(config.siteKey, req);
+    const r = await fetch(`${config.api ?? "https://discord.com/api"}/webhooks/${webhook}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: JSON.stringify(msg), allowed_mentions: { parse: [] } }), signal: AbortSignal.timeout(15000)
+    }).catch(() => null);
+    return r?.status ?? 0;
+  }
+
+  return { ask, fits, tell };
 }
