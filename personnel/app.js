@@ -351,7 +351,9 @@ function extraFields(box, id, list) {
   if (!box) return;
   const rows = list.filter((f) => String(f.value).trim());
   box.innerHTML = `<h3>Council fields <span class="note small">only the Council sees these</span></h3>
-    ${rows.length ? `<dl class="fields">${rows.map((f) => `<dt>${esc(f.label)}</dt><dd${f.type === "multiline" ? ' class="multi"' : ""}>${f.type === "link" && /^https?:\/\//i.test(f.value) ? `<a href="${esc(f.value)}" target="_blank" rel="noopener noreferrer">${esc(f.value.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, ""))}</a>` : esc(f.type === "date" && /^\d{4}-\d{2}-\d{2}$/.test(f.value) ? new Date(f.value + "T12:00").toLocaleDateString() : f.value)}</dd>`).join("")}</dl>` : `<p class="note small">None yet: aliases, socials, last seen, anything you want to keep on them.</p>`}
+    ${rows.length ? `<dl class="fields">${rows.map((f) => f.type === "link" && /^https?:\/\//i.test(f.value)
+      ? `<dd class="link"><a href="${esc(f.value)}" title="${esc(f.value)}" target="_blank" rel="noopener noreferrer">${esc(f.label)}</a></dd>` // the title is the link
+      : `<dt>${esc(f.label)}</dt><dd${f.type === "multiline" ? ' class="multi"' : ""}>${esc(f.type === "date" && /^\d{4}-\d{2}-\d{2}$/.test(f.value) ? new Date(f.value + "T12:00").toLocaleDateString() : f.value)}</dd>`).join("")}</dl>` : `<p class="note small">None yet: aliases, socials, last seen, anything you want to keep on them.</p>`}
     <div class="row"><a class="btn" href="#edit/${esc(id)}">${list.length ? "Edit fields" : "+ Add fields"}</a></div>`;
 }
 

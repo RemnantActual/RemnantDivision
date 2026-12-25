@@ -80,6 +80,7 @@ dl.fields { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap:
 dl.fields dt, dl.fields dd { margin: 0; padding: 9px 10px; border-bottom: 1px solid var(--rule); }
 dl.fields dt { font: 12px/1.6 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 dl.fields dd { white-space: pre-wrap; overflow-wrap: anywhere; }
+dl.fields dd.link { grid-column: 1 / -1; font: 12px/1.6 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
 dl.fields dd.locked { color: var(--amber); font: 13px/1.6 var(--mono); }
 .agree { list-style: none; margin: 0; padding: 0; font: 14px/1.9 var(--mono); }
 @media (max-width: 600px) { dl.fields { grid-template-columns: 1fr; } dl.fields dt { padding-bottom: 0; border-bottom: 0; } main { padding-top: 28px; } }

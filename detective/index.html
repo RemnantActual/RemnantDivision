@@ -147,6 +147,8 @@ svg.layer{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
 .card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--rule)}
 .card dt{font:11px/1.45 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);max-width:9em;overflow-wrap:anywhere}
 .card dd{margin:0;font-size:13px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
+.card dd.ln{grid-column:1/-1;font:12px/1.45 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.card dd.ln a.lnk{font:inherit}
 .card a.lnk{color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--amber,#f5b041)}
 .tx{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--rule);font-size:13.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;color:#cfd7d3}
 .body{margin-top:8px;font-size:16px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -750,7 +752,7 @@ function cardHTML(n){
     const v=f=>{const u=f.type==='link'&&urlOf(f.value);const t=u?`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(urlText(u))}</a>`:esc(fmtField(f));return f.red?`<span class="rd" title="Redacted — click to peek">${u?esc(urlText(u)):t}</span>`:t};
     return `<div class="card${dead?' dead':''}">${dead?XX:''}${lk}${showS?`<span class="chip" style="color:${statusColor(s)}">${esc(s)}</span>`:''}<div class="in">${ph}<div class="nm">${esc(n.title||(n.unknown?'Unknown':'Unknown subject'))}${n.unknown&&n.title?' ?':''}</div>`+
       (alias?`<div class="al">${v(alias)}</div>`:aka(n))+
-      (rest.length?`<dl>${rest.map(f=>`<dt>${esc(f.label)}</dt><dd>${v(f)}</dd>`).join('')}</dl>`:'')+
+      (rest.length?`<dl>${rest.map(f=>{const u=!f.red&&f.type==='link'&&urlOf(f.value);return u?`<dd class="ln"><a class="lnk" href="${esc(u)}" title="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(f.label)}</a></dd>`:`<dt>${esc(f.label)}</dt><dd>${v(f)}</dd>`}).join('')}</dl>`:'')+
       (n.text?`<p class="tx">${red(n,esc(n.text))}</p>`:'')+foot(n)+`</div></div>`}
   if(n.type==='team'){const m=neighbors(n.id).filter(x=>x.type==='person').length;
     return `<div class="card">${lk}<div class="in"><div class="kick">Team</div><div class="nm">${esc(n.title||'New team')}</div>${aka(n)}<div class="meta">${m} member${m===1?'':'s'} linked</div>${src?ph:''}${n.text?`<p class="tx">${red(n,esc(n.text))}</p>`:''}${foot(n)}</div></div>`}
@@ -1223,7 +1225,7 @@ function valueCtl(f){
   if(f.type==='multiline')return `<label class="fl">${l}<textarea class="sm" data-k="${k}">${esc(f.value)}</textarea></label>`;
   const type=f.type==='date'?'date':f.type==='number'?'number':f.type==='link'?'url':'text';
   const u=f.type==='link'&&urlOf(f.value);
-  return `<label class="fl">${l}<input class="inp" data-k="${k}" type="${type}" value="${esc(f.value)}" autocomplete="off"${f.type==='link'?' placeholder="https://…" inputmode="url"':''}></label>${u?`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:-6px 0 10px;font:12px var(--mono)">Open ${esc(urlText(u))} ↗</a>`:''}`;
+  return `<label class="fl">${l}<input class="inp" data-k="${k}" type="${type}" value="${esc(f.value)}" autocomplete="off"${f.type==='link'?' placeholder="https://…" inputmode="url"':''}></label>${u?`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:-6px 0 10px;font:12px var(--mono)">Open ${esc(f.label||'link')}</a>`:''}`;
 }
 function layoutRow(f,i,len){const id=esc(f.id);
   const vt=f.type==='date'?'date':f.type==='number'?'number':f.type==='link'?'url':'text';
