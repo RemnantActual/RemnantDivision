@@ -244,6 +244,10 @@ function signedOutView() {
   if (mb && light === "wait") ping();
 }
 
+// The shared family groups someone is in, as the Council set them. (No list at all: Core Systems doesn't have them yet.)
+const GROUPS = { steam: "Steam Family", youtube: "YouTube Family" };
+const groupTags = (p) => (p.groups ?? []).filter((g) => GROUPS[g]).map((g) => `<span class="fam ${g}">${GROUPS[g]}</span>`).join("");
+
 async function rosterView() {
   const view = stage, loading = loadingOn(view), failed = failedOn(view);
   loading("Opening the roster");
@@ -264,7 +268,8 @@ async function rosterView() {
       <a class="card${p.onFile ? "" : " unfiled"}" href="#file/${esc(p.id)}">${avatar(p)}<div class="t">
         <b>${esc(p.callsign || p.callName || p.name)}</b>
         <span>${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span>
-        <span>${p.hidden ? "Hidden · " : ""}${p.operative ? `Operative: ${esc(p.operative)}` : p.onFile ? "On file" : "No intake on file"}</span>
+        <span>${p.hidden ? "Hidden · " : ""}${p.operative ? `Operative: ${esc(p.operative)}` : p.onFile ? "On file" : "No intake on file"}</span>${groupTags(p) ? `
+        <span class="fams">${groupTags(p)}</span>` : ""}
       </div></a>`).join("")}</div>`).join("") || `<p class="note">No one matches.</p>`;
   };
   view.querySelector(".filter").oninput = (e) => draw(e.target.value);
@@ -288,22 +293,39 @@ async function fileView(id) {
   const agreements = r.agreements ? `<h3>Agreements</h3><ul class="agree">${r.agreements.map((x) => `<li>${x.signed ? "✅" : "⬜"} ${esc(x.label)}</li>`).join("")}</ul>` : "";
   const when = r.submittedAt ? new Date(r.submittedAt.replace(" ", "T") + "Z").toLocaleDateString() : null;
   view.innerHTML = `${mine ? `<div id="todo"></div>` : ""}<div class="panel">
-    <div class="file-head">${avatar(p)}<div><h2>${esc(p.callsign || p.callName || p.name)}</h2><div class="row">${tierTag(p)}${r.rules?.sealed ? `<span class="tier sealed">Sealed</span>` : ""}${r.rules?.hidden ? `<span class="tier sealed">Hidden</span>` : ""}<span class="note small">${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span></div></div></div>
+    <div class="file-head">${avatar(p)}<div><h2>${esc(p.callsign || p.callName || p.name)}</h2><div class="row">${tierTag(p)}<span class="fams" id="fams">${groupTags(p)}</span>${r.rules?.sealed ? `<span class="tier sealed">Sealed</span>` : ""}${r.rules?.hidden ? `<span class="tier sealed">Hidden</span>` : ""}<span class="note small">${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span></div></div></div>
     ${r.submittedAt ? `<p class="note small">Intake on file since ${esc(when)}${r.source === "google_form" ? " (copied from the Google Form)" : ""}.</p>` : `<p class="note">No intake on file${id === me.id ? (viewingAs() ? " yet." : me.intake === "none" ? ` yet. <a href="#intake">Start it</a>.` : ` yet: yours is started but not handed in. <a href="#intake">Finish it</a>.`) : "."}</p>`}
     ${sections}${sign}${agreements}
     ${r.sealed ? `<p class="note small">🔒 This file is sealed to the Council.</p>` : ""}
     ${r.hidden && !r.sealed ? `<p class="note small">🔒 ${r.hidden} more line${r.hidden === 1 ? " is" : "s are"} sealed to higher tiers.</p>` : ""}
+    ${council && p.groups ? `<h3>Family groups <span class="note small">only the Council can change these</span></h3><div class="famset" id="famset">${Object.entries(GROUPS).map(([g, name]) => `
+      <label class="tick"><input type="checkbox" role="switch" value="${g}"${p.groups.includes(g) ? " checked" : ""}> In the ${name}</label>`).join("")}</div>` : ""}
     ${council ? `<div id="extra" class="extra"></div>` : ""}
     <div id="strip"></div>
     <div id="warline"></div>
     ${(id === me.id && r.submittedAt && !viewingAs()) || council ? `<div class="row" style="margin-top:18px">${id === me.id && r.submittedAt && !viewingAs() ? `<a class="btn" href="#profile">Edit my file</a>` : ""}${council ? `<a class="btn" href="#edit/${esc(id)}">Edit file (Council)</a>` : ""}</div>` : ""}
   </div>`;
   if (mine) todoCard(view.querySelector("#todo"));
+  if (council && p.groups) groupSwitches(view.querySelector("#famset"), view.querySelector("#fams"), id);
   if (council) extraFields(view.querySelector("#extra"), id, r.rules?.extra ?? []);
   // when they're free, for those who can see the schedule; quietly left out otherwise
   if (me.canRoster) sched.strip(id).then((html) => { const s = view.querySelector("#strip"); if (s) s.innerHTML = html; }).catch(() => {});
   // their part in the war, if they've played
   if (me.canRoster) warTab.fileLine(id).then((html) => { const s = view.querySelector("#warline"); if (s) s.innerHTML = html; }).catch(() => {});
+}
+
+// Each switch saves by itself, right away. If it doesn't save, it goes back.
+function groupSwitches(box, tags, id) {
+  box.onchange = async (e) => {
+    const sw = e.target, on = sw.checked;
+    sw.disabled = true;
+    try {
+      const r = await ask("council.groups.save", { id, group: sw.value, on });
+      tags.innerHTML = groupTags(r);
+      say(box, `Saved: ${on ? "in" : "not in"} the ${GROUPS[sw.value]}.`, true);
+    } catch (err) { sw.checked = !on; say(box, err.message, false); }
+    sw.disabled = false;
+  };
 }
 
 // The Council's own fields on a file (like a detective board card's), seen only by the Council. They're edited on

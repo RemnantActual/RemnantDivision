@@ -333,3 +333,11 @@ button.link { background: none; border: 0; padding: 0; color: var(--green); text
 .pick .names { max-height: 46vh; margin: 12px 0; overflow-y: auto; }
 .pick .names button { display: block; width: 100%; padding: 12px; font: 600 15px/1.2 var(--display); text-align: left; color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--rule); cursor: pointer; }
 .pick .names button:hover, .pick .names button:focus-visible { color: var(--green); }
+
+/* family groups: a tag on the roster and the file, and the Council's switches */
+.fams:empty { display: none; }
+.card .t .fams, .file-head .fams { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.card .t .fams { margin-top: 5px; }
+.fam { padding: 3px 6px; font: 11px/1 var(--mono); letter-spacing: .06em; border: 1px solid currentColor; white-space: nowrap; }
+.fam.steam { color: #7fc8ff; } .fam.youtube { color: #ff8a80; }
+.famset label.tick { width: fit-content; cursor: pointer; }
