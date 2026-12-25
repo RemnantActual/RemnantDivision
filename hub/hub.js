@@ -73,6 +73,67 @@
     document.head.append(s);
   }
   document.body.prepend(bar);
+
+  // Skins: how the whole site is dressed, for everyone. The Council picks the one that's on (the newest open "Front: ..."
+  // issue, which tick.js saves as board/data/skin.json). The three factions are skins too, but they only colour the
+  // board, which does that itself, so they aren't here. To add one, see "Adding a skin" in the README.
+  // greet: [heading, line] on the home page. boot: the boot screen's last line. snow, lights: the decorations.
+  const SKINS = [
+    { id: "christmas", css: "hub/skins/christmas.css", greet: ["Merry Christmas, Outer Heaven", "From Remnant Actual"], boot: "MERRY CHRISTMAS, OPERATOR.", snow: true, lights: true },
+  ];
+  const html = document.documentElement;
+  html.dataset.rd = here;
+  let skin = null, worn = []; // the skin that's on, and what it added to the page
+  function wear(id) {
+    const next = SKINS.find((s) => s.id === id) ?? null;
+    if (next === skin) return;
+    for (const el of worn) el.remove();
+    worn = [];
+    delete html.dataset.skin;
+    skin = window.rdSkin = next; // the home page's boot screen reads its line from here
+    if (!next) return;
+    const css = document.createElement("link");
+    css.rel = "stylesheet"; css.href = root + next.css;
+    // Everything goes in once its styles are here, so nothing flashes unstyled.
+    css.onload = () => {
+      if (skin !== next) return; // changed again while this loaded
+      html.dataset.skin = next.id;
+      if (me.dataset.app != null) return; // ORIS and the Detective Board are tools: only the bar changes there
+      const add = (cls, to, first) => { const d = document.createElement("div"); d.className = cls; to[first ? "prepend" : "append"](d); worn.push(d); return d; };
+      if (next.snow) add("rd-snow", document.body).ariaHidden = "true";
+      // Lore has a search bar pinned right under this one, and the other two have a hazard stripe there
+      if (next.lights && !["canon", "personnel", "construction"].includes(here)) add("rd-lights", bar).ariaHidden = "true";
+      const main = here === "home" && next.greet && document.querySelector("main");
+      if (main) for (const [k, text] of next.greet.entries()) {
+        const box = k ? main.querySelector(".rd-greet") : add("rd-greet panel", main, true);
+        box.append(Object.assign(document.createElement(k ? "p" : "h2"), { textContent: text }));
+      }
+    };
+    worn.push(css);
+    document.head.append(css);
+  }
+  // ?skin=christmas (or none) shows one to this visitor only, on this page only. It isn't remembered.
+  const preview = new URLSearchParams(location.search).get("skin")?.toLowerCase();
+  if (preview === "none" || SKINS.some((s) => s.id === preview)) wear(preview);
+  else {
+    const LAST = "rd-skin"; // the skin at the last visit, put on straight away so the page doesn't change as it opens
+    try { wear(localStorage.getItem(LAST)); } catch { /* storage blocked */ }
+    let asked = 0;
+    const check = async () => {
+      asked = Date.now();
+      try {
+        const res = await fetch(root + "board/data/skin.json", { cache: "no-cache" });
+        if (!res.ok) return; // no answer: stay as it is
+        const now = (await res.json())?.skin ?? null;
+        wear(now);
+        if (skin) localStorage.setItem(LAST, skin.id); else localStorage.removeItem(LAST);
+      } catch { /* offline, or storage blocked */ }
+    };
+    check();
+    // An installed app can stay open for days: look again when it's brought back.
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - asked > 60000) check(); });
+  }
+
   mark();
   addEventListener("hashchange", mark);
   // The bar's stylesheet and fonts may still be loading on the first mark, so place the row again once they are.

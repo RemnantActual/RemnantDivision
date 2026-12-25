@@ -31,6 +31,28 @@ The board's tab pages are copies of `board/index.html` made on each publish by `
 kept in the repo: edit `board/index.html`); their manifests are `board/<tab>.webmanifest`. `board/#war` and the
 other old addresses still work.
 
+## Adding a skin
+
+A skin is how the whole site looks, for everyone. The Council picks the one that's on: **Skin** on the Notices page,
+or `/site` → Skin in Discord. It's the newest open `Front: ...` issue; `board/scripts/tick.js` saves its name to
+`board/data/skin.json`, which `hub/hub.js` reads on every section. Nothing switches by date.
+
+The factions (`terminids`, `automatons`, `illuminate`) are skins that only colour the board (`FACTIONS` and the
+`data-front` styles in `board/index.html`). An active order's own faction colours win over the skin's.
+
+To add one that dresses the whole site:
+
+1. Make `hub/skins/<id>.css` (lowercase letters, numbers and dashes). Start every rule with `html[data-skin="<id>"]`.
+   `html[data-rd="home"]` is the home page. `hub/skins/christmas.css` is the example. Turn animations off under
+   `prefers-reduced-motion`.
+2. Add a line to `SKINS` in `hub/hub.js`: `id`, `css`, and if it has them `greet`, `boot`, `snow` and `lights`. The
+   stylesheet has to style the snow, lights and greeting (`.rd-snow`, `.rd-lights`, `.rd-greet`).
+3. Add its name to `SKIN_NAMES` in `board/council-post.js`, and raise that file's `?v=` in `board/index.html`.
+4. In Core Systems, add the id to `SKINS` in `src/lib/site.js` and its name to `SKIN_NAMES` in `src/lib/hubs/site.js`.
+
+To look at one without changing it for anyone else, add `?skin=<id>` to a page's address (`?skin=none` for none).
+It isn't remembered.
+
 ## Setup
 
 1. **Settings → Pages → Source: GitHub Actions.**

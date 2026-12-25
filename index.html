@@ -179,13 +179,13 @@ else {
     ["", 0, 60],
     ["MOUNTING SECTIONS ", "", 0, "bar"],
     ["", 0, 60],
-    ["WELCOME BACK, OPERATOR.", "a", 550],
+    [() => window.rdSkin?.boot ?? "WELCOME BACK, OPERATOR.", "a", 550], // the skin's own line, if it has one (hub/hub.js)
   ];
   (async () => {
     await wait(200);
     for (const [t, c, p, x] of steps) {
       if (done) return;
-      await type(t, c); if (done) return;
+      await type(typeof t === "function" ? t() : t, c); if (done) return;
       if (x === "bar") {
         const b = document.createElement("span"); b.className = "pb"; const i = document.createElement("i"); b.append(i); out.append(b); const pc = line(" 0%", "a");
         for (let k = 0; k <= 100; k += 5) { if (done) return; i.style.width = `calc(${k}% - 2px)`; pc.textContent = " " + k + "%"; await wait(28); }

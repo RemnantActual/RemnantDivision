@@ -1,8 +1,9 @@
-// The hourly job (.github/workflows/tick.yml). It does two things:
+// The hourly job (.github/workflows/site.yml). It does three things:
 // 1. Saves the board's posts to data/board.json, so visitors read a file from the site
 //    instead of GitHub's API, which only allows 60 loads an hour per visitor's network.
 // 2. Replays the front-lines war (war/front.js) from the "War moves" issue and saves it for the War tab
 //    (data/front-moves.json, with a snapshot in data/front-snap.json) and for CCN's /war (data/front-war.json).
+// 3. Saves the site's skin (data/skin.json) from the newest open "Front: ..." issue, for the bar (hub/hub.js).
 // It reads the same open issues the page does: only RemnantActual's.
 "use strict";
 const fs = require("fs");
@@ -31,6 +32,14 @@ async function issues() {
     if (batch.length < 100) break;
   }
   return all.filter((i) => !i.pull_request && i.user.login === AUTHOR);
+}
+
+// The site's skin: what the newest open Front issue names, in its hidden front line or else in its title
+// ("Front: Christmas"). Any name is passed on: a page ignores one it doesn't have.
+const FRONT = /^\s*front\s*(?::|$)\s*/i;
+function skinOf(list) {
+  const newest = list.filter((i) => FRONT.test(i.title)).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+  return (newest?.body?.match(/<!-- front: ([a-z0-9-]+) -->/)?.[1] ?? newest?.title.replace(FRONT, "").trim().toLowerCase()) || null;
 }
 
 function save(file, data) {
@@ -88,7 +97,9 @@ async function main() {
   const list = await issues();
   const keep = (i) => ({ number: i.number, title: i.title, body: i.body, body_html: i.body_html, created_at: i.created_at, user: { login: i.user.login } });
   save("data/board.json", { at: new Date(now).toISOString(), issues: list.filter((i) => !MOVES.test(i.title.trim())).map(keep) });
+  save("data/skin.json", { skin: skinOf(list) });
   await frontWar(list, now);
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+if (require.main === module) main().catch((err) => { console.error(err); process.exit(1); });
+module.exports = { skinOf };

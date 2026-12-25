@@ -4,7 +4,8 @@
 // login (personnel/connect.js); Core Systems checks the Council rank and posts them with its GitHub token.
 // Everyone else sees nothing of this. Changes reach the board within seconds: the bar checks GitHub and says
 // when it's live. Each form can show a preview, what was taken down lately can be put back, and anything not
-// on Discord yet can be sent there (Core Systems remembers what it sent).
+// on Discord yet can be sent there (Core Systems remembers what it sent). Notices also has the Skin: how the whole
+// site is dressed, for everyone (hub/hub.js).
 const BAR_ID = "council-post";
 const DC_LAST = "cp-dc-channel"; // the channel Send to Discord used last, picked first next time
 const tab = document.documentElement.dataset.tab ?? "";
@@ -12,6 +13,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const COLOR_NAMES = { none: "No colour", purple: "Purple", blue: "Blue", green: "Green", gold: "Gold", orange: "Orange", red: "Red", grey: "Grey" };
 const FRONT_NAMES = { none: "No front colours", terminids: "Terminids", automatons: "Automatons", illuminate: "Illuminate" };
 const KINDS = { notice: "Notice", order: "Order", announcement: "Announcement", project: "Project", lore: "Lore entry", song: "Song of the Day" };
+const SKIN_NAMES = { ...FRONT_NAMES, none: "None", christmas: "Christmas" };
 const LOOK_NAMES = { none: "Normal", signal: "Green camera footage", horizon: "Black and white", candle: "One lit candle", terminal: "Green console", breach: "Red alert", halo: "Gold sigil", directive: "Trial directive", token: "Spectrum token", glyph: "Glyph band" };
 const STATUS_NAMES = { active: "Active", planned: "Planned", paused: "On hold", done: "Done" };
 
@@ -27,8 +29,8 @@ function openTab() {
   if (h === "" || h === "#" || /^#post-\d+$/.test(h)) return "board";
   return "other"; // war, Null Route: no tools there
 }
-const TOOLS = { board: ["notice", "order", "announcement"], projects: ["project"], lore: ["lore"], songs: ["song"] };
-const label = (k) => (k === "song" ? "Song of the Day" : k === "lore" ? "Lore" : `${KINDS[k]}s`);
+const TOOLS = { board: ["notice", "order", "announcement", "skin"], projects: ["project"], lore: ["lore"], songs: ["song"] };
+const label = (k) => (k === "skin" ? "Skin" : k === "song" ? "Song of the Day" : k === "lore" ? "Lore" : `${KINDS[k]}s`);
 
 async function start() {
   if (tab && !TOOLS[tab]) return; // only the Notices, Projects, Lore and Song of the Day pages have tools
@@ -36,7 +38,7 @@ async function start() {
   const bar = document.getElementById(BAR_ID);
   if (!bar) return;
   style();
-  bar.onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) open(b.dataset.k); if (e.target.closest("[data-reload]")) location.reload(); };
+  bar.onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) (b.dataset.k === "skin" ? openSkin : open)(b.dataset.k); if (e.target.closest("[data-reload]")) location.reload(); };
   draw();
   addEventListener("hashchange", draw);
   addEventListener("storage", (e) => { if (e.key === "pw-session") draw(); }); // signed in or out in another tab
@@ -104,6 +106,39 @@ function dialog() {
 async function load(force = false) {
   if (data && !force) return data;
   return (data = await pw.ask("council.site"));
+}
+
+// The site's skin: which one is on, and a choice of the others. The three factions colour the board; the rest dress
+// every section. Asked fresh each time, as someone may have changed it in Discord.
+async function openSkin() {
+  const d = dialog(), close = `<button type="button" class="cp-btn" data-close>Close</button>`;
+  const show = (html) => { d.innerHTML = html; const b = d.querySelector("[data-close]"); if (b) b.onclick = () => d.close(); };
+  show(`<p class="cp-note">Opening…</p>`);
+  if (!d.open) d.showModal();
+  let all;
+  try { all = await load(true); } catch (e) { return show(`<p class="cp-msg bad">${esc(e.message)}</p><div class="cp-row">${close}</div>`); }
+  if (!all.skins) // Core Systems hasn't learned this one yet
+    return show(`<p class="cp-msg bad">Core Systems needs an update before the skin can be changed from here. Use /site in Discord for now.</p><div class="cp-row">${close}</div>`);
+  const name = (s) => SKIN_NAMES[s] ?? s;
+  const about = (s) => (s === "none" ? "The site's usual green" : all.fronts?.includes(s) ? "Colours the board" : "Dresses the whole site");
+  show(`<h2>Skin</h2>
+    <p class="cp-note">How the site looks, for everyone. On now: <b id="cp-skin-now">${esc(name(all.skin))}</b>. While an active order has board colours of its own, the board shows those.</p>
+    <div class="cp-list">${all.skins.map((s) => `<div class="cp-item"><div><b>${esc(name(s))}</b><small>${about(s)}</small></div>${s === all.skin ? `<span class="cp-dc">On now</span>` : `<button type="button" class="cp-btn" data-skin="${esc(s)}" aria-label="Use ${esc(name(s))}">Use</button>`}</div>`).join("")}</div>
+    <p class="cp-msg" id="cp-msg" aria-live="polite"></p><div class="cp-row">${close}</div>`);
+  const say = (t, ok) => { const m = d.querySelector("#cp-msg"); m.textContent = t; m.className = `cp-msg ${ok ? "ok" : "bad"}`; };
+  const buttons = [...d.querySelectorAll("[data-skin]")];
+  for (const b of buttons) b.onclick = async () => {
+    const skin = b.dataset.skin;
+    for (const x of buttons) x.disabled = true;
+    say("Sending…", true);
+    try {
+      await pw.ask("council.site.skin", { skin });
+      watch({ skin, t0: Date.now(), what: `Skin: ${name(skin)}` });
+      await openSkin();
+      d.querySelector("#cp-msg").textContent = "Saved. The site changes in a minute or two.";
+      d.querySelector("#cp-msg").classList.add("ok");
+    } catch (e) { for (const x of buttons) x.disabled = false; say(e.message, false); }
+  };
 }
 
 // the dialog for one kind: what's up now (edit / take down), and the form for a new one or the one being edited
@@ -259,13 +294,19 @@ function showLive() {
   el.innerHTML = esc(live.text) + (live.ok ? `<button type="button" data-reload>Reload to see it</button>` : "");
 }
 let watching = 0;
-async function watch({ id = null, song = null, present, t0, what }) {
+async function watch({ id = null, song = null, skin = null, present, t0, what }) {
   const mine = ++watching, until = Date.now() + 8 * 60000;
   live = { text: `${what}. Checking the board…`, ok: false }; showLive();
   const waits = [1500, 3000, 5000, 10000, 15000, 20000, 30000];
   for (let k = 0; Date.now() < until && mine === watching; k++) {
     await new Promise((r) => setTimeout(r, waits[k] ?? 30000));
     try {
+      if (skin != null) { // a skin is live once the site's job has saved and published it
+        const res = await fetch(new URL("data/skin.json", location.href), { cache: "no-store" });
+        if (!res.ok || ((await res.json()).skin ?? "none") !== skin) continue;
+        if (mine === watching) { live = { text: `${what} is live ✓`, ok: true }; showLive(); }
+        return;
+      }
       let issues = null;
       const api = await fetch(`https://api.github.com/repos/RemnantActual/RemnantDivision/issues?state=open&creator=RemnantActual&per_page=100`, { cache: "no-store" }).catch(() => null);
       if (api?.ok) issues = (await api.json()).map((i) => ({ number: i.number, title: i.title, body: i.body ?? "" }));

@@ -652,8 +652,11 @@ const LORE = /^\s*lore\s*:\s*/i; // "Lore: Title" goes on the Lore tab
 // Hidden lines in the post set its status and, if it has one, its deadline.
 const JOB = /^\s*(project|order)\s*:\s*/i;
 // "Front: Terminids" (or Automatons, Illuminate) gives the whole board that faction's colours while it's open.
+// "Front: Christmas" is a skin for the whole site instead: hub/hub.js puts it on, and the board keeps its own colours.
+// Only the newest Front post counts, so an older faction doesn't show through it.
 // An active order with <!-- front: NAME --> does the same while it lasts, and wins over a Front post.
 // ?front=NAME in the address previews one (?front=none turns it off) without changing anything for anyone else.
+// ?skin=NAME does the same for the standing one, so an order's colours still win.
 const FRONT = /^\s*front\s*(?::|$)\s*/i;
 const FACTIONS = ["terminids", "automatons", "illuminate"];
 const STATUS = { active: "Active", planned: "Planned", paused: "On hold", done: "Done" };
@@ -707,9 +710,9 @@ async function load() {
     .flatMap((i) => i.body.match(/^\[.*\]$/gm) ?? [])
     .map((line) => JSON.parse(line))
     .sort((a, b) => b[0].localeCompare(a[0])); // stable, so same-day order is kept
-  const all = issues.filter((i) => !SONGS.test(i.title)).map((i) => ({ id: i.number, title: i.title, html: i.body_html || "", color: i.body?.match(/^<!-- color: (purple|blue|green|gold|orange|red|grey) -->/)?.[1], look: i.body?.match(/<!-- look: (signal|horizon|candle|terminal|breach|halo|directive|token|glyph) -->/)?.[1], at: i.body?.match(/<!-- date: (\d{4}-\d\d-\d\d) -->/)?.[1].concat("T12:00") ?? i.created_at, status: i.body?.match(/<!-- status: (active|planned|paused|done) -->/)?.[1] ?? "active", due: i.body?.match(/<!-- due: (\d{4}-\d\d-\d\d(?:T\d\d:\d\dZ)?) -->/)?.[1], front: i.body?.match(/<!-- front: (terminids|automatons|illuminate) -->/)?.[1] }))
+  const all = issues.filter((i) => !SONGS.test(i.title)).map((i) => ({ id: i.number, title: i.title, html: i.body_html || "", color: i.body?.match(/^<!-- color: (purple|blue|green|gold|orange|red|grey) -->/)?.[1], look: i.body?.match(/<!-- look: (signal|horizon|candle|terminal|breach|halo|directive|token|glyph) -->/)?.[1], at: i.body?.match(/<!-- date: (\d{4}-\d\d-\d\d) -->/)?.[1].concat("T12:00") ?? i.created_at, status: i.body?.match(/<!-- status: (active|planned|paused|done) -->/)?.[1] ?? "active", due: i.body?.match(/<!-- due: (\d{4}-\d\d-\d\d(?:T\d\d:\d\dZ)?) -->/)?.[1], front: i.body?.match(/<!-- front: ([a-z0-9-]+) -->/)?.[1] }))
     .sort((a, b) => new Date(b.at) - new Date(a.at));
-  const fronts = all.filter((p) => FRONT.test(p.title)).map((p) => p.front ?? p.title.toLowerCase().match(/terminids|automatons|illuminate/)?.[0]).filter(Boolean);
+  const fronts = all.filter((p) => FRONT.test(p.title)).map((p) => p.front ?? FACTIONS.find((f) => p.title.toLowerCase().includes(f)) ?? "none"); // newest first; not always a faction
   return { fronts, posts: all.filter((p) => !LORE.test(p.title) && !JOB.test(p.title) && !FRONT.test(p.title)), jobs: all.filter((p) => JOB.test(p.title)), lore: all.filter((p) => LORE.test(p.title)).reverse(), songs };
 }
 
@@ -1008,7 +1011,8 @@ let standingFronts = [];
 function pickFront(orders) {
   const asked = new URLSearchParams(location.search).get("front")?.toLowerCase();
   if (asked) return FACTIONS.includes(asked) ? asked : null;
-  return orders.find((p) => p.front)?.front ?? standingFronts[0] ?? null;
+  const standing = new URLSearchParams(location.search).get("skin")?.toLowerCase() || standingFronts[0];
+  return orders.find((p) => FACTIONS.includes(p.front))?.front ?? (FACTIONS.includes(standing) ? standing : null);
 }
 function applyFront(f) {
   if (f) document.documentElement.dataset.front = f;
@@ -1111,7 +1115,7 @@ const recheck = (gap) => {
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - last >= 60000) update(); recheck(20000); });
 setInterval(() => recheck(85000), 90000);
 </script>
-<script type="module" src="council-post.js?v=6"></script>
+<script type="module" src="council-post.js?v=7"></script>
 <script src="../hub/hub.js" data-section="board"></script>
 </body>
 </html>
