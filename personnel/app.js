@@ -6,7 +6,7 @@ import config from "./config.js";
 import { scheduleViews } from "./schedule.js";
 import { warViews } from "./war.js";
 import { chatViews } from "./messages.js";
-import { councilViews, viewingAs } from "./council.js?v=2";
+import { councilViews, viewingAs } from "./council.js?v=3";
 import { mailbox, MailboxError } from "./mailbox.js";
 
 const SESSION = "pw-session", FORM = "pw-form", STATE = "pw-oauth-state";
@@ -137,7 +137,7 @@ const pagesOn = (view) => ({
   council: councilViews({ ask, esc, say, view, loading: loadingOn(view), failed: failedOn(view), form: () => form(), fieldsOf: (s) => fieldsOf(s),
   control: (...x) => control(...x), valuesOf: (...x) => valuesOf(...x), liveCounts: (x) => liveCounts(x), sendPatch: (...x) => sendPatch(...x),
   isAgreement: (s) => isAgreement(s), cleanLabel: (l) => cleanLabel(l), render: () => render(),
-  groupPanel: (p) => groupPanel(p), groupSwitches: (...x) => groupSwitches(...x) }),
+  people: async () => peopleCache ?? (await ask("roster")).people, changed: () => { peopleCache = null; }, groupPanel: (p) => groupPanel(p), groupSwitches: (...x) => groupSwitches(...x) }),
   sched: scheduleViews({ ask, esc, say, view, loading: loadingOn(view), failed: failedOn(view), session: () => session() }),
   warTab: warViews({ ask, esc, view, loading: loadingOn(view), failed: failedOn(view), avatar: (p) => avatar(p), canOpen: () => true }),
   chat: chatViews({ ask, tell: (req, webhook) => mb.tell({ ...req, pass: session()?.pass }, webhook), esc, view, loading: loadingOn(view), failed: failedOn(view), session: () => session(), api: config.api, unread: setUnread })
@@ -258,9 +258,22 @@ async function rosterView() {
   const people = r.people;
   if (!viewingAs() && session()?.me.tier === "council") gotPeople(people); // the View as list is the same one
   view.innerHTML = `<h2>Roster <span class="note small">${people.length}</span></h2>
+    ${r.canAdd ? `<details class="panel newfile"><summary>+ New file for someone not on Discord</summary><form novalidate>
+      <label class="f"><span>Their name</span><input type="text" name="name" maxlength="80" autocomplete="off"></label>
+      <label class="tick"><input type="checkbox" name="hidden" checked> Hide it: only the Council sees it</label>
+      <div class="row"><button class="btn main" type="submit">Make the file</button></div></form></details>` : ""}
     <input type="search" class="filter" placeholder="Find a name, callsign or operative" aria-label="Filter the roster">
     <div id="groups"></div>`;
   const groups = view.querySelector("#groups");
+  const add = view.querySelector(".newfile form");
+  if (add) add.onsubmit = async (e) => {
+    e.preventDefault();
+    const name = add.elements.name.value.trim(), btn = add.querySelector("[type=submit]");
+    if (!name) return say(add, "Give them a name.", false);
+    btn.disabled = true;
+    try { const x = await ask("council.guest.add", { name, hidden: add.elements.hidden.checked }); peopleCache = null; location.hash = `#edit/${x.id}`; }
+    catch (err) { btn.disabled = false; say(add, err.message, false); }
+  };
   const draw = (q) => {
     const want = q.trim().toLowerCase();
     const shown = people.filter((p) => !want || [p.name, p.callName, p.callsign, p.operative].some((x) => String(x ?? "").toLowerCase().includes(want)));
@@ -297,7 +310,7 @@ async function fileView(id) {
   view.innerHTML = `${mine ? `<div id="todo"></div>` : ""}<div class="panel">
     <div class="file-head">${avatar(p)}<div><h2>${esc(p.callsign || p.callName || p.name)}</h2><div class="row">${tierTag(p)}<span class="fams" id="fams">${groupTags(p)}</span>${r.rules?.sealed ? `<span class="tier sealed">Sealed</span>` : ""}${r.rules?.hidden ? `<span class="tier sealed">Hidden</span>` : ""}<span class="note small">${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span></div></div></div>
     ${council ? groupPanel(p) : ""}
-    ${r.submittedAt ? `<p class="note small">Intake on file since ${esc(when)}${r.source === "google_form" ? " (copied from the Google Form)" : ""}.</p>` : `<p class="note">No intake on file${id === me.id ? (viewingAs() ? " yet." : me.intake === "none" ? ` yet. <a href="#intake">Start it</a>.` : ` yet: yours is started but not handed in. <a href="#intake">Finish it</a>.`) : "."}</p>`}
+    ${p.guest ? `<p class="note small">Not on Discord yet. The Council made this file.</p>` : r.submittedAt ? `<p class="note small">Intake on file since ${esc(when)}${r.source === "google_form" ? " (copied from the Google Form)" : ""}.</p>` : `<p class="note">No intake on file${id === me.id ? (viewingAs() ? " yet." : me.intake === "none" ? ` yet. <a href="#intake">Start it</a>.` : ` yet: yours is started but not handed in. <a href="#intake">Finish it</a>.`) : "."}</p>`}
     ${sections}${sign}${agreements}
     ${r.sealed ? `<p class="note small">🔒 This file is sealed to the Council.</p>` : ""}
     ${r.hidden && !r.sealed ? `<p class="note small">🔒 ${r.hidden} more line${r.hidden === 1 ? " is" : "s are"} sealed to higher tiers.</p>` : ""}
@@ -310,9 +323,9 @@ async function fileView(id) {
   if (council && p.groups) groupSwitches(view.querySelector("#famset"), view.querySelector("#fams"), id);
   if (council) extraFields(view.querySelector("#extra"), id, r.rules?.extra ?? []);
   // when they're free, for those who can see the schedule; quietly left out otherwise
-  if (me.canRoster) sched.strip(id).then((html) => { const s = view.querySelector("#strip"); if (s) s.innerHTML = html; }).catch(() => {});
+  if (me.canRoster && !p.guest) sched.strip(id).then((html) => { const s = view.querySelector("#strip"); if (s) s.innerHTML = html; }).catch(() => {});
   // their part in the war, if they've played
-  if (me.canRoster) warTab.fileLine(id).then((html) => { const s = view.querySelector("#warline"); if (s) s.innerHTML = html; }).catch(() => {});
+  if (me.canRoster && !p.guest) warTab.fileLine(id).then((html) => { const s = view.querySelector("#warline"); if (s) s.innerHTML = html; }).catch(() => {});
 }
 
 // The Council's switches for them, at the top of a file and of its edit screen (council.js).

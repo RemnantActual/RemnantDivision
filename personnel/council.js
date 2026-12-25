@@ -12,7 +12,7 @@ const TIER_CHOICES = [["cognizants", "Cognizants"], ["trustedFew", "Trusted Few"
 const tierName = (t) => TIER_CHOICES.find(([k]) => k === t)?.[1] ?? "Council only";
 
 export function councilViews(h) {
-  const { ask, esc, say, view, loading, failed, form, fieldsOf, control, valuesOf, liveCounts, sendPatch, isAgreement, cleanLabel, render, groupPanel, groupSwitches } = h;
+  const { ask, esc, say, view, loading, failed, form, fieldsOf, control, valuesOf, liveCounts, sendPatch, isAgreement, cleanLabel, render, groupPanel, groupSwitches, people, changed } = h;
 
   const go = (hash) => (location.hash === hash ? render() : (location.hash = hash)); // the hashchange draws it
 
@@ -24,7 +24,7 @@ export function councilViews(h) {
     bar.innerHTML = `<label>View as <select id="as">
         <option value="">Myself (Council)</option>
         <optgroup label="A tier">${[["cognizants", "Cognizants"], ["trustedFew", "Trusted Few"], ["randoms", "Randoms/Vetting"]].map(([t, l]) => `<option value="tier:${t}">${l}</option>`).join("")}</optgroup>
-        <optgroup label="A member">${(people ?? []).map((p) => `<option value="id:${esc(p.id)}">${esc(p.name)}</option>`).join("")}</optgroup>
+        <optgroup label="A member">${(people ?? []).filter((p) => !p.guest).map((p) => `<option value="id:${esc(p.id)}">${esc(p.name)}</option>`).join("")}</optgroup>
       </select></label>
       ${v ? `<span class="as-on">Viewing as <b>${esc(v.me.viewingAs.name)}</b> · read only</span><button class="btn" type="button" id="asoff">Back to myself</button>` : ""}`;
     const sel = bar.querySelector("#as");
@@ -80,8 +80,9 @@ export function councilViews(h) {
     const p = r.person;
     const edited = new Set(r.councilEdited);
     // only questions they answered: an empty one has nothing to change or hide, so it isn't shown
-    const has = (fd) => String(r.answers?.[fd.id] ?? "").trim() !== "";
-    const answerSteps = f.steps.filter((s) => s.fields.length && !isAgreement(s))
+    const has = (fd) => p.guest || String(r.answers?.[fd.id] ?? "").trim() !== "";
+    // (someone not on Discord can't fill in their own, so the Council gets all of them, less the signature)
+    const answerSteps = f.steps.filter((s) => s.fields.length && !isAgreement(s) && !(p.guest && s.id === "sign"))
       .map((s) => ({ ...s, fields: s.fields.filter(has) })).filter((s) => s.fields.length);
     const all = f.steps.filter((s) => s.fields.length).flatMap((s) => s.fields);
     const rules = { sealed: false, hidden: false, fields: {}, ...r.rules };
@@ -91,7 +92,7 @@ export function councilViews(h) {
     const see = (fd) => '<label class="seewho"><span>Who can see</span><select name="see:' + esc(fd.id) + '" aria-label="Who can see ' + esc(cleanLabel(fd.label)) + '">' +
       '<option value="">Site-wide (' + esc(tierName(r.tiers[fd.id])) + ")</option>" +
       TIER_CHOICES.map(([t, l]) => '<option value="' + t + '"' + (rules.fields[fd.id] === t ? " selected" : "") + ">" + l + "</option>").join("") + "</select></label>";
-    const row = (fd) => '<div class="frow">' + control({ ...fd, required: false, label: fd.label + (edited.has(fd.id) ? " · changed by the Council" : "") }, r.answers[fd.id]) + see(fd) + "</div>";
+    const row = (fd) => '<div class="frow">' + control({ ...fd, required: false, label: fd.label + (edited.has(fd.id) && !p.guest ? " · changed by the Council" : "") }, r.answers[fd.id]) + see(fd) + "</div>";
     const xrow = (x, i) => '<div class="xrow" data-i="' + i + '">' +
       '<input class="xl" type="text" maxlength="60" placeholder="Field name, e.g. Alias" value="' + esc(x.label) + '" aria-label="Field name">' +
       '<select class="xt" aria-label="Kind">' + XTYPES.map(([v, l]) => '<option value="' + v + '"' + (v === x.type ? " selected" : "") + ">" + l + "</option>").join("") + "</select>" +
@@ -101,19 +102,21 @@ export function councilViews(h) {
 
     view.innerHTML = '<div class="panel">' +
       '<div class="row" style="justify-content:space-between"><h2 style="margin:0">Edit ' + esc(p.callsign || p.callName || p.name) + "'s file</h2><a class=\"btn\" href=\"#file/" + esc(id) + '">Back to the file</a></div>' +
-      '<p class="note small">' + esc(p.name) + " · " + esc(p.tierLabel) + ". Each answer has who can see it beside it. Their signed intake is kept underneath, and CCN's copy isn't changed. If they later change a field themselves, theirs shows.</p>" + groupPanel(p) + "</div>" +
+      (p.guest ? '<p class="note small">Not on Discord yet. Each answer has who can see it beside it. While the file is hidden, only the Council sees any of it.</p>' + groupPanel(p) + guestTools(p) + "</div>" :
+      '<p class="note small">' + esc(p.name) + " · " + esc(p.tierLabel) + ". Each answer has who can see it beside it. Their signed intake is kept underneath, and CCN's copy isn't changed. If they later change a field themselves, theirs shows.</p>" + groupPanel(p) + "</div>") +
       '<form class="panel editfile" id="edit" novalidate style="margin-top:16px">' +
       "<h2>The whole file</h2>" +
       '<label class="tick"><input type="checkbox" name="sealed"' + (rules.sealed ? " checked" : "") + "> Seal the file: below the Council, only their name and tier show</label>" +
       '<label class="tick"><input type="checkbox" name="hidden"' + (rules.hidden ? " checked" : "") + "> Hide them: off the roster and the schedule, and their file doesn't open below the Council</label>" +
       (answerSteps.length ? answerSteps.map((s) => "<h3>" + esc(s.label) + "</h3>" + s.fields.map(row).join("")).join("") : '<p class="note small">' + (r.onFile ? "No answers on file." : "No intake on file, so no answers yet.") + "</p>") +
-      (r.onFile ? '<h3>Agreements</h3><div class="checks agreechecks">' + r.agreements.map((a) => '<label><input type="checkbox" name="agree" value="' + esc(a.step) + '"' + (a.signed ? " checked" : "") + "> " + esc(a.label) + "</label>").join("") + "</div>" : "") +
+      (r.agreements.length && r.onFile ? '<h3>Agreements</h3><div class="checks agreechecks">' + r.agreements.map((a) => '<label><input type="checkbox" name="agree" value="' + esc(a.step) + '"' + (a.signed ? " checked" : "") + "> " + esc(a.label) + "</label>").join("") + "</div>" : "") +
       '<h3>Council fields <span class="note small">your own, on this file: aliases, socials, last seen, anything</span></h3><div class="xrows" id="xrows"></div>' +
       '<div class="row xquick" id="xquick"></div>' +
       '<div class="row"><button type="button" class="btn sm" id="xadd">+ Add field</button></div>' +
       '<div class="row savebar"><button class="btn main" type="submit">Save</button><span class="note small" id="dirty"></span></div></form>';
 
     const ed = view.querySelector("#edit");
+    if (p.guest) wireGuest(view.querySelector("#guest"), p);
     if (p.groups) groupSwitches(view.querySelector("#famset"), null, id); // saves by itself, apart from the form
     const xbox = ed.querySelector("#xrows");
     const readX = () => { for (const el of xbox.querySelectorAll(".xrow")) { const x = extra[+el.dataset.i]; x.label = el.querySelector(".xl").value; x.type = el.querySelector(".xt").value; x.value = el.querySelector(".xv").value; } };
@@ -186,6 +189,33 @@ export function councilViews(h) {
       } catch (err) { say(ed, (done.length ? "Saved " + done.join(", ") + ", then: " : "") + err.message, false); }
       btn.disabled = false;
     };
+  }
+
+  // ---------- someone who isn't on Discord yet ----------
+  // Their name, moving the file to them once they join, and deleting it. Each has its own button, apart from the form.
+  const guestTools = (p) => '<div id="guest"><h3>Name</h3><div class="row"><input type="text" id="gname" maxlength="80" aria-label="Name" value="' + esc(p.name) + '"><button type="button" class="btn sm" id="grename">Rename</button></div>' +
+    '<h3>They\'ve joined Discord</h3><p class="note small">Moves this file to their account. The answers here become Council fields on it, which only the Council sees; they fill in their own intake.</p>' +
+    '<div class="row"><select id="gto" aria-label="Member"><option value="">Pick a member</option></select><button type="button" class="btn sm" id="glink">Move the file to them</button><button type="button" class="btn sm" id="gdrop">Delete this file</button></div></div>';
+  function wireGuest(box, p) {
+    const $ = (s) => box.querySelector(s), to = $("#gto");
+    people().then((all) => { to.insertAdjacentHTML("beforeend", all.filter((x) => !x.guest).map((x) => '<option value="' + esc(x.id) + '">' + esc(x.name) + "</option>").join("")); }).catch(() => {});
+    const run = (btn, job) => async () => { btn.disabled = true; try { await job(); } catch (err) { say(box, err.message, false); } btn.disabled = false; };
+    $("#grename").onclick = run($("#grename"), async () => {
+      const r = await ask("council.guest.rename", { id: p.id, name: $("#gname").value });
+      p.name = $("#gname").value = r.name; changed();
+      say(box, "Renamed.", true);
+    });
+    $("#glink").onclick = run($("#glink"), async () => {
+      if (!to.value) return say(box, "Pick who they are first.", false);
+      if (!confirm("Move this file to " + to.selectedOptions[0].textContent + "? The separate file goes away.")) return;
+      const r = await ask("council.guest.link", { id: p.id, to: to.value });
+      changed(); go("#file/" + r.id);
+    });
+    $("#gdrop").onclick = run($("#gdrop"), async () => {
+      if (!confirm("Delete " + p.name + "'s file? This can't be undone.")) return;
+      await ask("council.guest.remove", { id: p.id });
+      changed(); go("#roster");
+    });
   }
 
   return { drawBar, fieldsView, editView };

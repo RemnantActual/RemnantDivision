@@ -341,3 +341,10 @@ button.link { background: none; border: 0; padding: 0; color: var(--green); text
 .fam { padding: 3px 6px; font: 11px/1 var(--mono); letter-spacing: .06em; border: 1px solid currentColor; white-space: nowrap; }
 .fam.steam { color: #7fc8ff; } .fam.youtube { color: #ff8a80; }
 .famset label.tick { width: fit-content; cursor: pointer; }
+
+/* files for people not on Discord yet: making one on the roster, and the tools on its edit screen */
+.newfile { margin: 0 0 18px; }
+.newfile summary { cursor: pointer; font: 14px/1.4 var(--mono); color: var(--amber); }
+.newfile form { margin-top: 16px; }
+#guest input[type=text], #guest select { width: auto; flex: 1 1 200px; max-width: 340px; }
+#guest .btn { white-space: nowrap; }
