@@ -98,7 +98,10 @@ export function councilViews(h) {
       '<select class="xt" aria-label="Kind">' + XTYPES.map(([v, l]) => '<option value="' + v + '"' + (v === x.type ? " selected" : "") + ">" + l + "</option>").join("") + "</select>" +
       (x.type === "multiline" ? '<textarea class="xv" maxlength="4000" aria-label="Value">' + esc(x.value) + "</textarea>"
         : '<input class="xv" type="' + (x.type === "date" ? "date" : x.type === "number" ? "number" : x.type === "link" ? "url" : "text") + '" maxlength="500"' + (x.type === "link" ? ' placeholder="https://…" inputmode="url"' : "") + ' value="' + esc(x.value) + '" aria-label="Value">') +
-      '<span class="xbtns"><span class="seefixed">Council only</span><button type="button" class="btn sm" data-xrm aria-label="Remove">✕</button></span></div>';
+      '<span class="xbtns"><span class="seefixed">Council only</span>' +
+      '<button type="button" class="btn sm" data-mv="-1" aria-label="Move up" title="Move up"' + (i ? "" : " disabled") + ">↑</button>" +
+      '<button type="button" class="btn sm" data-mv="1" aria-label="Move down" title="Move down"' + (i < extra.length - 1 ? "" : " disabled") + ">↓</button>" +
+      '<button type="button" class="btn sm" data-xrm aria-label="Remove">✕</button></span></div>';
 
     view.innerHTML = '<div class="panel">' +
       '<div class="row" style="justify-content:space-between"><h2 style="margin:0">Edit ' + esc(p.callsign || p.callName || p.name) + "'s file</h2><a class=\"btn\" href=\"#file/" + esc(id) + '">Back to the file</a></div>' +
@@ -126,6 +129,13 @@ export function councilViews(h) {
         const i = +el.dataset.i;
         el.querySelector(".xt").onchange = () => { readX(); drawX(); };
         el.querySelector("[data-xrm]").onclick = () => { readX(); extra.splice(i, 1); drawX(); mark(); };
+        for (const b of el.querySelectorAll("[data-mv]")) b.onclick = () => {
+          const to = i + +b.dataset.mv;
+          readX(); [extra[i], extra[to]] = [extra[to], extra[i]]; drawX(); mark();
+          // stay on the field that moved, so it can be pressed again
+          const row = xbox.querySelector('.xrow[data-i="' + to + '"]');
+          (row.querySelector('[data-mv="' + b.dataset.mv + '"]:enabled') ?? row.querySelector("[data-mv]:enabled"))?.focus();
+        };
       }
     };
     // one click for the usual ones; a button goes once the file has that field

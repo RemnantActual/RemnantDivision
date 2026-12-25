@@ -6,7 +6,7 @@ import config from "./config.js";
 import { scheduleViews } from "./schedule.js";
 import { warViews } from "./war.js";
 import { chatViews } from "./messages.js";
-import { councilViews, viewingAs } from "./council.js?v=3";
+import { councilViews, viewingAs } from "./council.js?v=4";
 import { mailbox, MailboxError } from "./mailbox.js";
 
 const SESSION = "pw-session", FORM = "pw-form", STATE = "pw-oauth-state";

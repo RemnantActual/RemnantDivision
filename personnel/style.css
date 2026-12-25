@@ -89,7 +89,7 @@ dl.fields dd.locked { color: var(--amber); font: 13px/1.6 var(--mono); }
 label.f { display: block; margin: 0 0 16px; }
 label.f > span { display: block; margin-bottom: 6px; font: 12px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 label.f > span em { font-style: normal; color: var(--amber); }
-input[type=text], input[type=search], textarea, select { width: 100%; padding: 10px 12px; color: var(--text); background: var(--panel); border: 1px solid var(--rule-hi); font: 16px/1.4 system-ui, sans-serif; border-radius: 0; }
+input[type=text], input[type=search], input.xv, textarea, select { width: 100%; padding: 10px 12px; color: var(--text); background: var(--panel); border: 1px solid var(--rule-hi); font: 16px/1.4 system-ui, sans-serif; border-radius: 0; }
 textarea { min-height: 110px; resize: vertical; }
 input:focus, textarea:focus, select:focus { outline: none; border-color: var(--green); }
 .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; }
