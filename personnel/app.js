@@ -244,7 +244,8 @@ function signedOutView() {
   if (mb && light === "wait") ping();
 }
 
-// The shared family groups someone is in, as the Council set them. (No list at all: Core Systems doesn't have them yet.)
+// The shared family groups someone is in, as the Council set them. Core Systems only
+// sends the ones you may see: the Council sees all, others only a group they share. (No list at all: Core Systems doesn't have them yet.)
 const GROUPS = { steam: "Steam Family", youtube: "YouTube Family" };
 const groupTags = (p) => (p.groups ?? []).filter((g) => GROUPS[g]).map((g) => `<span class="fam ${g}">${GROUPS[g]}</span>`).join("");
 
@@ -298,7 +299,7 @@ async function fileView(id) {
     ${sections}${sign}${agreements}
     ${r.sealed ? `<p class="note small">🔒 This file is sealed to the Council.</p>` : ""}
     ${r.hidden && !r.sealed ? `<p class="note small">🔒 ${r.hidden} more line${r.hidden === 1 ? " is" : "s are"} sealed to higher tiers.</p>` : ""}
-    ${council && p.groups ? `<h3>Family groups <span class="note small">only the Council can change these</span></h3><div class="famset" id="famset">${Object.entries(GROUPS).map(([g, name]) => `
+    ${council && p.groups ? `<h3>Family groups <span class="note small">set by the Council; each shows only to the Council and others in that family</span></h3><div class="famset" id="famset">${Object.entries(GROUPS).map(([g, name]) => `
       <label class="tick"><input type="checkbox" role="switch" value="${g}"${p.groups.includes(g) ? " checked" : ""}> In the ${name}</label>`).join("")}</div>` : ""}
     ${council ? `<div id="extra" class="extra"></div>` : ""}
     <div id="strip"></div>
