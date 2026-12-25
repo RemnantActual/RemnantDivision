@@ -6,7 +6,7 @@ import config from "./config.js";
 import { scheduleViews } from "./schedule.js";
 import { warViews } from "./war.js";
 import { chatViews } from "./messages.js";
-import { councilViews, viewingAs } from "./council.js";
+import { councilViews, viewingAs } from "./council.js?v=2";
 import { mailbox, MailboxError } from "./mailbox.js";
 
 const SESSION = "pw-session", FORM = "pw-form", STATE = "pw-oauth-state";
@@ -136,7 +136,8 @@ const failedOn = (view) => (e) => { view.innerHTML = `<div class="panel"><p>${es
 const pagesOn = (view) => ({
   council: councilViews({ ask, esc, say, view, loading: loadingOn(view), failed: failedOn(view), form: () => form(), fieldsOf: (s) => fieldsOf(s),
   control: (...x) => control(...x), valuesOf: (...x) => valuesOf(...x), liveCounts: (x) => liveCounts(x), sendPatch: (...x) => sendPatch(...x),
-  isAgreement: (s) => isAgreement(s), cleanLabel: (l) => cleanLabel(l), render: () => render() }),
+  isAgreement: (s) => isAgreement(s), cleanLabel: (l) => cleanLabel(l), render: () => render(),
+  groupPanel: (p) => groupPanel(p), groupSwitches: (...x) => groupSwitches(...x) }),
   sched: scheduleViews({ ask, esc, say, view, loading: loadingOn(view), failed: failedOn(view), session: () => session() }),
   warTab: warViews({ ask, esc, view, loading: loadingOn(view), failed: failedOn(view), avatar: (p) => avatar(p), canOpen: () => true }),
   chat: chatViews({ ask, tell: (req, webhook) => mb.tell({ ...req, pass: session()?.pass }, webhook), esc, view, loading: loadingOn(view), failed: failedOn(view), session: () => session(), api: config.api, unread: setUnread })
@@ -295,12 +296,11 @@ async function fileView(id) {
   const when = r.submittedAt ? new Date(r.submittedAt.replace(" ", "T") + "Z").toLocaleDateString() : null;
   view.innerHTML = `${mine ? `<div id="todo"></div>` : ""}<div class="panel">
     <div class="file-head">${avatar(p)}<div><h2>${esc(p.callsign || p.callName || p.name)}</h2><div class="row">${tierTag(p)}<span class="fams" id="fams">${groupTags(p)}</span>${r.rules?.sealed ? `<span class="tier sealed">Sealed</span>` : ""}${r.rules?.hidden ? `<span class="tier sealed">Hidden</span>` : ""}<span class="note small">${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span></div></div></div>
+    ${council ? groupPanel(p) : ""}
     ${r.submittedAt ? `<p class="note small">Intake on file since ${esc(when)}${r.source === "google_form" ? " (copied from the Google Form)" : ""}.</p>` : `<p class="note">No intake on file${id === me.id ? (viewingAs() ? " yet." : me.intake === "none" ? ` yet. <a href="#intake">Start it</a>.` : ` yet: yours is started but not handed in. <a href="#intake">Finish it</a>.`) : "."}</p>`}
     ${sections}${sign}${agreements}
     ${r.sealed ? `<p class="note small">🔒 This file is sealed to the Council.</p>` : ""}
     ${r.hidden && !r.sealed ? `<p class="note small">🔒 ${r.hidden} more line${r.hidden === 1 ? " is" : "s are"} sealed to higher tiers.</p>` : ""}
-    ${council && p.groups ? `<h3>Family groups <span class="note small">set by the Council; each shows only to the Council and others in that family</span></h3><div class="famset" id="famset">${Object.entries(GROUPS).map(([g, name]) => `
-      <label class="tick"><input type="checkbox" role="switch" value="${g}"${p.groups.includes(g) ? " checked" : ""}> In the ${name}</label>`).join("")}</div>` : ""}
     ${council ? `<div id="extra" class="extra"></div>` : ""}
     <div id="strip"></div>
     <div id="warline"></div>
@@ -315,6 +315,9 @@ async function fileView(id) {
   if (me.canRoster) warTab.fileLine(id).then((html) => { const s = view.querySelector("#warline"); if (s) s.innerHTML = html; }).catch(() => {});
 }
 
+// The Council's switches for them, at the top of a file and of its edit screen (council.js).
+const groupPanel = (p) => (p.groups ? `<h3>Family groups <span class="note small">seen by the Council and that family</span></h3><div class="famset" id="famset">${Object.entries(GROUPS).map(([g, name]) => `
+      <label class="tick"><input type="checkbox" role="switch" value="${g}"${p.groups.includes(g) ? " checked" : ""}> In the ${name}</label>`).join("")}</div>` : "");
 // Each switch saves by itself, right away. If it doesn't save, it goes back.
 function groupSwitches(box, tags, id) {
   box.onchange = async (e) => {
@@ -322,7 +325,7 @@ function groupSwitches(box, tags, id) {
     sw.disabled = true;
     try {
       const r = await ask("council.groups.save", { id, group: sw.value, on });
-      tags.innerHTML = groupTags(r);
+      if (tags) tags.innerHTML = groupTags(r);
       say(box, `Saved: ${on ? "in" : "not in"} the ${GROUPS[sw.value]}.`, true);
     } catch (err) { sw.checked = !on; say(box, err.message, false); }
     sw.disabled = false;

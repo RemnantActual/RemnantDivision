@@ -12,7 +12,7 @@ const TIER_CHOICES = [["cognizants", "Cognizants"], ["trustedFew", "Trusted Few"
 const tierName = (t) => TIER_CHOICES.find(([k]) => k === t)?.[1] ?? "Council only";
 
 export function councilViews(h) {
-  const { ask, esc, say, view, loading, failed, form, fieldsOf, control, valuesOf, liveCounts, sendPatch, isAgreement, cleanLabel, render } = h;
+  const { ask, esc, say, view, loading, failed, form, fieldsOf, control, valuesOf, liveCounts, sendPatch, isAgreement, cleanLabel, render, groupPanel, groupSwitches } = h;
 
   const go = (hash) => (location.hash === hash ? render() : (location.hash = hash)); // the hashchange draws it
 
@@ -101,7 +101,7 @@ export function councilViews(h) {
 
     view.innerHTML = '<div class="panel">' +
       '<div class="row" style="justify-content:space-between"><h2 style="margin:0">Edit ' + esc(p.callsign || p.callName || p.name) + "'s file</h2><a class=\"btn\" href=\"#file/" + esc(id) + '">Back to the file</a></div>' +
-      '<p class="note small">' + esc(p.name) + " · " + esc(p.tierLabel) + ". Each answer has who can see it beside it. Their signed intake is kept underneath, and CCN's copy isn't changed. If they later change a field themselves, theirs shows.</p></div>" +
+      '<p class="note small">' + esc(p.name) + " · " + esc(p.tierLabel) + ". Each answer has who can see it beside it. Their signed intake is kept underneath, and CCN's copy isn't changed. If they later change a field themselves, theirs shows.</p>" + groupPanel(p) + "</div>" +
       '<form class="panel editfile" id="edit" novalidate style="margin-top:16px">' +
       "<h2>The whole file</h2>" +
       '<label class="tick"><input type="checkbox" name="sealed"' + (rules.sealed ? " checked" : "") + "> Seal the file: below the Council, only their name and tier show</label>" +
@@ -114,6 +114,7 @@ export function councilViews(h) {
       '<div class="row savebar"><button class="btn main" type="submit">Save</button><span class="note small" id="dirty"></span></div></form>';
 
     const ed = view.querySelector("#edit");
+    if (p.groups) groupSwitches(view.querySelector("#famset"), null, id); // saves by itself, apart from the form
     const xbox = ed.querySelector("#xrows");
     const readX = () => { for (const el of xbox.querySelectorAll(".xrow")) { const x = extra[+el.dataset.i]; x.label = el.querySelector(".xl").value; x.type = el.querySelector(".xt").value; x.value = el.querySelector(".xv").value; } };
     let drawX = () => {
