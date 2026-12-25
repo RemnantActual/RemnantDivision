@@ -5,7 +5,7 @@
 // Everyone else sees nothing of this. Changes reach the board within seconds: the bar checks GitHub and says
 // when it's live. Each form can show a preview, what was taken down lately can be put back, and anything not
 // on Discord yet can be sent there (Core Systems remembers what it sent). Notices also has the Skin: how the whole
-// site is dressed, for everyone (hub/hub.js).
+// site is dressed, for everyone, and Sections: which are online (both in hub/hub.js).
 const BAR_ID = "council-post";
 const DC_LAST = "cp-dc-channel"; // the channel Send to Discord used last, picked first next time
 const tab = document.documentElement.dataset.tab ?? "";
@@ -29,8 +29,8 @@ function openTab() {
   if (h === "" || h === "#" || /^#post-\d+$/.test(h)) return "board";
   return "other"; // war, Null Route: no tools there
 }
-const TOOLS = { board: ["notice", "order", "announcement", "skin"], projects: ["project"], lore: ["lore"], songs: ["song"] };
-const label = (k) => (k === "skin" ? "Skin" : k === "song" ? "Song of the Day" : k === "lore" ? "Lore" : `${KINDS[k]}s`);
+const TOOLS = { board: ["notice", "order", "announcement", "skin", "sections"], projects: ["project"], lore: ["lore"], songs: ["song"] };
+const label = (k) => (k === "skin" ? "Skin" : k === "sections" ? "Sections" : k === "song" ? "Song of the Day" : k === "lore" ? "Lore" : `${KINDS[k]}s`);
 
 async function start() {
   if (tab && !TOOLS[tab]) return; // only the Notices, Projects, Lore and Song of the Day pages have tools
@@ -38,7 +38,7 @@ async function start() {
   const bar = document.getElementById(BAR_ID);
   if (!bar) return;
   style();
-  bar.onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) (b.dataset.k === "skin" ? openSkin : open)(b.dataset.k); if (e.target.closest("[data-reload]")) location.reload(); };
+  bar.onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) ({ skin: () => openSite("skin"), sections: () => openSite("sections") }[b.dataset.k] ?? (() => open(b.dataset.k)))(); if (e.target.closest("[data-reload]")) location.reload(); };
   draw();
   addEventListener("hashchange", draw);
   addEventListener("storage", (e) => { if (e.key === "pw-session") draw(); }); // signed in or out in another tab
@@ -88,6 +88,7 @@ function style() {
 #cp-dlg .cp-prev .notice { padding: 0; } #cp-dlg .cp-prev .wrap { padding: 0; max-width: none; }
 #cp-dlg .cp-acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 #cp-dlg a.cp-btn { text-decoration: none; display: inline-block; }
+#cp-dlg small.cp-on { color: #4ef08a; } #cp-dlg small.cp-off { color: #ffb22e; } /* always green and amber, whatever the skin */
 #cp-dlg .cp-dc { color: var(--muted, #8e9b96); }
 #cp-dlg .cp-dcpick { padding: 8px 0 12px; border-bottom: 1px solid var(--rule, #1c2622); }
 #cp-dlg .cp-dcpick select { width: auto; flex: 1; min-width: 160px; }
@@ -108,35 +109,50 @@ async function load(force = false) {
   return (data = await pw.ask("council.site"));
 }
 
-// The site's skin: which one is on, and a choice of the others. The three factions colour the board; the rest dress
-// every section. Asked fresh each time, as someone may have changed it in Discord.
-async function openSkin() {
-  const d = dialog(), close = `<button type="button" class="cp-btn" data-close>Close</button>`;
+// The two switches for the whole site, one row each: its skin (the three factions colour the board; the rest dress
+// every section), and which sections are online. Asked fresh each time, as someone may have changed them in Discord.
+const SWITCHES = {
+  skin: {
+    what: "the skin", has: (all) => all.skins,
+    note: (all) => `How the site looks, for everyone. On now: <b>${esc(SKIN_NAMES[all.skin] ?? all.skin)}</b>. While an active order has board colours of its own, the board shows those.`,
+    rows: (all) => all.skins.map((s) => ({ id: s, name: SKIN_NAMES[s] ?? s, about: s === "none" ? "The site's usual green" : all.fronts?.includes(s) ? "Colours the board" : "Dresses the whole site", on: s === all.skin, button: s === all.skin ? null : "Use" })),
+    ask: (row) => ["council.site.skin", { skin: row.id }],
+    keep: (all, r) => { all.skin = r.skin; },
+    live: (row, r) => ({ file: "skin.json", is: (x) => (x.skin ?? "none") === r.skin, what: `Skin: ${row.name}` })
+  },
+  sections: {
+    what: "sections", has: (all) => all.sections,
+    note: () => "Take a section off the site for a while. Its page says it's offline, and the bar and home page mark it. Only the page closes: the war itself goes on, and the Council can still open it. Notices and Personnel always stay on.",
+    rows: (all) => all.sections.map((s) => ({ ...s, about: s.online ? "Online" : "Offline", on: s.online, button: s.online ? "Take offline" : "Put online" })),
+    ask: (row) => ["council.site.section", { id: row.id, online: !row.online }],
+    keep: (all, r) => { all.sections = r.sections; },
+    live: (row, r) => ({ file: "sections.json", is: (x) => (x.offline ?? []).includes(row.id) === row.online, what: `${row.name}: ${row.online ? "offline" : "online"}` })
+  }
+};
+async function openSite(kind, saved = false) {
+  const d = dialog(), sw = SWITCHES[kind], close = `<button type="button" class="cp-btn" data-close>Close</button>`;
   const show = (html) => { d.innerHTML = html; const b = d.querySelector("[data-close]"); if (b) b.onclick = () => d.close(); };
-  show(`<p class="cp-note">Opening…</p>`);
+  if (!saved) show(`<p class="cp-note">Opening…</p>`);
   if (!d.open) d.showModal();
   let all;
-  try { all = await load(true); } catch (e) { return show(`<p class="cp-msg bad">${esc(e.message)}</p><div class="cp-row">${close}</div>`); }
-  if (!all.skins) // Core Systems hasn't learned this one yet
-    return show(`<p class="cp-msg bad">Core Systems needs an update before the skin can be changed from here. Use /site in Discord for now.</p><div class="cp-row">${close}</div>`);
-  const name = (s) => SKIN_NAMES[s] ?? s;
-  const about = (s) => (s === "none" ? "The site's usual green" : all.fronts?.includes(s) ? "Colours the board" : "Dresses the whole site");
-  show(`<h2>Skin</h2>
-    <p class="cp-note">How the site looks, for everyone. On now: <b id="cp-skin-now">${esc(name(all.skin))}</b>. While an active order has board colours of its own, the board shows those.</p>
-    <div class="cp-list">${all.skins.map((s) => `<div class="cp-item"><div><b>${esc(name(s))}</b><small>${about(s)}</small></div>${s === all.skin ? `<span class="cp-dc">On now</span>` : `<button type="button" class="cp-btn" data-skin="${esc(s)}" aria-label="Use ${esc(name(s))}">Use</button>`}</div>`).join("")}</div>
-    <p class="cp-msg" id="cp-msg" aria-live="polite"></p><div class="cp-row">${close}</div>`);
+  try { all = await load(!saved); } catch (e) { return show(`<p class="cp-msg bad">${esc(e.message)}</p><div class="cp-row">${close}</div>`); }
+  if (!sw.has(all)) // Core Systems hasn't learned this one yet
+    return show(`<p class="cp-msg bad">Core Systems needs an update before ${sw.what} can be changed from here.${kind === "skin" ? " Use /site in Discord for now." : ""}</p><div class="cp-row">${close}</div>`);
+  const rows = sw.rows(all);
+  show(`<h2>${label(kind)}</h2><p class="cp-note">${sw.note(all)}</p>
+    <div class="cp-list">${rows.map((r, i) => `<div class="cp-item"><div><b>${esc(r.name)}</b><small${r.on ? ' class="cp-on"' : r.about === "Offline" ? ' class="cp-off"' : ""}>${esc(r.about)}</small></div>${r.button ? `<button type="button" class="cp-btn${r.button === "Take offline" ? " bad" : ""}" data-row="${i}" aria-label="${esc(`${r.button}: ${r.name}`)}">${r.button}</button>` : `<span class="cp-dc">On now</span>`}</div>`).join("")}</div>
+    <p class="cp-msg ok" id="cp-msg" aria-live="polite">${saved ? "Saved. The site changes in a minute or two." : ""}</p><div class="cp-row">${close}</div>`);
   const say = (t, ok) => { const m = d.querySelector("#cp-msg"); m.textContent = t; m.className = `cp-msg ${ok ? "ok" : "bad"}`; };
-  const buttons = [...d.querySelectorAll("[data-skin]")];
+  const buttons = [...d.querySelectorAll("[data-row]")];
   for (const b of buttons) b.onclick = async () => {
-    const skin = b.dataset.skin;
+    const row = rows[b.dataset.row];
     for (const x of buttons) x.disabled = true;
     say("Sending…", true);
     try {
-      await pw.ask("council.site.skin", { skin });
-      watch({ skin, t0: Date.now(), what: `Skin: ${name(skin)}` });
-      await openSkin();
-      d.querySelector("#cp-msg").textContent = "Saved. The site changes in a minute or two.";
-      d.querySelector("#cp-msg").classList.add("ok");
+      const r = await pw.ask(...sw.ask(row));
+      sw.keep(all, r); // Core Systems' answer: GitHub's own list can lag a moment behind
+      watch({ ...sw.live(row, r), t0: Date.now() });
+      openSite(kind, true);
     } catch (e) { for (const x of buttons) x.disabled = false; say(e.message, false); }
   };
 }
@@ -294,16 +310,16 @@ function showLive() {
   el.innerHTML = esc(live.text) + (live.ok ? `<button type="button" data-reload>Reload to see it</button>` : "");
 }
 let watching = 0;
-async function watch({ id = null, song = null, skin = null, present, t0, what }) {
+async function watch({ id = null, song = null, file = null, is, present, t0, what }) {
   const mine = ++watching, until = Date.now() + 8 * 60000;
   live = { text: `${what}. Checking the board…`, ok: false }; showLive();
   const waits = [1500, 3000, 5000, 10000, 15000, 20000, 30000];
   for (let k = 0; Date.now() < until && mine === watching; k++) {
     await new Promise((r) => setTimeout(r, waits[k] ?? 30000));
     try {
-      if (skin != null) { // a skin is live once the site's job has saved and published it
-        const res = await fetch(new URL("data/skin.json", location.href), { cache: "no-store" });
-        if (!res.ok || ((await res.json()).skin ?? "none") !== skin) continue;
+      if (file) { // the skin and the sections are live once the site's job has saved and published them
+        const res = await fetch(new URL(`data/${file}`, location.href), { cache: "no-store" });
+        if (!res.ok || !is(await res.json())) continue;
         if (mine === watching) { live = { text: `${what} is live ✓`, ok: true }; showLive(); }
         return;
       }

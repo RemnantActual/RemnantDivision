@@ -658,6 +658,7 @@ const JOB = /^\s*(project|order)\s*:\s*/i;
 // ?front=NAME in the address previews one (?front=none turns it off) without changing anything for anyone else.
 // ?skin=NAME does the same for the standing one, so an order's colours still win.
 const FRONT = /^\s*front\s*(?::|$)\s*/i;
+const OFFLINE = /^\s*sections offline\s*$/i; // which sections are offline, for the bar (hub/hub.js): not a post
 const FACTIONS = ["terminids", "automatons", "illuminate"];
 const STATUS = { active: "Active", planned: "Planned", paused: "On hold", done: "Done" };
 // CCN keeps the songs in one issue per year, one JSON line each:
@@ -705,7 +706,7 @@ async function load() {
     else throw new Error(`GitHub answered ${res?.status ?? "nothing"}`);
   }
   // "War YYYY-MM" issues are the war's log, written by CCN: data, not posts.
-  issues = issues.filter((i) => !i.pull_request && i.user.login === AUTHOR && i.title.trim() !== "War moves");
+  issues = issues.filter((i) => !i.pull_request && i.user.login === AUTHOR && i.title.trim() !== "War moves" && !OFFLINE.test(i.title));
   const songs = issues.filter((i) => SONGS.test(i.title))
     .flatMap((i) => i.body.match(/^\[.*\]$/gm) ?? [])
     .map((line) => JSON.parse(line))

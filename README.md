@@ -53,6 +53,15 @@ To add one that dresses the whole site:
 To look at one without changing it for anyone else, add `?skin=<id>` to a page's address (`?skin=none` for none).
 It isn't remembered.
 
+## Taking a section offline
+
+The Council can take a section off the site for a while: **Sections** on the Notices page, or `/site` → Sections in
+Discord. The list is the open `Sections offline` issue; `board/scripts/tick.js` saves it to `board/data/sections.json`,
+and `hub/hub.js` shows an offline page in the section's place and marks it in the bar and on the home page. The Council
+can still open it. Only the page closes: the war goes on, and the site is public, so it isn't a way to keep something
+secret. Notices and Personnel can't be taken offline. A new section also goes in `SECTIONS` in Core Systems'
+`src/lib/site.js`, with the same id as in `hub/hub.js`.
+
 ## Setup
 
 1. **Settings → Pages → Source: GitHub Actions.**

@@ -30,3 +30,21 @@ html.rd-app .rd-bar { position: fixed; top: 0; left: 0; right: 0; }
 html.rd-canon { scroll-padding-top: calc(1.5rem + 38px); }
 @media (min-width: 961px) { html.rd-canon nav.toc { top: calc(1.5rem + 38px); max-height: calc(100vh - 3rem - 38px); } }
 html.rd-canon .bar { top: 38px; }
+
+/* A section the Council has taken offline (hub.js): its page is hidden behind this, and links to it are dimmed. */
+html.rd-off body > :not(.rd-bar):not(.rd-offline):not(.rd-snow) { display: none !important; }
+html.rd-off, html.rd-off body { overflow: auto !important; }
+html.rd-off { background-color: #000 !important; } html.rd-off body { background: none !important; }
+.rd-offline { box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: 14vh 20px 60px; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e6ece9; text-align: left; }
+.rd-offline > div { padding: 24px; border: 1px solid #2a3a33; background: rgba(0, 0, 0, .6); }
+.rd-offline p { margin: 0 0 14px; color: #b3bfba; }
+.rd-offline h1 { margin: 0; font: 700 clamp(32px, 9vw, 56px)/1.05 "Chakra Petch", system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #fff; }
+.rd-offline .rd-k, .rd-offline .rd-s { font: 14px/1.4 "Share Tech Mono", ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
+.rd-offline .rd-k { color: #8e9b96; } .rd-offline .rd-s { margin-top: 6px; color: #ffb22e; }
+.rd-offline .rd-go { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
+.rd-offline .rd-go a, .rd-offline .rd-go button { padding: 10px 14px; border: 1px solid #2a3a33; background: transparent; color: #4ef08a; font: 13px/1.2 "Share Tech Mono", ui-monospace, Menlo, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.rd-offline .rd-go a:hover, .rd-offline .rd-go button:hover { border-color: #4ef08a; }
+.rd-offline .rd-go :focus-visible { outline: 2px solid #4ef08a; outline-offset: 2px; }
+.rd-bar nav a.rd-down { color: #7d8883; text-decoration: line-through; }
+main a.panel.rd-down { opacity: .55; }
+main a.panel.rd-down .go { color: #ffb22e; }

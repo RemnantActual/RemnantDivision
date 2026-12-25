@@ -1,9 +1,10 @@
-// The hourly job (.github/workflows/site.yml). It does three things:
+// The hourly job (.github/workflows/site.yml). It does four things:
 // 1. Saves the board's posts to data/board.json, so visitors read a file from the site
 //    instead of GitHub's API, which only allows 60 loads an hour per visitor's network.
 // 2. Replays the front-lines war (war/front.js) from the "War moves" issue and saves it for the War tab
 //    (data/front-moves.json, with a snapshot in data/front-snap.json) and for CCN's /war (data/front-war.json).
 // 3. Saves the site's skin (data/skin.json) from the newest open "Front: ..." issue, for the bar (hub/hub.js).
+// 4. Saves which sections are offline (data/sections.json) from the open "Sections offline" issue, for the bar too.
 // It reads the same open issues the page does: only RemnantActual's.
 "use strict";
 const fs = require("fs");
@@ -40,6 +41,13 @@ const FRONT = /^\s*front\s*(?::|$)\s*/i;
 function skinOf(list) {
   const newest = list.filter((i) => FRONT.test(i.title)).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
   return (newest?.body?.match(/<!-- front: ([a-z0-9-]+) -->/)?.[1] ?? newest?.title.replace(FRONT, "").trim().toLowerCase()) || null;
+}
+
+// The sections the Council has taken offline, by the ids hub/hub.js has: <!-- offline: war,oris -->
+const OFFLINE = /^\s*sections offline\s*$/i;
+function offlineOf(list) {
+  const newest = list.filter((i) => OFFLINE.test(i.title)).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+  return newest?.body?.match(/<!-- offline: ([a-z0-9, -]+) -->/)?.[1].split(",").map((s) => s.trim()).filter(Boolean) ?? [];
 }
 
 function save(file, data) {
@@ -98,8 +106,9 @@ async function main() {
   const keep = (i) => ({ number: i.number, title: i.title, body: i.body, body_html: i.body_html, created_at: i.created_at, user: { login: i.user.login } });
   save("data/board.json", { at: new Date(now).toISOString(), issues: list.filter((i) => !MOVES.test(i.title.trim())).map(keep) });
   save("data/skin.json", { skin: skinOf(list) });
+  save("data/sections.json", { offline: offlineOf(list) });
   await frontWar(list, now);
 }
 
 if (require.main === module) main().catch((err) => { console.error(err); process.exit(1); });
-module.exports = { skinOf };
+module.exports = { skinOf, offlineOf };

@@ -36,9 +36,10 @@
   const pageTab = document.documentElement.dataset.tab;
   const boardPage = (h) => h === "" || h === "#" ? pageTab || "board" : h === "#songs" ? "songs" : /^#war(\/.*)?$/.test(h) ? "war" : h === "#nullroute" ? "game"
     : /^#project(s|-\d+)$/.test(h) ? "projects" : /^#lore(-\d+)?$/.test(h) ? "lore" : "board";
+  const current = () => here === "board" ? boardPage(location.hash)
+    : here === "construction" ? (new URLSearchParams(location.search).get("s") || "").trim().toLowerCase() : here; // that page stands in for the section it names
   const mark = () => {
-    const now = here === "board" ? boardPage(location.hash)
-      : here === "construction" ? (new URLSearchParams(location.search).get("s") || "").trim().toLowerCase() : here; // that page stands in for the section it names
+    const now = current();
     let on = null;
     for (const a of nav.children) {
       const is = a.dataset.s === now || (a.dataset.also || "").split(" ").includes(now);
@@ -73,6 +74,65 @@
     document.head.append(s);
   }
   document.body.prepend(bar);
+
+  // A small file the site's job saves, or null when there's no answer.
+  const data = (name) => fetch(root + "board/data/" + name, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const store = (key, value) => { try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); return true; } catch { return false; } };
+  const stored = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+
+  // Offline sections: the Council can take one off the site for a while (board/data/sections.json, from the open
+  // "Sections offline" issue). Its page says so instead of opening, and the bar and the home page mark it. Only the
+  // page closes: the war goes on, and a file's own address still answers. Notices and Personnel always stay on:
+  // the switch and the sign-in are there.
+  const OFF = "rd-offline", FIXED = ["board", "personnel"];
+  let offline = [];
+  const council = () => { try { return JSON.parse(localStorage.getItem("pw-session"))?.me?.tier === "council"; } catch { return false; } };
+  const inside = new Set(); // sections the Council opened anyway, on this page
+  function gate() {
+    const now = current();
+    const at = here === "construction" ? null : SECTIONS.find((s) => s[0] === now || s[4]?.includes(now));
+    const off = at && offline.includes(at[0]) && !inside.has(at[0]);
+    document.querySelector(".rd-offline")?.remove();
+    document.documentElement.classList.toggle("rd-off", Boolean(off));
+    if (!off) return;
+    const box = document.createElement("main");
+    box.className = "rd-offline";
+    box.innerHTML = `<div><p class="rd-k">// Remnant Division</p><h1></h1><p class="rd-s">Section offline</p><p>The Council has taken this section offline for now. Check back later, or watch Notices and Discord for when it's back.</p>
+      <p class="rd-go"><a href="${root}">Back to Division Net</a><a href="${root}board/">Notices</a></p></div>`;
+    box.querySelector("h1").textContent = at[1];
+    if (council()) {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = "Open it anyway (Council)";
+      b.onclick = () => { inside.add(at[0]); gate(); dispatchEvent(new Event("resize")); }; // the page was hidden: let it measure itself
+      box.querySelector(".rd-go").append(b);
+    }
+    bar.after(box);
+  }
+  function setOffline(list) {
+    offline = list.filter((id) => !FIXED.includes(id));
+    const mine = (id) => offline.includes(id);
+    for (const a of nav.children) if (a.dataset.s) { a.classList.toggle("rd-down", mine(a.dataset.s)); a.title = mine(a.dataset.s) ? "Offline for now" : ""; }
+    if (here === "home") for (const a of document.querySelectorAll("main a.panel")) {
+      const s = SECTIONS.find((x) => root + x[2] === a.href);
+      const down = Boolean(s && mine(s[0])), go = a.querySelector(".go");
+      a.classList.toggle("rd-down", down);
+      if (go) go.textContent = down ? "Offline" : "Open";
+    }
+    gate();
+  }
+  const words = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string") : []);
+  setOffline((stored(OFF) ?? "").split(",").filter(Boolean)); // as it was at the last visit, so a closed page doesn't flash open
+  async function checkOffline() {
+    const got = await data("sections.json");
+    if (!got) return; // no answer: stay as it is
+    const list = words(got.offline), was = document.documentElement.classList.contains("rd-off");
+    const saved = store(OFF, list.join(","));
+    setOffline(list);
+    // Back online while it's open here: start the page afresh, as it was hidden while it loaded.
+    if (was && saved && !document.documentElement.classList.contains("rd-off")) location.reload();
+  }
+  checkOffline();
+  addEventListener("hashchange", gate);
 
   // Skins: how the whole site is dressed, for everyone. The Council picks the one that's on (the newest open "Front: ..."
   // issue, which tick.js saves as board/data/skin.json). The three factions are skins too, but they only colour the
@@ -114,25 +174,26 @@
   }
   // ?skin=christmas (or none) shows one to this visitor only, on this page only. It isn't remembered.
   const preview = new URLSearchParams(location.search).get("skin")?.toLowerCase();
+  let checkSkin = () => {};
   if (preview === "none" || SKINS.some((s) => s.id === preview)) wear(preview);
   else {
     const LAST = "rd-skin"; // the skin at the last visit, put on straight away so the page doesn't change as it opens
-    try { wear(localStorage.getItem(LAST)); } catch { /* storage blocked */ }
-    let asked = 0;
-    const check = async () => {
-      asked = Date.now();
-      try {
-        const res = await fetch(root + "board/data/skin.json", { cache: "no-cache" });
-        if (!res.ok) return; // no answer: stay as it is
-        const now = (await res.json())?.skin ?? null;
-        wear(now);
-        if (skin) localStorage.setItem(LAST, skin.id); else localStorage.removeItem(LAST);
-      } catch { /* offline, or storage blocked */ }
+    wear(stored(LAST));
+    checkSkin = async () => {
+      const got = await data("skin.json");
+      if (!got) return; // no answer: stay as it is
+      wear(got.skin ?? null);
+      store(LAST, skin?.id);
     };
-    check();
-    // An installed app can stay open for days: look again when it's brought back.
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - asked > 60000) check(); });
+    checkSkin();
   }
+  // An installed app can stay open for days: look again when it's brought back.
+  let asked = Date.now();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || Date.now() - asked < 60000) return;
+    asked = Date.now();
+    checkOffline(); checkSkin();
+  });
 
   mark();
   addEventListener("hashchange", mark);
