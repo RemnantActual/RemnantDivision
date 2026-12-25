@@ -92,7 +92,7 @@ export function councilViews(h) {
     const see = (fd) => '<label class="seewho"><span>Who can see</span><select name="see:' + esc(fd.id) + '" aria-label="Who can see ' + esc(cleanLabel(fd.label)) + '">' +
       '<option value="">Site-wide (' + esc(tierName(r.tiers[fd.id])) + ")</option>" +
       TIER_CHOICES.map(([t, l]) => '<option value="' + t + '"' + (rules.fields[fd.id] === t ? " selected" : "") + ">" + l + "</option>").join("") + "</select></label>";
-    const row = (fd) => '<div class="frow">' + control({ ...fd, required: false, label: fd.label + (edited.has(fd.id) && !p.guest ? " · changed by the Council" : "") }, r.answers[fd.id]) + see(fd) + "</div>";
+    const row = (fd) => '<div class="frow">' + control({ ...fd, required: false, masked: r.maskDates, label: fd.label + (edited.has(fd.id) && !p.guest ? " · changed by the Council" : "") }, r.answers[fd.id]) + see(fd) + "</div>";
     const xrow = (x, i) => '<div class="xrow" data-i="' + i + '">' +
       '<input class="xl" type="text" maxlength="60" placeholder="Field name, e.g. Alias" value="' + esc(x.label) + '" aria-label="Field name">' +
       '<select class="xt" aria-label="Kind">' + XTYPES.map(([v, l]) => '<option value="' + v + '"' + (v === x.type ? " selected" : "") + ">" + l + "</option>").join("") + "</select>" +

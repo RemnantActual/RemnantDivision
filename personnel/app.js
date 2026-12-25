@@ -6,7 +6,7 @@ import config from "./config.js";
 import { scheduleViews } from "./schedule.js";
 import { warViews } from "./war.js";
 import { chatViews } from "./messages.js";
-import { councilViews, viewingAs } from "./council.js?v=4";
+import { councilViews, viewingAs } from "./council.js?v=5";
 import { mailbox, MailboxError } from "./mailbox.js";
 
 const SESSION = "pw-session", FORM = "pw-form", STATE = "pw-oauth-state";
@@ -362,14 +362,15 @@ function control(fd, value, name = fd.id) {
   const v = value ?? "";
   const req = fd.required ? " <em>*</em>" : "";
   const count = fd.max ? `<span class="count" data-for="${esc(name)}">${String(v).length}/${fd.max}</span>` : "";
-  const head = `<span>${esc(cleanLabel(fd.label))}${req}${count}</span>`;
+  const head = `<span>${esc(cleanLabel(fd.label))}${req}${fd.type === "date" && fd.masked ? " · X hides a digit, like 19XX" : ""}${count}</span>`;
   if (fd.type === "select") return `<label class="f">${head}<select name="${esc(name)}"><option value="">Pick one</option>${fd.options.map((o) => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
   if (fd.type === "multiselect") {
     const on = new Set(String(v).split(", ").filter(Boolean));
     return `<fieldset class="f" style="border:0;padding:0;margin:0 0 16px"><label class="f" style="margin:0"><span>${esc(cleanLabel(fd.label))}${req}</span></label><div class="checks">${fd.options.map((o) => `<label><input type="checkbox" name="${esc(name)}" value="${esc(o)}"${on.has(o) ? " checked" : ""}> ${esc(o)}</label>`).join("")}</div></fieldset>`;
   }
   if (fd.type === "paragraph") return `<label class="f">${head}<textarea name="${esc(name)}" maxlength="${fd.max ?? 2000}">${esc(v)}</textarea></label>`;
-  const extra = fd.type === "date" ? ` placeholder="${esc(fd.placeholder ?? "MM/DD/YYYY")}" inputmode="numeric"` : fd.type === "initials" ? ` autocapitalize="characters" style="max-width:140px"` : "";
+  const extra = fd.type === "date" && fd.masked ? ` placeholder="MM/DD/YYYY" autocapitalize="characters" title="X for any digit to leave out, or just the year: 19XX"` // the number pad has no X
+    : fd.type === "date" ? ` placeholder="${esc(fd.placeholder ?? "MM/DD/YYYY")}" inputmode="numeric"` : fd.type === "initials" ? ` autocapitalize="characters" style="max-width:140px"` : "";
   return `<label class="f">${head}<input type="text" name="${esc(name)}" value="${esc(v)}" maxlength="${fd.max ?? 200}"${extra}></label>`;
 }
 function valuesOf(formEl, fields) {

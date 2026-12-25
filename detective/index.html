@@ -721,6 +721,11 @@ function parseDay(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||'').trim
 function parseLoose(s){const d=parseDay(s);if(d)return d;const t=Date.parse(s);if(isNaN(t))return null;const x=new Date(t);return new Date(x.getFullYear(),x.getMonth(),x.getDate())}
 const fmtDay=d=>d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
 function ageOn(d){const t=new Date();let a=t.getFullYear()-d.getFullYear();if(t.getMonth()<d.getMonth()||(t.getMonth()===d.getMonth()&&t.getDate()<d.getDate()))a--;return a}
+// A birth date is typed, not picked, so it can have X's in it (03/XX/19XX, or just 19XX). A whole one is kept as YYYY-MM-DD like any date.
+const isBirth=f=>f.type==='date'&&/birth|dob|born/i.test(f.label);
+const birthShown=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'').trim());return m?`${m[2]}/${m[3]}/${m[1]}`:String(v??'')};
+const birthKept=v=>{const s=String(v).trim(),m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);return m?`${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`:/^[\dx/]*$/i.test(s)?s.toUpperCase():v};
+const BIRTH_IN=' placeholder="MM/DD/YYYY, X hides a digit" autocapitalize="characters"';
 function fmtField(f){
   if(f.type==='date'){const d=parseDay(f.value);if(!d)return f.value;let out=fmtDay(d);if(/birth|dob|born/i.test(f.label)){const a=ageOn(d);if(a>=0&&a<150)out+=` (${a})`}return out}
   return f.value;
@@ -1223,13 +1228,13 @@ const pick=(label,k,opts,v)=>`<label class="fl">${esc(label)}<select data-k="${k
 function valueCtl(f){
   const k='fv.'+esc(f.id),l=esc(f.label||'Field')+(f.red?' · redacted':'');
   if(f.type==='multiline')return `<label class="fl">${l}<textarea class="sm" data-k="${k}">${esc(f.value)}</textarea></label>`;
-  const type=f.type==='date'?'date':f.type==='number'?'number':f.type==='link'?'url':'text';
+  const type=isBirth(f)?'text':f.type==='date'?'date':f.type==='number'?'number':f.type==='link'?'url':'text';
   const u=f.type==='link'&&urlOf(f.value);
-  return `<label class="fl">${l}<input class="inp" data-k="${k}" type="${type}" value="${esc(f.value)}" autocomplete="off"${f.type==='link'?' placeholder="https://…" inputmode="url"':''}></label>${u?`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:-6px 0 10px;font:12px var(--mono)">Open ${esc(f.label||'link')}</a>`:''}`;
+  return `<label class="fl">${l}<input class="inp" data-k="${k}" type="${type}" value="${esc(isBirth(f)?birthShown(f.value):f.value)}" autocomplete="off"${isBirth(f)?BIRTH_IN:''}${f.type==='link'?' placeholder="https://…" inputmode="url"':''}></label>${u?`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:-6px 0 10px;font:12px var(--mono)">Open ${esc(f.label||'link')}</a>`:''}`;
 }
 function layoutRow(f,i,len){const id=esc(f.id);
-  const vt=f.type==='date'?'date':f.type==='number'?'number':f.type==='link'?'url':'text';
-  const vi=f.type==='multiline'?`<textarea class="sm" data-k="fv.${id}" aria-label="${esc(f.label)} value" placeholder="Value" style="grid-column:1/-1;margin:0">${esc(f.value)}</textarea>`:`<input class="inp" data-k="fv.${id}" type="${vt}" value="${esc(f.value)}" aria-label="${esc(f.label)} value" placeholder="Value" style="grid-column:1/-1">`;
+  const vt=isBirth(f)?'text':f.type==='date'?'date':f.type==='number'?'number':f.type==='link'?'url':'text';
+  const vi=f.type==='multiline'?`<textarea class="sm" data-k="fv.${id}" aria-label="${esc(f.label)} value" placeholder="Value" style="grid-column:1/-1;margin:0">${esc(f.value)}</textarea>`:`<input class="inp" data-k="fv.${id}" type="${vt}" value="${esc(isBirth(f)?birthShown(f.value):f.value)}" aria-label="${esc(f.label)} value"${isBirth(f)?BIRTH_IN:' placeholder="Value"'} style="grid-column:1/-1">`;
   return `<div class="fe"><input class="inp" data-k="fl.${id}" value="${esc(f.label)}" aria-label="Field name" placeholder="Field name" style="font:12px var(--mono);text-transform:uppercase;letter-spacing:.06em">
     <button type="button" class="tb ib danger" data-act="fdel" data-fid="${id}" aria-label="Remove field">✕</button>${vi}
     <div class="ctl"><select data-k="ft.${id}" aria-label="Field type">${FTYPES.map(([v,t])=>`<option value="${v}"${f.type===v?' selected':''}>${t}</option>`).join('')}</select>
@@ -1417,7 +1422,7 @@ insp.addEventListener('input',e=>{
   const pre=k.slice(0,3);let full=false,reinsp=false;
   if(['fv.','fl.','ft.','fs.','fr.'].includes(pre)){
     const f=fieldById(t,k.slice(3));if(!f)return;
-    if(pre==='fv.')f.value=v;else if(pre==='fl.')f.label=v;else if(pre==='ft.'){f.type=v;reinsp=true}else if(pre==='fs.')f.show=v;else f.red=v;
+    if(pre==='fv.')f.value=isBirth(f)?birthKept(v):v;else if(pre==='fl.')f.label=v;else if(pre==='ft.'){f.type=v;reinsp=true}else if(pre==='fs.')f.show=v;else f.red=v;
   }
   else if(k==='r')t.r=+v;
   else if(k==='clear'){t.clear=+v;full=true;reinsp=true}
