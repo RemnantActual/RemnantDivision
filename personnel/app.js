@@ -155,19 +155,18 @@ function freshStage() {
 }
 
 // ---------- is Core Systems there? ----------
-// The light under the title. Any answer at all means it's on; silence means it's off. The Council also sees
-// the battery of the phone it runs on, and a warning when that's low and not charging.
+// The light under the title. Any answer at all means it's on; silence means it's off. The Council may be sent a
+// line to go with it, and a warning.
 const LIGHT = { wait: "Checking Core Systems", on: "Core Systems online", off: "Core Systems isn't answering", unknown: "Can't reach Discord" };
-const LOW = 30;
 let light = "wait", health = null;
 function setLight(to = light) {
   light = to;
-  const el = document.getElementById("light"), low = document.getElementById("lowbat");
-  const b = light === "on" && session()?.me?.tier === "council" && !viewingAs() ? health?.battery : null;
+  const el = document.getElementById("light"), warn = document.getElementById("warn");
+  const h = light === "on" && session()?.me?.tier === "council" && !viewingAs() ? health : null;
   el.className = `light ${light}`;
-  el.textContent = LIGHT[light] + (b ? ` · phone ${b.level}%, ${b.charging ? "charging" : "not charging"}` : "");
-  low.hidden = !(b && !b.charging && b.level <= LOW);
-  if (!low.hidden) low.textContent = `The phone Core Systems runs on is at ${b.level}% and isn't charging. If it dies, Personnel, the war map's sends and the bot stop until it's back.`;
+  el.textContent = LIGHT[light] + (h?.line ? ` · ${h.line}` : "");
+  warn.hidden = !h?.warn;
+  warn.textContent = h?.warn ?? "";
 }
 // What a failed request says about it: 504 is no answer, 0 is no way to Discord. An error Core Systems sent is still an answer.
 const lightFrom = (e) => { if (e.status === 504) setLight("off"); else if (e.status === 0) setLight("unknown"); else if ([400, 401, 403, 404, 408, 409].includes(e.status)) setLight("on"); };
