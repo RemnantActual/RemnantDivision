@@ -137,9 +137,14 @@
   // Skins: how the whole site is dressed, for everyone. The Council picks the one that's on (the newest open "Front: ..."
   // issue, which tick.js saves as board/data/skin.json). The three factions are skins too, but they only colour the
   // board, which does that itself, so they aren't here. To add one, see "Adding a skin" in the README.
-  // greet: [heading, line] on the home page. boot: the boot screen's last line. snow, lights: the decorations.
+  // greet: [heading, line] on the home page. boot: the boot screen's last line. snow: the layer behind
+  // the page. lights: the strip under the bar.
   const SKINS = [
     { id: "christmas", css: "hub/skins/christmas.css", greet: ["Merry Christmas, Outer Heaven", "From Remnant Actual"], boot: "MERRY CHRISTMAS, OPERATOR.", snow: true, lights: true },
+    { id: "takeover", css: "hub/skins/takeover.css", greet: ["This network is ours now", "The Automaton Botnet // Operators, take it back"], boot: "OPERATOR NOT RECOGNIZED.", snow: true, lights: true },
+    { id: "infestation", css: "hub/skins/infestation.css", greet: ["Infestation on every deck", "Something is in the walls. Stay in the light"], boot: "MIND THE WALLS, OPERATOR.", snow: true, lights: true },
+    { id: "newyear", css: "hub/skins/newyear.css", greet: ["Happy New Year, Outer Heaven", "From Remnant Actual"], boot: "HAPPY NEW YEAR, OPERATOR.", snow: true, lights: true },
+    { id: "blackout", css: "hub/skins/blackout.css", greet: ["Running on reserve power", "Some of the lights are out. We are not"], boot: "RESERVE POWER ONLY, OPERATOR.", snow: true, lights: true },
   ];
   const html = document.documentElement;
   html.dataset.rd = here;

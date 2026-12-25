@@ -1,0 +1,24 @@
+/* Blackout: the division on reserve power. hub.js loads this while it's the site's skin (see "Adding a skin" in the README).
+   Every rule is under html[data-skin="blackout"]. The home page and the board take its colours; elsewhere it's the bar and what's behind
+   the page. :where() keeps it weaker than a faction's colours, so an active order still wins on the board. */
+html[data-skin="blackout"]:where([data-rd="home"], [data-rd="board"]) { --panel: rgba(216, 210, 192, .025); --panel-2: rgba(216, 210, 192, .06); --rule: #1d1c19; --rule-hi: #35332d; --text: #d6d3c9; --muted: #8f8b80; --green: #e0b56a; --hud: rgba(224, 181, 106, .4); --barbg: #080705; }
+html[data-skin="blackout"] .rd-bar { --rd-g: #e0b56a; border-bottom-color: #35332d; }
+html[data-skin="blackout"] .orders:not(.tint) { --barbg: inherit; background: var(--barbg); } /* the board's scrolling bar */
+
+/* Under the bar */
+html[data-skin="blackout"] .rd-lights { position: absolute; z-index: 1; top: 100%; left: 0; right: 0; height: 2px; pointer-events: none; background: linear-gradient(90deg, transparent 30%, rgba(224, 181, 106, .8) 50%, transparent 70%); animation: rd-blackout-lamp 11s linear infinite; }
+
+/* Behind the page. Only transform and opacity move, so nothing is repainted. */
+html[data-skin="blackout"] .rd-snow { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+html[data-skin="blackout"] .rd-snow::before, html[data-skin="blackout"] .rd-snow::after { content: ""; position: absolute; }
+html[data-skin="blackout"] .rd-snow::before { inset: 0; background: radial-gradient(ellipse 55% 60% at 50% 0, rgba(255, 190, 90, .2), transparent 75%); animation: rd-blackout-lamp 11s linear infinite; }
+html[data-skin="blackout"] .rd-snow::after { inset: 0; background: radial-gradient(ellipse 75% 75% at 50% 35%, transparent 40%, rgba(0, 0, 0, .75)); }
+@keyframes rd-blackout-lamp { 0%, 60%, 68%, 86%, to { opacity: 1; } 63% { opacity: .35; } 72% { opacity: .8; } 78% { opacity: .45; } }
+
+/* The greeting on the home page */
+html[data-skin="blackout"] .rd-greet { position: relative; margin: 0 0 30px; padding: 20px; border: 1px dashed #4a4434; background: rgba(0, 0, 0, .5); }
+html[data-skin="blackout"] .rd-greet h2 { margin: 0; font: 700 clamp(24px, 5.6vw, 38px)/1.1 var(--display); letter-spacing: .02em; text-transform: uppercase; color: #fff; }
+html[data-skin="blackout"] .rd-greet p { margin: 10px 0 0; font: 14px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+html[data-skin="blackout"] .rd-greet p::before { content: "> "; color: #e0b56a; }
+@media (prefers-reduced-motion: reduce) { html[data-skin="blackout"] .rd-snow::before, html[data-skin="blackout"] .rd-snow::after, html[data-skin="blackout"] .rd-lights, html[data-skin="blackout"] .rd-lights::before, html[data-skin="blackout"] .rd-lights::after { animation: none; } }
+@media print { html[data-skin="blackout"] .rd-snow, html[data-skin="blackout"] .rd-lights { display: none; } }

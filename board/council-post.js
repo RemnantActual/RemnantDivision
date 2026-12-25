@@ -13,7 +13,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const COLOR_NAMES = { none: "No colour", purple: "Purple", blue: "Blue", green: "Green", gold: "Gold", orange: "Orange", red: "Red", grey: "Grey" };
 const FRONT_NAMES = { none: "No front colours", terminids: "Terminids", automatons: "Automatons", illuminate: "Illuminate" };
 const KINDS = { notice: "Notice", order: "Order", announcement: "Announcement", project: "Project", lore: "Lore entry", song: "Song of the Day" };
-const SKIN_NAMES = { ...FRONT_NAMES, none: "None", christmas: "Christmas" };
+const SKIN_NAMES = { ...FRONT_NAMES, none: "None", christmas: "Christmas", takeover: "Automaton Takeover", infestation: "Terminid Infestation", newyear: "New Year", blackout: "Blackout" };
 const LOOK_NAMES = { none: "Normal", signal: "Green camera footage", horizon: "Black and white", candle: "One lit candle", terminal: "Green console", breach: "Red alert", halo: "Gold sigil", directive: "Trial directive", token: "Spectrum token", glyph: "Glyph band" };
 const STATUS_NAMES = { active: "Active", planned: "Planned", paused: "On hold", done: "Done" };
 

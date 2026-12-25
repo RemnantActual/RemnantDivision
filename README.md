@@ -45,7 +45,8 @@ To add one that dresses the whole site:
 1. Make `hub/skins/<id>.css` (lowercase letters, numbers and dashes). Start every rule with `html[data-skin="<id>"]`.
    `html[data-rd="home"]` is the home page. `hub/skins/christmas.css` is the example. Turn animations off under
    `prefers-reduced-motion`.
-2. Add a line to `SKINS` in `hub/hub.js`: `id`, `css`, and if it has them `greet`, `boot`, `snow` and `lights`. The
+2. Add a line to `SKINS` in `hub/hub.js`: `id`, `css`, and if it has them `greet`, `boot`, `snow` (a layer behind the
+   page) and `lights` (a strip under the bar). The
    stylesheet has to style the snow, lights and greeting (`.rd-snow`, `.rd-lights`, `.rd-greet`).
 3. Add its name to `SKIN_NAMES` in `board/council-post.js`, and raise that file's `?v=` in `board/index.html`.
 4. In Core Systems, add the id to `SKINS` in `src/lib/site.js` and its name to `SKIN_NAMES` in `src/lib/hubs/site.js`.

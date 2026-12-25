@@ -1,0 +1,27 @@
+/* Terminid Infestation: they are in the walls. hub.js loads this while it's the site's skin (see "Adding a skin" in the README).
+   Every rule is under html[data-skin="infestation"]. The home page and the board take its colours; elsewhere it's the bar and what's behind
+   the page. :where() keeps it weaker than a faction's colours, so an active order still wins on the board. */
+html[data-skin="infestation"]:where([data-rd="home"], [data-rd="board"]) { --panel: rgba(255, 170, 50, .05); --panel-2: rgba(255, 170, 50, .1); --rule: #2a2216; --rule-hi: #46351c; --green: #ffb22e; --hud: rgba(255, 178, 46, .5); --barbg: #110a02; }
+html[data-skin="infestation"] .rd-bar { --rd-g: #ffb22e; border-bottom-color: #5a4218; }
+html[data-skin="infestation"] .orders:not(.tint) { --barbg: inherit; background: var(--barbg); } /* the board's scrolling bar */
+
+/* Under the bar */
+html[data-skin="infestation"] .rd-lights { position: absolute; z-index: 1; top: 100%; left: 0; right: 0; height: 26px; pointer-events: none; transform-origin: top; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='26'%3E%3Cpath d='M0 0H220V3C212 3 210 8 206 8S198 3 190 3 180 20 175 20 169 3 158 3 142 11 136 11 128 3 116 3 104 25 98 25 92 3 80 3 62 9 56 9 48 3 38 3 28 16 23 16 14 3 0 3Z' fill='%238a5a12'/%3E%3Cpath d='M0 0H220V1H0Z' fill='%23ffb22e'/%3E%3C/svg%3E") 0 0 / 220px 26px repeat-x; animation: rd-infest-drip 6s ease-in-out infinite alternate; }
+@keyframes rd-infest-drip { from { transform: scaleY(.65); } }
+
+/* Behind the page. Only transform and opacity move, so nothing is repainted. */
+html[data-skin="infestation"] .rd-snow { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+html[data-skin="infestation"] .rd-snow::before, html[data-skin="infestation"] .rd-snow::after { content: ""; position: absolute; }
+html[data-skin="infestation"] .rd-snow { background: radial-gradient(ellipse 100% 60% at 50% 100%, rgba(255, 150, 20, .14), transparent 70%); }
+html[data-skin="infestation"] .rd-snow::before { inset: 0 0 -420px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cg fill='%23ffc35c' opacity='.45'%3E%3Ccircle cx='129' cy='311' r='1.4'/%3E%3Ccircle cx='197' cy='317' r='1.4'/%3E%3Ccircle cx='305' cy='41' r='1.5'/%3E%3Ccircle cx='248' cy='140' r='1.4'/%3E%3Ccircle cx='106' cy='375' r='1.4'/%3E%3Ccircle cx='289' cy='251' r='1.3'/%3E%3Ccircle cx='85' cy='126' r='1.5'/%3E%3Ccircle cx='275' cy='207' r='1.6'/%3E%3Ccircle cx='351' cy='405' r='1.1'/%3E%3Ccircle cx='396' cy='310' r='1.0'/%3E%3Ccircle cx='407' cy='23' r='1.7'/%3E%3Ccircle cx='145' cy='250' r='1.5'/%3E%3Ccircle cx='206' cy='373' r='1.6'/%3E%3Ccircle cx='226' cy='210' r='1.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 420px 420px; animation: rd-infest-far 46s linear infinite; }
+html[data-skin="infestation"] .rd-snow::after { inset: 0 0 -560px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='560'%3E%3Cg fill='%23ffb22e' opacity='.6'%3E%3Ccircle cx='467' cy='149' r='9' opacity='.18'/%3E%3Ccircle cx='467' cy='149' r='2.6'/%3E%3Ccircle cx='386' cy='111' r='9' opacity='.18'/%3E%3Ccircle cx='386' cy='111' r='2.6'/%3E%3Ccircle cx='48' cy='151' r='9' opacity='.18'/%3E%3Ccircle cx='48' cy='151' r='2.6'/%3E%3Ccircle cx='518' cy='234' r='9' opacity='.18'/%3E%3Ccircle cx='518' cy='234' r='2.6'/%3E%3Ccircle cx='276' cy='458' r='9' opacity='.18'/%3E%3Ccircle cx='276' cy='458' r='2.6'/%3E%3Ccircle cx='320' cy='443' r='9' opacity='.18'/%3E%3Ccircle cx='320' cy='443' r='2.6'/%3E%3Ccircle cx='531' cy='407' r='9' opacity='.18'/%3E%3Ccircle cx='531' cy='407' r='2.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 560px 560px; animation: rd-infest-near 34s linear infinite; }
+@keyframes rd-infest-far { to { transform: translate3d(0, -420px, 0); } }
+@keyframes rd-infest-near { to { transform: translate3d(0, -560px, 0); } }
+
+/* The greeting on the home page */
+html[data-skin="infestation"] .rd-greet { position: relative; margin: 0 0 30px; padding: 20px; border: 1px solid #5a4218; background: rgba(255, 170, 50, .07); }
+html[data-skin="infestation"] .rd-greet h2 { margin: 0; font: 700 clamp(24px, 5.6vw, 38px)/1.1 var(--display); letter-spacing: .02em; text-transform: uppercase; color: #fff; }
+html[data-skin="infestation"] .rd-greet p { margin: 10px 0 0; font: 14px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+html[data-skin="infestation"] .rd-greet p::before { content: "> "; color: #ffb22e; }
+@media (prefers-reduced-motion: reduce) { html[data-skin="infestation"] .rd-snow::before, html[data-skin="infestation"] .rd-snow::after, html[data-skin="infestation"] .rd-lights, html[data-skin="infestation"] .rd-lights::before, html[data-skin="infestation"] .rd-lights::after { animation: none; } }
+@media print { html[data-skin="infestation"] .rd-snow, html[data-skin="infestation"] .rd-lights { display: none; } }
