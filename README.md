@@ -13,7 +13,7 @@ Live (once Pages is on): https://remnantactual.github.io/RemnantDivision/
 | `board/` | Notices, announcements, projects, songs, lore, Null Route and the War tab | this repo's issues |
 | `ccn/` | The CCN server site, **built on each publish** from the CCN repo (not kept here) | CCN |
 | `oris/` | ORIS studio | ORIS `web/` |
-| `detective/` | Detective Board | DetectiveBoard |
+| `detective/` | Detective Board. `detective/boards/fnaf.json` is the FNaF Timeline project's board, opened at `detective/?board=fnaf` (the button on that project: `PROJECT_BOARDS` in `board/index.html`). It is built outside this repo; don't edit it by hand | DetectiveBoard |
 | `canon/` | Palingenesis, in the site's style (`canon/division.css`). Two prebuilt Detective Boards, built on each publish by `scripts/canon-boards.js`: the Verse (`verse-board.json`, from `verse-web.json`; it replaced the connection web, and `connections.html` now sends old links to it) and the Bible (`bible-board.json`, from `bible-web.json`; it replaced the Bible web, and `bible-web.html` sends old links to it). Open them at `detective/?board=verse` and `?board=bible` | palingenesis |
 | `ccn-app/` | CCN's manifest and icons; the publish copies them into `ccn/` so CCN can be added to a home screen | new |
 | `construction/` | Under construction page for a section that isn't ready: link to `construction/?s=Name` and it shows that name. | new |

@@ -2224,10 +2224,10 @@ function exampleBoard(){
   let last=null;
   if(!boards.length){const b=exampleBoard();boards=[b];B=b;if(idbOK)await IDB.put(b).catch(()=>{})}
   else{if(idbOK)last=await IDB.getMeta('last').catch(()=>null);boards.sort((a,b)=>(a.created||0)-(b.created||0))}
-  // Boards the site builds, opened by address: detective/?board=bible or ?board=verse. The first visit adds it; later visits
+  // Boards the site builds, opened by address: detective/?board=bible, ?board=verse or ?board=fnaf. The first visit adds it; later visits
   // open your copy. When the site's board changes (its "v"), a copy you haven't changed is updated in place; a copy you
   // have changed is kept, and the new version is added beside it.
-  const want=new URLSearchParams(location.search).get('board'),BUILT={bible:'../canon/bible-board.json',verse:'../canon/verse-board.json'};
+  const want=new URLSearchParams(location.search).get('board'),BUILT={bible:'../canon/bible-board.json',verse:'../canon/verse-board.json',fnaf:'./boards/fnaf.json'};
   if(want&&BUILT[want]){
     // What counts as a change: cards (place, size, words, color), strings and groups. Not the view.
     const sigOf=b=>JSON.stringify([b.nodes.filter(n=>n.id!=='how').map(n=>[n.id,n.type,n.x,n.y,n.w,n.title,n.text,n.color]).sort(),b.links.map(l=>[l.a,l.b,l.label,l.status,l.color]).sort(),b.groups.map(g=>[g.id,g.name,g.x,g.y,g.w,g.h]).sort()]);

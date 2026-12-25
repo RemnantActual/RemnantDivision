@@ -183,6 +183,8 @@ a.today[aria-expanded="true"] .art::after { width: 18px; height: 18px; }
 .job .state b.planned { color: #8fd8ff; }
 .job .state b.paused { color: #ffb547; }
 .job .state time { font: inherit; color: inherit; }
+.job-open { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 18px; border: 1px solid var(--rule-hi); border-top: 0; background: var(--panel); color: var(--green); font: 14px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
+.job-open:hover, .job-open:focus-visible { border-color: var(--green); background: rgba(78, 240, 138, 0.1); }
 .month { display: flex; align-items: center; gap: 10px; margin: 36px 0 4px; font: 13px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .month::before { content: "//"; color: var(--green); letter-spacing: 0; }
 .month::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
@@ -925,6 +927,8 @@ function openLinked() {
   target.scrollIntoView();
 }
 
+// Projects with a Detective Board to open, by post number: the board's name in detective/?board=.
+const PROJECT_BOARDS = { 15: "fnaf" };
 // Newest first, with anything done folded away at the end.
 function renderProjects(jobs) {
   const box = document.getElementById("project-list");
@@ -932,7 +936,7 @@ function renderProjects(jobs) {
   const was = new Set([...box.querySelectorAll("details[open]")].map((d) => d.id)); // keep your place on a refresh
   const fold = (id) => `id="${id}"${was.has(id) ? " open" : ""}`;
   const row = (p) => `<div class="hud"><details class="job" ${fold(`project-${p.id}`)}><summary><h3>${esc(p.title.replace(JOB, ""))}</h3>
-    <span class="state"><b class="${p.status}">${STATUS[p.status]}</b>${p.due && p.status !== "done" ? ` · Due ${dueText(p.due)}` : ""}</span></summary>${p.html ? `<div class="body">${p.html}</div>` : ""}</details></div>`;
+    <span class="state"><b class="${p.status}">${STATUS[p.status]}</b>${p.due && p.status !== "done" ? ` · Due ${dueText(p.due)}` : ""}</span></summary>${p.html ? `<div class="body">${p.html}</div>` : ""}</details>${PROJECT_BOARDS[p.id] ? `<a class="job-open" href="../detective/?board=${PROJECT_BOARDS[p.id]}">Open the board <span aria-hidden="true">&rarr;</span></a>` : ""}</div>`;
   const order = Object.keys(STATUS);
   const current = projects.filter((p) => p.status !== "done").sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
   const done = projects.filter((p) => p.status === "done");
