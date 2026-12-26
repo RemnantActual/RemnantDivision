@@ -21,6 +21,7 @@
     ["ccn", "CCN", "ccn/", true],
     ["oris", "ORIS", "oris/", false, null, "tools"],
     ["detective", "Detective Board", "detective/", false, null, "tools"],
+    ["creator", "Character Creator", "creator/", false, null, "tools"],
     // Lore and Canon are one item: the board's Lore entries (board/lore.html) and the Canon reference link to each other.
     ["canon", "Lore", "canon/", false, ["lore"]],
     // Members' files, the roster and the intake form: signed in with Discord, through Core Systems (personnel/).

@@ -14,6 +14,7 @@ Live (once Pages is on): https://remnantactual.github.io/RemnantDivision/
 | `ccn/` | The CCN server site, **built on each publish** from the CCN repo (not kept here) | CCN |
 | `oris/` | ORIS studio | ORIS `web/` |
 | `detective/` | Detective Board. `detective/boards/fnaf.json` is the FNaF Timeline project's board, opened at `detective/?board=fnaf` (the button on that project: `PROJECT_BOARDS` in `board/index.html`). It is built outside this repo; don't edit it by hand | DetectiveBoard |
+| `creator/` | Character Creator, on Tools. Built outside this repo (the script is named at the top of `creator/index.html`): don't edit these files by hand | new |
 | `canon/` | Palingenesis, in the site's style (`canon/division.css`). Two prebuilt Detective Boards, built on each publish by `scripts/canon-boards.js`: the Verse (`verse-board.json`, from `verse-web.json`; it replaced the connection web, and `connections.html` now sends old links to it) and the Bible (`bible-board.json`, from `bible-web.json`; it replaced the Bible web, and `bible-web.html` sends old links to it). Open them at `detective/?board=verse` and `?board=bible` | palingenesis |
 | `404.html` | Page not found, for any address on the site that doesn't exist. Its links start from `/RemnantDivision/`, so it works from any folder | new |
 | `ccn-app/` | CCN's manifest and icons; the publish copies them into `ccn/` so CCN can be added to a home screen | new |
@@ -46,7 +47,7 @@ A project is an open `Project: ...` issue. Hidden lines at the top of it set how
 Put `tool` and `updated` last: Core Systems doesn't know them yet, and stops reading hidden lines there. It doesn't
 know `ongoing` either, so saving an ongoing project from the Council's form or `/site` can change its status.
 
-ORIS and the Detective Board on Tools, and everything on Games, are the `TOOLS` and `GAMES` lists in
+ORIS, the Detective Board and the Character Creator on Tools, and everything on Games, are the `TOOLS` and `GAMES` lists in
 `board/index.html`. Each can have an `updated` date too, and one with no `href` is hidden.
 
 ## Adding a skin
