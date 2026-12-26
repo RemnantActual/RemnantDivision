@@ -145,12 +145,13 @@ window.liveReady = Promise.allSettled([
     const big = box.querySelector(".big");
     big.textContent = w.war !== "on" ? "No war" : w.paused ? "Paused" : "Active";
     big.classList.toggle("paused", w.war !== "on" || w.paused);
-    box.querySelector(".head span:last-child").textContent = w.level ? `Level // ${w.level}` : "";
+    box.querySelector(".head span:last-child").textContent = w.war === "on" && w.level ? `Level // ${w.level}` : "";
     const enemies = w.fronts.filter((f) => f.side === "enemy" && f.on).map((f) => f.name);
-    const rows = [["Held", `${ours} / ${w.nodes.length} nodes`], ["Troops", w.troops], ["Hour", w.hours], ["Orders", w.openOrders], ...(enemies.length ? [["Enemy", enemies.join(", ")]] : [])];
+    // no war: only the last line of the log, no live numbers
+    const rows = w.war !== "on" ? [] : [["Held", `${ours} / ${w.nodes.length} nodes`], ["Troops", w.troops], ["Hour", w.hours], ["Orders", w.openOrders], ...(enemies.length ? [["Enemy", enemies.join(", ")]] : [])];
     const dl = document.createElement("dl");
     for (const [k, v] of rows) { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; dl.append(dt, dd); }
-    box.append(dl);
+    if (rows.length) box.append(dl);
     const last = w.feed?.[0];
     if (last) { const p = document.createElement("p"); p.className = "feed"; p.textContent = last.text; box.append(p); }
   }).catch(() => { document.querySelector("#war .big").textContent = "No signal"; }),
