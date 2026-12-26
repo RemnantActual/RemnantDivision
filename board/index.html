@@ -467,9 +467,9 @@ details .old { padding: 18px 0; border-bottom: 1px solid var(--rule); }
 .fw-orders { flex: 1 1 260px; min-width: 0; font: 15px var(--mono); }
 .fw-edit { border: 1px dashed #7a6330; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
 .fw-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px; margin-top: 12px; }
-.fw-card { border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 6%, #030605); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-.fw-card .lab { width: 5.5em; }
-.fw-card .val { width: 6em; white-space: nowrap; color: var(--text); }
+.fw-fcard { border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 6%, #030605); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.fw-fcard .lab { width: 5.5em; }
+.fw-fcard .val { width: 6em; white-space: nowrap; color: var(--text); }
 .fw-dot { flex: none; width: 14px; height: 14px; background: var(--c); box-shadow: 0 0 8px var(--c); }
 .fw-add { min-height: 120px !important; justify-content: center; border-style: dashed !important; letter-spacing: 0.2em !important; }
 .fw-msg { margin: 0; color: #ff8a8a; font: 14px var(--mono); }
@@ -1133,7 +1133,7 @@ function showWar() {
   if (window.FrontWarUI) return go();
   if (document.getElementById("fw-script")) return;
   const add = (id, src, then) => { const s = document.createElement("script"); s.id = id; s.src = src; s.onload = then; s.onerror = () => { s.remove(); box.innerHTML = '<p class="note">The war didn\'t load. Check your connection and open the tab again.</p>'; }; document.head.append(s); };
-  add("fw-rules", "war/front.js?v=10", () => add("fw-script", "war/front-ui.js?v=29", go));
+  add("fw-rules", "war/front.js?v=10", () => add("fw-script", "war/front-ui.js?v=30", go));
 }
 
 renderOrders([]); // so the bar is there from the start

@@ -549,6 +549,11 @@
     const focus = document.activeElement?.id;
     const { s, waiting } = state();
     const A = ui.admin && ui.rewind == null;
+    // readied moves of a front that has left the war can never be pushed, so they go with it
+    if (A && s && ui.plan.some((p) => p.type === "place" && !s.fronts.some((f) => f.on && f.id === p.front))) {
+      ui.plan = ui.plan.filter((p) => p.type !== "place" || s.fronts.some((f) => f.on && f.id === p.front));
+      store.set(PLAN, ui.plan.length ? JSON.stringify(ui.plan) : null);
+    }
     // before the first war the map still shows: an empty board, all ours, with no fronts
     const shown = s ?? Object.assign(W.blank(Date.now(), { fronts: [{ id: "none", name: "", on: false }] }), { war: "off", feed: [], fronts: [], never: true });
     const v = view(shown, A);
@@ -714,7 +719,7 @@
   }
   function frontCard(s, v, f) {
     const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"], mine = v.ids.filter((i) => v.reg[i] === f.id).length, id = esc(f.id);
-    return `<div class="fw-card" style="--c:${f.color};opacity:${f.on ? 1 : 0.45}">
+    return `<div class="fw-fcard" style="--c:${f.color};opacity:${f.on ? 1 : 0.45}">
       <div class="row"><span class="fw-dot"></span><input class="txt" id="fw-name-${id}" maxlength="28" aria-label="Front name" value="${esc(f.name)}" data-act="rename" data-f="${id}"><button class="btn" data-act="toggle" data-f="${id}" aria-pressed="${f.on}">${f.on ? "On" : "Off"}</button><button class="btn" data-act="shield" data-f="${id}" aria-pressed="${f.shield}" title="When on, players can't attack this front's nodes. They can still knock its troops off their own.">${shieldIcon()}<span>${f.shield ? "Shielded" : "Shield"}</span></button><span class="row tight" role="group" aria-label="Side">${Object.entries(SIDE).map(([k, w]) => `<button class="btn" style="--c:${k === "friend" ? OURS : k === "neutral" ? GREY : RED}" data-act="side" data-f="${id}" data-v="${k}" aria-pressed="${sideOf(f) === k}" title="${{ enemy: "Attacks the players.", friend: "Fights on the players' side: never moves onto their nodes, only attacks enemy fronts, and players can send troops to help it hold its nodes.", neutral: "Fights nobody and only holds its ground. Players and enemy fronts can take its nodes." }[k]}"><span>${w.btn}</span></button>`).join("")}</span><button class="btn" style="--c:${RED}" data-act="unfront" data-f="${id}" aria-label="Remove ${esc(f.name)}">✕</button></div>
       <div class="row tight">${W.PALETTE.map((c, k) => `<button class="sw" style="background:${c}" aria-label="${PALETTE_NAMES[k]}" aria-pressed="${c === f.color}" data-act="color" data-f="${id}" data-v="${c}"></button>`).join("")}<label class="wheel" data-on="${!W.PALETTE.includes(f.color)}" title="Any colour" style="--pick:${f.color}"><input type="color" aria-label="Pick any colour" value="${f.color}" data-act="color" data-f="${id}"></label></div>
       <label class="row"><span class="k lab">Direction</span><input type="range" min="0" max="355" step="5" value="${f.dir}" data-act="dir" data-f="${id}"><span class="k val" data-out>${f.dir}° ${dirs[Math.round(f.dir / 45) % 8]}</span></label>
@@ -1179,7 +1184,7 @@
   }
   // ---- input ----
   function pickNode(i) {
-    ui.msg = "";
+    ui.msg = ""; ui.front = null; // the node's panel takes the front's place
     if (!groupOn()) { ui.pick = i; return; }
     ui.group = ui.group.includes(i) ? ui.group.filter((x) => x !== i) : [...ui.group, i];
   }
@@ -1312,7 +1317,7 @@
       case "planrm": return setPlan(ui.plan.filter((_, k) => k !== Number(t.dataset.k)));
       case "planclear": return setPlan([]);
       case "planplus": case "planminus": return setPlan(ui.plan.map((p, k) => (k === Number(t.dataset.k) ? { ...p, n: Math.max(1, p.n + (a === "planplus" ? 10 : -10)) } : p)));
-      case "planpick": ui.pick = W.nodeOf(ui.plan[Number(t.dataset.k)].node); return render();
+      case "planpick": ui.front = null; ui.pick = W.nodeOf(ui.plan[Number(t.dataset.k)].node); return render();
       case "push": return push();
       case "place": return move("place", { node, front: f, n: Math.min(amt(), W.spare(s, f)) });
       case "pull": return move("pull", { node, n: Math.min(amt(), s.them[ui.pick]) });
