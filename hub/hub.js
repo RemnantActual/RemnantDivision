@@ -6,17 +6,21 @@
   const me = document.currentScript;
   const root = new URL("..", me.src).href; // the site's top folder
   const here = me.dataset.section || "";
-  // [id, name, path, starts a new group, other pages it also stands for]
+  // [id, name, path, starts a new group, other pages it also stands for, the item it's under]
+  // One that's under another item isn't in the bar: that item is marked while it's open. It stays in this list so
+  // the Council can still take it offline.
   const SECTIONS = [
     ["board", "Notices", "board/"],
     // Each board tab has its own page, so it can be added to a home screen as an app by itself.
-    ["war", "War", "board/war.html"],
     ["projects", "Projects", "board/projects.html"],
+    ["tools", "Tools", "board/tools.html"], // finished tools: ORIS, the Detective Board, and projects marked done as tools
+    ["games", "Games", "board/games.html"],
     ["songs", "Song of the Day", "board/songs.html"],
-    ["game", "Null Route", "board/nullroute.html"],
+    ["war", "War", "board/war.html", false, null, "games"],
+    ["game", "Null Route", "board/nullroute.html", false, null, "games"],
     ["ccn", "CCN", "ccn/", true],
-    ["oris", "ORIS", "oris/"],
-    ["detective", "Detective Board", "detective/"],
+    ["oris", "ORIS", "oris/", false, null, "tools"],
+    ["detective", "Detective Board", "detective/", false, null, "tools"],
     // Lore and Canon are one item: the board's Lore entries (board/lore.html) and the Canon reference link to each other.
     ["canon", "Lore", "canon/", false, ["lore"]],
     // Members' files, the roster and the intake form: signed in with Discord, through Core Systems (personnel/).
@@ -35,11 +39,12 @@
   // page (war.html, ...) says which it is in <html data-tab>, and an address after the "#" can change it.
   const pageTab = document.documentElement.dataset.tab;
   const boardPage = (h) => h === "" || h === "#" ? pageTab || "board" : h === "#songs" ? "songs" : /^#war(\/.*)?$/.test(h) ? "war" : h === "#nullroute" ? "game"
+    : h === "#tools" ? "tools" : h === "#games" ? "games" : window.rdIsTool?.(h) ? "tools" // a finished tool's post: the board knows which are
     : /^#project(s|-\d+)$/.test(h) ? "projects" : /^#lore(-\d+)?$/.test(h) ? "lore" : "board";
   const current = () => here === "board" ? boardPage(location.hash)
     : here === "construction" ? (new URLSearchParams(location.search).get("s") || "").trim().toLowerCase() : here; // that page stands in for the section it names
   const mark = () => {
-    const now = current();
+    const open = current(), now = SECTIONS.find((s) => s[0] === open)?.[5] ?? open;
     let on = null;
     for (const a of nav.children) {
       const is = a.dataset.s === now || (a.dataset.also || "").split(" ").includes(now);
@@ -48,7 +53,8 @@
     // On a phone the row slides sideways: bring the open one into view without moving the page.
     if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2);
   };
-  for (const [id, name, path, group, also] of SECTIONS) {
+  for (const [id, name, path, group, also, under] of SECTIONS) {
+    if (under) continue;
     const a = document.createElement("a");
     a.dataset.s = id; a.textContent = name;
     if (also) a.dataset.also = also.join(" ");
@@ -65,7 +71,7 @@
   }
   // Pinned to the top on these sections. iPhone Safari blurs and dims whatever sits under the clock, but not a pinned solid bar.
   // CCN is left out: its pages come from another repository and may have pinned headers of their own.
-  if (["board", "home", "canon", "construction", "personnel"].includes(here)) bar.classList.add("rd-sticky");
+  if (["board", "home", "canon", "construction", "personnel", "404"].includes(here)) bar.classList.add("rd-sticky");
   if (here === "canon") document.documentElement.classList.add("rd-canon");
   if (me.dataset.app != null) {
     document.documentElement.classList.add("rd-app");
@@ -117,6 +123,12 @@
       const down = Boolean(s && mine(s[0])), go = a.querySelector(".go");
       a.classList.toggle("rd-down", down);
       if (go) go.textContent = down ? "Offline" : "Open";
+    }
+    // The cards on Tools and Games
+    if (here === "board") for (const a of document.querySelectorAll("a[data-section]")) {
+      a.classList.toggle("rd-down", mine(a.dataset.section));
+      const go = a.querySelector(".go");
+      if (go) go.textContent = mine(a.dataset.section) ? "Offline" : "Open";
     }
     gate();
   }
@@ -202,6 +214,7 @@
 
   mark();
   addEventListener("hashchange", mark);
+  addEventListener("rd-tab", () => { mark(); gate(); }); // the board found out which tab a post is on
   // The bar's stylesheet and fonts may still be loading on the first mark, so place the row again once they are.
   addEventListener("load", mark, { once: true });
   document.fonts?.ready.then(mark);

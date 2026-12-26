@@ -15,6 +15,7 @@ Live (once Pages is on): https://remnantactual.github.io/RemnantDivision/
 | `oris/` | ORIS studio | ORIS `web/` |
 | `detective/` | Detective Board. `detective/boards/fnaf.json` is the FNaF Timeline project's board, opened at `detective/?board=fnaf` (the button on that project: `PROJECT_BOARDS` in `board/index.html`). It is built outside this repo; don't edit it by hand | DetectiveBoard |
 | `canon/` | Palingenesis, in the site's style (`canon/division.css`). Two prebuilt Detective Boards, built on each publish by `scripts/canon-boards.js`: the Verse (`verse-board.json`, from `verse-web.json`; it replaced the connection web, and `connections.html` now sends old links to it) and the Bible (`bible-board.json`, from `bible-web.json`; it replaced the Bible web, and `bible-web.html` sends old links to it). Open them at `detective/?board=verse` and `?board=bible` | palingenesis |
+| `404.html` | Page not found, for any address on the site that doesn't exist. Its links start from `/RemnantDivision/`, so it works from any folder | new |
 | `ccn-app/` | CCN's manifest and icons; the publish copies them into `ccn/` so CCN can be added to a home screen | new |
 | `construction/` | Under construction page for a section that isn't ready: link to `construction/?s=Name` and it shows that name. | new |
 | `hub/` | The bar (`hub.js`, `hub.css`): the one menu for the whole site, the board's pages included. Each page loads `hub.js` at the end of its `<body>` | new |
@@ -25,11 +26,28 @@ The old repos are not touched. The copies here won't pick up later changes made 
 ## Adding a section to a home screen
 
 Every item in the bar can be added to a phone's home screen (or installed from the browser) as an app of its own:
-Notices (`board/`), War, Projects, Song of the Day, Lore and Null Route (Lore's page is in the bar under the one Lore item it shares with Canon) (`board/war.html`, `projects.html`,
+Notices (`board/`), War, Projects, Tools, Games, Song of the Day, Lore and Null Route (Lore's page is in the bar under the one Lore item it shares with Canon) (`board/war.html`, `projects.html`, `tools.html`, `games.html`,
 `songs.html`, `lore.html`, `nullroute.html`), CCN, ORIS, Detective Board and Canon. Each has its own manifest and `id`.
 The board's tab pages are copies of `board/index.html` made on each publish by `scripts/board-pages.js` (they're not
 kept in the repo: edit `board/index.html`); their manifests are `board/<tab>.webmanifest`. `board/#war` and the
 other old addresses still work.
+
+## Projects, Tools and Games
+
+A project is an open `Project: ...` issue. Hidden lines at the top of it set how it shows:
+
+| Line | What it does |
+|---|---|
+| `<!-- status: active -->` | `active`, `ongoing`, `planned`, `paused` or `done`. `ongoing` is for things that never finish; they always stay on Projects |
+| `<!-- due: 2026-12-31 -->` | Optional deadline |
+| `<!-- tool: yes -->` | Optional. Once the status is `done`, the project shows on Tools. Without it, a done project folds away on Projects |
+| `<!-- updated: 2026-12-31 -->` | Optional "Last updated" date, typed by hand |
+
+Put `tool` and `updated` last: Core Systems doesn't know them yet, and stops reading hidden lines there. It doesn't
+know `ongoing` either, so saving an ongoing project from the Council's form or `/site` can change its status.
+
+ORIS and the Detective Board on Tools, and everything on Games, are the `TOOLS` and `GAMES` lists in
+`board/index.html`. Each can have an `updated` date too, and one with no `href` is hidden.
 
 ## Adding a skin
 

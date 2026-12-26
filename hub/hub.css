@@ -46,5 +46,5 @@ html.rd-off { background-color: #000 !important; } html.rd-off body { background
 .rd-offline .rd-go a:hover, .rd-offline .rd-go button:hover { border-color: #4ef08a; }
 .rd-offline .rd-go :focus-visible { outline: 2px solid #4ef08a; outline-offset: 2px; }
 .rd-bar nav a.rd-down { color: #7d8883; text-decoration: line-through; }
-main a.panel.rd-down { opacity: .55; }
-main a.panel.rd-down .go { color: #ffb22e; }
+main a.panel.rd-down, main a.job.rd-down { opacity: .55; }
+main a.panel.rd-down .go, main a.job.rd-down .go { color: #ffb22e; }

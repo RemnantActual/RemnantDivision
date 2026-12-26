@@ -182,6 +182,16 @@ a.today[aria-expanded="true"] .art::after { width: 18px; height: 18px; }
 .job .state b.active { color: var(--green); }
 .job .state b.planned { color: #8fd8ff; }
 .job .state b.paused { color: #ffb547; }
+.job .state b.ongoing { color: #5fe0d0; }
+/* The cards on Tools and Games: links to a section, in the same frame as a project. */
+a.job { --card: var(--green); display: block; padding: 16px 18px; color: var(--text); text-decoration: none; }
+a.job.gold { --card: #f4dd55; } /* ORIS's own colour */
+.hud:has(> a.job.gold)::before, .hud:has(> a.job.gold)::after, .hud:hover > a.job.gold { border-color: #f4dd55; }
+a.job h3 { display: block; font: 600 21px/1.3 var(--display); }
+a.job:hover h3, a.job:focus-visible h3 { color: var(--card); }
+a.job p { margin: 6px 0 0; color: var(--muted); }
+a.job .go { display: block; margin-top: 12px; font: 13px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--card); }
+a.job .go::after { content: " >"; }
 .job .state time { font: inherit; color: inherit; }
 .job-open { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 18px; border: 1px solid var(--rule-hi); border-top: 0; background: var(--panel); color: var(--green); font: 14px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
 .job-open:hover, .job-open:focus-visible { border-color: var(--green); background: rgba(78, 240, 138, 0.1); }
@@ -631,6 +641,8 @@ html.fw-dozing body > :not(.fw-sleep) { visibility: hidden; } /* the page undern
   <main class="wrap" id="feed"><p class="note">Loading…</p></main>
 </div>
 <main class="wrap" id="project-list" hidden><p class="note">Loading…</p></main>
+<main class="wrap" id="tool-list" hidden><div id="tool-cards"></div><div id="tool-posts"></div></main>
+<main class="wrap" id="game-list" hidden></main>
 <main class="wrap" id="song-list" hidden><p class="note">Loading…</p></main>
 <main class="wrap" id="lore-list" hidden><p class="note">Loading…</p></main>
 <main class="wrap" id="game-box" hidden><p class="note">Loading…</p></main>
@@ -652,6 +664,9 @@ const NOTICE = /^\s*notice\s*(?::|$)\s*/i;
 const LORE = /^\s*lore\s*:\s*/i; // "Lore: Title" goes on the Lore tab
 // "Project: Title" goes on the Projects tab, "Order: Title" in the scrolling bar.
 // Hidden lines in the post set its status and, if it has one, its deadline.
+// A project can have two more, both optional: <!-- tool: yes --> puts it on the Tools tab once its status is
+// done (other done projects stay on Projects), and <!-- updated: 2026-12-31 --> shows when it was last updated.
+// Put those two after the post's other hidden lines: Core Systems doesn't know them and stops reading there.
 const JOB = /^\s*(project|order)\s*:\s*/i;
 // "Front: Terminids" (or Automatons, Illuminate) gives the whole board that faction's colours while it's open.
 // "Front: Christmas" is a skin for the whole site instead: hub/hub.js puts it on, and the board keeps its own colours.
@@ -662,7 +677,7 @@ const JOB = /^\s*(project|order)\s*:\s*/i;
 const FRONT = /^\s*front\s*(?::|$)\s*/i;
 const OFFLINE = /^\s*sections offline\s*$/i; // which sections are offline, for the bar (hub/hub.js): not a post
 const FACTIONS = ["terminids", "automatons", "illuminate"];
-const STATUS = { active: "Active", planned: "Planned", paused: "On hold", done: "Done" };
+const STATUS = { active: "Active", ongoing: "Ongoing", planned: "Planned", paused: "On hold", done: "Done" };
 // CCN keeps the songs in one issue per year, one JSON line each:
 // [date, YouTube id, title, artist, id, caption]
 const SONGS = /^Songs \d{4}$/;
@@ -672,6 +687,11 @@ const dueAt = (due) => new Date(due.length > 10 ? due : `${due}T23:59:59`);
 const dueText = (due) => (due.length > 10
   ? `<time datetime="${esc(due)}">${dueAt(due).toLocaleString(undefined, { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</time>`
   : day(`${due}T12:00`));
+// "Last updated": a day typed by hand, like 2026-12-31. Blank, or not a real day, shows nothing.
+const updatedText = (d) => {
+  const at = /^\d{4}-\d\d-\d\d$/.test(d ?? "") ? new Date(`${d}T12:00Z`) : null;
+  return at && !Number.isNaN(at.getTime()) && at.toISOString().startsWith(d) ? `Last updated ${day(`${d}T12:00`)}` : "";
+};
 
 // The site's job (scripts/tick.js) saves the posts here a minute or two after they change, so visits
 // mostly read a file instead of GitHub's API, which allows only 60 loads an hour per visitor.
@@ -713,7 +733,7 @@ async function load() {
     .flatMap((i) => i.body.match(/^\[.*\]$/gm) ?? [])
     .map((line) => JSON.parse(line))
     .sort((a, b) => b[0].localeCompare(a[0])); // stable, so same-day order is kept
-  const all = issues.filter((i) => !SONGS.test(i.title)).map((i) => ({ id: i.number, title: i.title, html: i.body_html || "", color: i.body?.match(/^<!-- color: (purple|blue|green|gold|orange|red|grey) -->/)?.[1], look: i.body?.match(/<!-- look: (signal|horizon|candle|terminal|breach|halo|directive|token|glyph) -->/)?.[1], at: i.body?.match(/<!-- date: (\d{4}-\d\d-\d\d) -->/)?.[1].concat("T12:00") ?? i.created_at, status: i.body?.match(/<!-- status: (active|planned|paused|done) -->/)?.[1] ?? "active", due: i.body?.match(/<!-- due: (\d{4}-\d\d-\d\d(?:T\d\d:\d\dZ)?) -->/)?.[1], front: i.body?.match(/<!-- front: ([a-z0-9-]+) -->/)?.[1] }))
+  const all = issues.filter((i) => !SONGS.test(i.title)).map((i) => ({ id: i.number, title: i.title, html: i.body_html || "", color: i.body?.match(/^<!-- color: (purple|blue|green|gold|orange|red|grey) -->/)?.[1], look: i.body?.match(/<!-- look: (signal|horizon|candle|terminal|breach|halo|directive|token|glyph) -->/)?.[1], at: i.body?.match(/<!-- date: (\d{4}-\d\d-\d\d) -->/)?.[1].concat("T12:00") ?? i.created_at, status: i.body?.match(/<!-- status: (active|ongoing|planned|paused|done) -->/)?.[1] ?? "active", due: i.body?.match(/<!-- due: (\d{4}-\d\d-\d\d(?:T\d\d:\d\dZ)?) -->/)?.[1], front: i.body?.match(/<!-- front: ([a-z0-9-]+) -->/)?.[1], tool: /<!-- tool: yes -->/i.test(i.body ?? ""), updated: i.body?.match(/<!-- updated: (\S+) -->/)?.[1] }))
     .sort((a, b) => new Date(b.at) - new Date(a.at));
   const fronts = all.filter((p) => FRONT.test(p.title)).map((p) => p.front ?? FACTIONS.find((f) => p.title.toLowerCase().includes(f)) ?? "none"); // newest first; not always a faction
   return { fronts, posts: all.filter((p) => !LORE.test(p.title) && !JOB.test(p.title) && !FRONT.test(p.title)), jobs: all.filter((p) => JOB.test(p.title)), lore: all.filter((p) => LORE.test(p.title)).reverse(), songs };
@@ -863,13 +883,16 @@ let shownTab = null;
 // published (scripts/board-pages.js), so it can be added to a home screen as an app by itself. Those pages
 // say which tab they open on in <html data-tab>; with no address after the "#", that tab shows.
 const HOME_TAB = document.documentElement.dataset.tab || "board";
+// The posts on Tools, known once they've loaded: a link to one (#project-N) opens that tab instead of Projects.
+let toolPosts = new Set();
+window.rdIsTool = (hash) => toolPosts.has(hash); // the bar asks too (hub/hub.js)
 function showTab() {
-  const now = location.hash === "" || location.hash === "#" ? HOME_TAB : location.hash === "#songs" ? "songs" : /^#war(\/.*)?$/.test(location.hash) ? "war" : location.hash === "#nullroute" ? "game" : /^#project(s|-\d+)$/.test(location.hash) ? "projects" : /^#lore(-\d+)?$/.test(location.hash) ? "lore" : "board";
-  for (const [tab, box] of [["board", "board"], ["war", "war-box"], ["projects", "project-list"], ["songs", "song-list"], ["lore", "lore-list"], ["game", "game-box"]]) {
+  const now = location.hash === "" || location.hash === "#" ? HOME_TAB : location.hash === "#songs" ? "songs" : /^#war(\/.*)?$/.test(location.hash) ? "war" : location.hash === "#nullroute" ? "game" : location.hash === "#tools" || toolPosts.has(location.hash) ? "tools" : location.hash === "#games" ? "games" : /^#project(s|-\d+)$/.test(location.hash) ? "projects" : /^#lore(-\d+)?$/.test(location.hash) ? "lore" : "board";
+  for (const [tab, box] of [["board", "board"], ["war", "war-box"], ["projects", "project-list"], ["tools", "tool-list"], ["games", "game-list"], ["songs", "song-list"], ["lore", "lore-list"], ["game", "game-box"]]) {
     document.getElementById(box).hidden = tab !== now;
   }
   // Switching tabs glitches the new one in; opening the page doesn't.
-  const box = document.getElementById({ board: "board", war: "war-box", projects: "project-list", songs: "song-list", lore: "lore-list", game: "game-box" }[now]);
+  const box = document.getElementById({ board: "board", war: "war-box", projects: "project-list", tools: "tool-list", games: "game-list", songs: "song-list", lore: "lore-list", game: "game-box" }[now]);
   // The game is only fetched the first time its tab opens, and it pauses when you leave.
   if (now === "game") {
     if (window.NullRoute) NullRoute.show();
@@ -888,11 +911,11 @@ function showTab() {
     box.classList.add("glitch-in");
   }
   shownTab = now;
-  document.title = `Outer Heaven · ${{ board: "Notices", war: "War", projects: "Projects", songs: "Song of the Day", lore: "Lore", game: "Null Route" }[now]}`;
+  document.title = `Outer Heaven · ${{ board: "Notices", war: "War", projects: "Projects", tools: "Tools", games: "Games", songs: "Song of the Day", lore: "Lore", game: "Null Route" }[now]}`;
 }
 addEventListener("hashchange", () => {
   showTab();
-  if (["#projects", "#songs", "#lore", "#nullroute"].includes(location.hash) || /^#war(\/.*)?$/.test(location.hash)) scrollTo(0, 0);
+  if (["#projects", "#tools", "#games", "#songs", "#lore", "#nullroute"].includes(location.hash) || /^#war(\/.*)?$/.test(location.hash)) scrollTo(0, 0);
   else openLinked();
 });
 showTab();
@@ -929,21 +952,43 @@ function openLinked() {
 
 // Projects with a Detective Board to open, by post number: the board's name in detective/?board=.
 const PROJECT_BOARDS = { 15: "fnaf" };
-// Newest first, with anything done folded away at the end.
+// Finished tools and games that are sections of the site. updated: the day it was last updated, typed by hand like
+// "2026-12-31"; leave it "" to show nothing. section: its id in hub/hub.js, so its card says when it's offline.
+// One with no href isn't shown.
+const TOOLS = [
+  { name: "ORIS", href: "../oris/", section: "oris", gold: true, updated: "", text: "Tactical-HUD videos of real places: terrain scans, lock-ons and satellite dives." },
+  { name: "Detective Board", href: "../detective/", section: "detective", updated: "", text: "A case board: people, places, events and evidence tied together with string. Saves in your browser only." },
+];
+const GAMES = [
+  { name: "War", href: "war.html", section: "war", text: "The front-lines war. A live map of every node, front and order." },
+  { name: "Null Route", href: "nullroute.html", section: "game", text: "Key each node's arrow code before the trace finds you." },
+  { name: "The Long Hallway", href: "", text: "" }, // hidden until it has a link
+];
+const card = (c) => `<div class="hud"><a class="job${c.gold ? " gold" : ""}" href="${esc(c.href)}"${c.section ? ` data-section="${c.section}"` : ""}><h3>${esc(c.name)}</h3>${c.text ? `<p>${esc(c.text)}</p>` : ""}${updatedText(c.updated) ? `<span class="state">${updatedText(c.updated)}</span>` : ""}<span class="go">Open</span></a></div>`;
+const cards = (label, list) => `<p class="label">${label}</p>${list.filter((c) => c.href).map(card).join("")}`;
+document.getElementById("tool-cards").innerHTML = cards("Tools", TOOLS);
+document.getElementById("game-list").innerHTML = cards("Games", GAMES);
+
+// Newest first, with anything done folded away at the end. Done tools go on the Tools tab instead.
 function renderProjects(jobs) {
-  const box = document.getElementById("project-list");
+  const box = document.getElementById("project-list"), toolBox = document.getElementById("tool-posts");
   const projects = jobs.filter((p) => /^\s*project/i.test(p.title));
-  const was = new Set([...box.querySelectorAll("details[open]")].map((d) => d.id)); // keep your place on a refresh
+  const was = new Set([...box.querySelectorAll("details[open]"), ...toolBox.querySelectorAll("details[open]")].map((d) => d.id)); // keep your place on a refresh
   const fold = (id) => `id="${id}"${was.has(id) ? " open" : ""}`;
   const row = (p) => `<div class="hud"><details class="job" ${fold(`project-${p.id}`)}><summary><h3>${esc(p.title.replace(JOB, ""))}</h3>
-    <span class="state"><b class="${p.status}">${STATUS[p.status]}</b>${p.due && p.status !== "done" ? ` · Due ${dueText(p.due)}` : ""}</span></summary>${p.html ? `<div class="body">${p.html}</div>` : ""}</details>${PROJECT_BOARDS[p.id] ? `<a class="job-open" href="../detective/?board=${PROJECT_BOARDS[p.id]}">Open the board <span aria-hidden="true">&rarr;</span></a>` : ""}</div>`;
+    <span class="state"><b class="${p.status}">${STATUS[p.status]}</b>${p.due && p.status !== "done" ? ` · Due ${dueText(p.due)}` : ""}${updatedText(p.updated) ? ` · ${updatedText(p.updated)}` : ""}</span></summary>${p.html ? `<div class="body">${p.html}</div>` : ""}</details>${PROJECT_BOARDS[p.id] ? `<a class="job-open" href="../detective/?board=${PROJECT_BOARDS[p.id]}">Open the board <span aria-hidden="true">&rarr;</span></a>` : ""}</div>`;
   const order = Object.keys(STATUS);
   const current = projects.filter((p) => p.status !== "done").sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
-  const done = projects.filter((p) => p.status === "done");
+  const isTool = (p) => p.status === "done" && Boolean(p.tool);
+  const done = projects.filter((p) => p.status === "done" && !isTool(p)), tools = projects.filter(isTool);
+  toolBox.innerHTML = tools.map(row).join("");
+  toolPosts = new Set(tools.map((p) => `#project-${p.id}`));
+  // A link to one of these posts belongs to whichever tab it's on now.
+  if (/^#project-\d+$/.test(location.hash) && (shownTab === "tools") !== toolPosts.has(location.hash)) { showTab(); dispatchEvent(new Event("rd-tab")); }
   box.innerHTML = `<p class="label">Projects <small>${current.length}</small></p>` + (current.map(row).join("") || `<p class="note">No active projects.</p>`) +
     (done.length ? `<details ${fold("done-projects")}><summary>Done (${done.length})</summary>${done.map(row).join("")}</details>` : "");
   // Folding one away stops whatever is playing inside it.
-  for (const d of box.querySelectorAll("details")) d.addEventListener("toggle", () => {
+  for (const d of [...box.querySelectorAll("details"), ...toolBox.querySelectorAll("details")]) d.addEventListener("toggle", () => {
     if (d.open) return;
     for (const m of d.querySelectorAll("video, audio")) m.pause();
     if (d.querySelector(".embed iframe[src*='autoplay=1']")) closePlayer?.();
@@ -1060,7 +1105,7 @@ function render({ posts, jobs, songs, lore, fronts = [] }) {
       <a class="stamp" href="#post-${p.id}">${day(p.at)}</a></div>${p.html ? `<div class="body">${p.html}</div>` : ""}</article>`).join("")
       || `<p class="note">No announcements yet.</p>`) +
     (notices.length > 1 ? `<details><summary>Earlier notices</summary>${notices.slice(1).map((p) => `<div class="old">${noticeHtml(p)}${day(p.at)}</div>`).join("")}</details>` : "");
-  for (const id of ["notice", "feed", "project-list", "lore-list"]) embedLinks(document.getElementById(id));
+  for (const id of ["notice", "feed", "project-list", "tool-posts", "lore-list"]) embedLinks(document.getElementById(id));
 }
 
 let shown = null; // what's on the page now

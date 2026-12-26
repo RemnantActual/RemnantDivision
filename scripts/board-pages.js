@@ -11,6 +11,8 @@ const dir = path.join(__dirname, "..", "board");
 const PAGES = [
   ["war", "war", "War", "War"],
   ["projects", "projects", "Projects", "Projects"],
+  ["tools", "tools", "Tools", "Tools"],
+  ["games", "games", "Games", "Games"],
   ["songs", "songs", "Song of the Day", "Song of the Day"],
   ["lore", "lore", "Lore", "Lore"],
   ["nullroute", "game", "Null Route", "Null Route"],
