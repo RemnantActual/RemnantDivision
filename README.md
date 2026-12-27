@@ -44,8 +44,7 @@ A project is an open `Project: ...` issue. Hidden lines at the top of it set how
 | `<!-- tool: yes -->` | Optional. Once the status is `done`, the project shows on Tools. Without it, a done project folds away on Projects |
 | `<!-- updated: 2026-12-31 -->` | Optional "Last updated" date, typed by hand |
 
-Put `tool` and `updated` last: Core Systems doesn't know them yet, and stops reading hidden lines there. It doesn't
-know `ongoing` either, so saving an ongoing project from the Council's form or `/site` can change its status.
+All of these can be set from the Council's form on Projects, or with `/site` in Discord.
 
 ORIS, the Detective Board and the Character Creator on Tools, and everything on Games, are the `TOOLS` and `GAMES` lists in
 `board/index.html`. Each can have an `updated` date too, and one with no `href` is hidden.

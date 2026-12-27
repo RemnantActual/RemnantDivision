@@ -15,7 +15,7 @@ const FRONT_NAMES = { none: "No front colours", terminids: "Terminids", automato
 const KINDS = { notice: "Notice", order: "Order", announcement: "Announcement", project: "Project", lore: "Lore entry", song: "Song of the Day" };
 const SKIN_NAMES = { ...FRONT_NAMES, none: "None", christmas: "Christmas", takeover: "Automaton Takeover", infestation: "Terminid Infestation", newyear: "New Year", blackout: "Blackout" };
 const LOOK_NAMES = { none: "Normal", signal: "Green camera footage", horizon: "Black and white", candle: "One lit candle", terminal: "Green console", breach: "Red alert", halo: "Gold sigil", directive: "Trial directive", token: "Spectrum token", glyph: "Glyph band" };
-const STATUS_NAMES = { active: "Active", planned: "Planned", paused: "On hold", done: "Done" };
+const STATUS_NAMES = { active: "Active", ongoing: "Ongoing", planned: "Planned", paused: "On hold", done: "Done" };
 
 let pw = null, data = null;
 
@@ -173,7 +173,7 @@ async function open(kind, editing = null, msg = null) {
   const cur = editing != null ? items.find((x) => String(x.id) === String(editing)) : null;
   const line = (x) => kind === "lore" ? `<b>${esc(x.title)}</b><small>${esc(x.body.replace(/\s+/g, " ").slice(0, 70))}</small>`
     : kind === "announcement" ? `<b>${esc(x.title)}</b><small>${esc(x.date || x.at || "")}${x.look && x.look !== "none" ? ` · ${esc(LOOK_NAMES[x.look] ?? x.look)}` : x.color && x.color !== "none" ? ` · ${esc(COLOR_NAMES[x.color] ?? x.color)}` : ""}</small>`
-    : kind === "project" ? `<b>${esc(x.title)}</b><small>${esc(STATUS_NAMES[x.status] ?? x.status)}${x.due ? ` · due ${esc(new Date(x.due + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }))}` : ""}</small>`
+    : kind === "project" ? `<b>${esc(x.title)}</b><small>${esc(STATUS_NAMES[x.status] ?? x.status)}${x.tool ? (x.status === "done" ? " · on Tools" : " · Tools when done") : ""}${x.due ? ` · due ${esc(new Date(x.due + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }))}` : ""}</small>`
     : kind === "notice" ? `<b>${esc(x.body.split("\n")[0])}</b><small>${esc(COLOR_NAMES[x.color] ?? x.color)} · ${esc(x.at ?? "")}</small>`
     : kind === "order" ? `<b>${esc(x.title)}</b><small>${x.status === "paused" ? "On hold" : "Active"}${x.due ? ` · due ${esc(x.due.length > 10 ? new Date(x.due.replace("Z", ":00Z")).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : new Date(x.due + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "short" }))}` : ""}${x.front !== "none" ? ` · ${esc(FRONT_NAMES[x.front] ?? x.front)}` : ""}</small>`
     : `<b>${esc(x.title)} · ${esc(x.artist)}</b><small>${esc(x.date)}${x.caption ? ` · ${esc(x.caption.slice(0, 60))}` : ""}</small>`;
@@ -192,7 +192,8 @@ async function open(kind, editing = null, msg = null) {
     : kind === "project"
     ? `<label for="cp-title">Project</label><input id="cp-title" maxlength="200" value="${esc(cur?.title ?? "")}" placeholder="e.g. Rebuild the archive" required>
        <label for="cp-body">Details (optional)</label><textarea id="cp-body" maxlength="1500" style="min-height:110px">${esc(cur?.body ?? "")}</textarea>
-       <div class="cp-two"><div><label for="cp-status">Status</label><select id="cp-status">${opts(Object.keys(STATUS_NAMES), STATUS_NAMES, cur?.status ?? "active")}</select></div><div><label for="cp-day">Due (optional)</label><input id="cp-day" type="date" value="${esc(cur?.due ?? "")}"></div></div>`
+       <div class="cp-two"><div><label for="cp-status">Status</label><select id="cp-status">${opts(Object.keys(STATUS_NAMES), STATUS_NAMES, cur?.status ?? "active")}</select></div><div><label for="cp-day">Due (optional)</label><input id="cp-day" type="date" value="${esc(cur?.due ?? "")}"></div></div>
+       <div class="cp-two"><div><label for="cp-tool">When it's done</label><select id="cp-tool">${opts(["no", "yes"], { no: "Fold away on Projects", yes: "Show on Tools" }, cur?.tool ? "yes" : "no")}</select></div><div><label for="cp-updated">Last updated (optional)</label><input id="cp-updated" type="date" value="${esc(cur?.updated ?? "")}"></div></div>`
     : kind === "notice"
     ? `<label for="cp-body">Notice</label><textarea id="cp-body" maxlength="1500" required>${esc(cur?.body ?? "")}</textarea>
        <label for="cp-color">Colour</label><select id="cp-color">${opts(all.colors, COLOR_NAMES, cur?.color ?? "none")}</select>`
@@ -218,7 +219,7 @@ async function open(kind, editing = null, msg = null) {
       <div class="cp-prev" id="cp-prev" hidden></div>
     </form>`;
   d.innerHTML = `<h2>${esc(KINDS[kind])}${kind === "song" ? "" : "s"}</h2>
-    <p class="cp-note">${kind === "announcement" ? "Announcements are listed under the notice. A Look other than Normal replaces the colour." : kind === "lore" ? "Entries go on the Lore tab, oldest first." : kind === "project" ? "Projects go on the Projects tab; Done ones fold away at the bottom." : kind === "order" ? "Orders here go in the board's scrolling bar. The /a Order from CCN is separate and shows there by itself." : kind === "song" ? "Adding one makes it today's song." : "The banner at the top of the board."} Changes reach the board within seconds; the Council bar says when they're live.</p>
+    <p class="cp-note">${kind === "announcement" ? "Announcements are listed under the notice. A Look other than Normal replaces the colour." : kind === "lore" ? "Entries go on the Lore tab, oldest first." : kind === "project" ? "Projects go on the Projects tab; Ongoing ones always stay there, and Done ones fold away at the bottom or move to Tools." : kind === "order" ? "Orders here go in the board's scrolling bar. The /a Order from CCN is separate and shows there by itself." : kind === "song" ? "Adding one makes it today's song." : "The banner at the top of the board."} Changes reach the board within seconds; the Council bar says when they're live.</p>
     ${kind === "song" ? formHtml + `<h2 style="font-size:18px;margin-top:18px">Songs</h2>` + listHtml : listHtml + formHtml + goneHtml}`;
   if (kind === "song") d.scrollTop = 0; // the form is at the top: editing a song lower down jumps back up to it
   const say = (t, ok) => { const m = d.querySelector("#cp-msg"); m.textContent = t; m.className = `cp-msg ${ok ? "ok" : "bad"}`; };
@@ -276,7 +277,7 @@ async function open(kind, editing = null, msg = null) {
     if (kind === "notice") Object.assign(req, { body: v("cp-body"), color: v("cp-color") });
     else if (kind === "announcement") Object.assign(req, { title: v("cp-title"), body: v("cp-body"), color: v("cp-color"), look: v("cp-look"), date: v("cp-date") });
     else if (kind === "lore") Object.assign(req, { title: v("cp-title"), body: v("cp-body") });
-    else if (kind === "project") Object.assign(req, { title: v("cp-title"), body: v("cp-body"), status: v("cp-status"), due: v("cp-day") });
+    else if (kind === "project") Object.assign(req, { title: v("cp-title"), body: v("cp-body"), status: v("cp-status"), due: v("cp-day"), tool: v("cp-tool") === "yes", updated: v("cp-updated") });
     else if (kind === "order") {
       const day = v("cp-day"), time = v("cp-time");
       if (time && !day) return say("Pick a day for the deadline, or clear the time.", false);
@@ -383,8 +384,8 @@ function preview(kind, v) {
     return `<article class="${look !== "none" ? esc(look) : `hud ${color === "none" ? "" : esc(color)}`}"><div class="${look !== "none" || color === "none" ? "" : `tint ${esc(color)}`}"><h2>${esc(v("cp-title") || "Title")}</h2><span class="stamp">${date}</span></div>${body ? `<div class="body">${body}</div>` : ""}</article>`;
   }
   if (kind === "project") {
-    const st = v("cp-status"), due = v("cp-day");
-    return `<div class="hud"><details class="job" open><summary><h3>${esc(v("cp-title") || "Project")}</h3><span class="state"><b class="${esc(st)}">${esc(STATUS_NAMES[st] ?? st)}</b>${due && st !== "done" ? ` · Due ${new Date(due + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "long" })}` : ""}</span></summary>${body ? `<div class="body">${body}</div>` : ""}</details></div>`;
+    const st = v("cp-status"), due = v("cp-day"), up = v("cp-updated");
+    return `<div class="hud"><details class="job" open><summary><h3>${esc(v("cp-title") || "Project")}</h3><span class="state"><b class="${esc(st)}">${esc(STATUS_NAMES[st] ?? st)}</b>${due && st !== "done" ? ` · Due ${new Date(due + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "long" })}` : ""}${up ? ` · Last updated ${new Date(up + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}` : ""}</span></summary>${body ? `<div class="body">${body}</div>` : ""}</details></div>`;
   }
   if (kind === "lore") return `<details class="lore" open><summary>${esc(v("cp-title") || "Title")}</summary><div class="body">${body}</div></details>`;
   // an order: its line in the scrolling bar, then its details
