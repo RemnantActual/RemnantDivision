@@ -66,12 +66,18 @@ p { font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 @media (max-width: 760px) { #title { top: 18px; left: 12px; } #title { max-width: 124px; } #title .kicker, #title .sub { display: none; } #title h1 { margin: 0; font-size: 17px; line-height: 1.1; } #tools { top: 18px; } }
 
 .soon { font-family: var(--mono); letter-spacing: .06em; text-transform: uppercase; margin: 14px 0 0; padding: 9px 12px; max-width: none; border: 1px solid var(--line); border-left: 3px solid var(--amber); color: var(--amber); font-size: 13px; }
+/* the outfit figure */
+.list .soon { margin: 0 0 14px; padding: 7px 9px; font-size: 11px; line-height: 1.35; } .more { margin-top: 10px; } .more button { flex: 0 0 auto; min-height: 40px; font-size: 12px; } .more .full { border-color: var(--amber); }
+.fit { display: grid; grid-template-columns: minmax(150px, 46%) minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 6px; } .doll { position: sticky; top: 4px; aspect-ratio: 200 / 470; width: min(100%, calc((54dvh - 64px) * .4255)); justify-self: center; } @media (min-width: 820px) { .doll { width: min(100%, calc((100dvh - 160px) * .4255)); } } .doll svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: rgba(78,240,138,.16); stroke: var(--on); stroke-width: 1.5; stroke-opacity: .55; }
+.spot { position: absolute; min-height: 0; padding: 0; overflow: hidden; background: rgba(2,4,3,.72); border: 1px dashed #4d6a5c; } .spot.full { border-style: solid; border-color: #6f8f7f; } .spot.outer { background: rgba(2,4,3,.5); } .spot[aria-pressed=true] { border: 2px solid var(--amber); background: rgba(40,28,4,.8); }
+.spot canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } .spot.gloves canvas { inset: auto; top: -135%; left: -8%; width: 370%; height: 370%; } .spot.gloves + .gloves canvas { left: auto; right: -8%; } .spot.inner { background: rgba(2,4,3,.86); } .spot span { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 1px; font: 9px/1 var(--mono); letter-spacing: 0; color: var(--ink); background: rgba(0,0,0,.66); white-space: nowrap; } .spot.outer span { bottom: auto; top: 0; } .spot[aria-pressed=true] span { color: var(--amber); }
+.list .name { font: 700 18px/1.1 var(--display); text-transform: uppercase; margin-bottom: 10px; } .side { display: grid; grid-template-columns: 1fr 1fr; } .side button { padding: 0; min-height: 40px; } .list h2 { margin: 16px 0 8px; font-size: 12px; letter-spacing: .06em; flex-wrap: wrap; } .list h2::after { display: none; } .list .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); margin: 0; padding: 0; overflow: visible; } .list .it { min-height: 106px; }
 </style></head><body>
 <div id="app"><section id="view" aria-label="Your copy"><canvas id="gl"></canvas><div id="title"><p class="kicker">Remnant Division</p><h1>Character Creator</h1><p class="sub">Drag to turn, pinch to zoom</p></div><div id="tools"><button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button><button id="dice">Random</button></div><div id="poses" role="group" aria-label="Poses" hidden></div><button id="pose" aria-expanded="false" aria-controls="poses">Pose</button></section><nav id="tabs" role="tablist"></nav><section id="panel" role="tabpanel"></section></div>
 <div id="msg" role="status"></div><div id="shot" hidden><img alt="Picture of your copy"><p style="margin:0">Hold or right-click the picture to save it.</p><div class="row"><button id="shotx">Close</button></div></div><div id="load"><div id="loadt">Unpacking the wardrobe…</div></div>
 
 <noscript><p style="padding:16px">The character creator needs JavaScript.</p></noscript>
-<script>window.KIT_URL = "kit.glb?v=c98d23e2"; window.KIT_SIZE = 5820516;</script>
-<script type="module" src="creator.js?v=f3d79700"></script>
+<script>window.KIT_URL = "kit.glb?v=937c4629"; window.KIT_SIZE = 5806456;</script>
+<script type="module" src="creator.js?v=1aa7faa4"></script>
 <script src="../hub/hub.js" data-section="creator" data-app></script>
 </body></html>
