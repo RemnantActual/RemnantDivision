@@ -53565,6 +53565,7 @@ const Own = {
   put(m) {   // on the stage in place of whatever was there
     const old = App.root; if (old) { const f = Figure.of(old); Figure.remove(old); App.s.remove(old); f.mesh.geometry.dispose(); f.mesh.skeleton.dispose(); }
     const g = App.root = Figure.wrap(m.heads, m.geo, m.mats, { height: m.h, facing: '+z' }), rig = App.rig = Pose.rig(m.heads, m.wide); rig.names = rig.names.filter((n) => !/^(Coat|Toes)/.test(n));
+    for (const s of ['L', 'R']) { const A = rig.arm[s], u = A.u.clone().normalize(); if (u.clone().cross(A.f.clone().normalize()).length() < 0.12) A.n = u.cross(new THREE.Vector3(0, 0, 1)).normalize(); }   // arms made dead straight don't show which way the elbows bend: forward
     for (const s of ['L', 'R']) for (const [n, p] of [['Up', 'Shoulder.' + s], ['ArmM', 'Shoulder.' + s], ['ElbowM', 'UpperArm.' + s], ['Fore', 'LowerArm.' + s], ['HipM', 'Hips'], ['KneeM', 'UpperLeg.' + s]]) if (!rig.H[n + '.' + s]) { rig.H[n + '.' + s] = rig.H[p]; rig.P[n + '.' + s] = p; }   // joints the poses work out and this skeleton doesn't have: for the sums only
     App.s.add(g); App.fig = Figure.of(g); App.own = m; App.dirty = false; this.legs = {};
   },
