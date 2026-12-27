@@ -53543,6 +53543,67 @@ const Glb = {
     return { scene: root, clips };
   },
 };
+const Coat = {
+  CELL: 0.042, GAP: 0.014,
+  make(m) {
+    const g = m.geo, P0 = g.attributes.position.array.slice(), N0 = g.attributes.normal.array.slice(), J = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, I = g.index.array, n = P0.length / 3, name = m.heads.map((h) => h[0]), isC = name.map((s) => s.startsWith('Coat')); if (!isC.some(Boolean)) return null;
+    const free = new Float32Array(n), side = new Uint8Array(n), V = []; for (let i = 0; i < n; i++) { let c = 0, r = 0; for (let k = 0; k < 4; k++) { const j = J[i * 4 + k], w = W[i * 4 + k]; if (isC[j]) { c += w; if (name[j].includes('.R')) r += w; } } free[i] = c; side[i] = r * 2 > c ? 1 : 0; if (c > 0.02) V.push(i); }
+    const cell = new Map(), of = new Int32Array(n).fill(-1), sum = []; for (const i of V) { const k = side[i] + '|' + [0, 1, 2].map((a) => Math.floor(P0[i * 3 + a] / this.CELL)).join(); let q = cell.get(k); if (q === undefined) { cell.set(k, q = sum.length); sum.push([0, 0, 0, 0, 0]); } of[i] = q; const s = sum[q]; for (let a = 0; a < 3; a++) s[a] += P0[i * 3 + a]; s[3] += free[i]; s[4]++; }
+    const N = sum.length, B = new Float32Array(N * 3), mob = new Float32Array(N); sum.forEach((s, q) => { for (let a = 0; a < 3; a++) B[q * 3 + a] = s[a] / s[4]; mob[q] = Math.max(0, Math.min(1, (s[3] / s[4] - 0.15) / 0.6)); });
+    const near = Array.from({ length: N }, () => new Set()), T = []; for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2]; if (of[a] < 0 || of[b] < 0 || of[c] < 0) continue; T.push(a, b, c); for (const [x, y] of [[a, b], [b, c], [c, a]]) if (of[x] !== of[y]) { near[of[x]].add(of[y]); near[of[y]].add(of[x]); } }
+    const E = [], link = (a, b, k) => { const L = Math.hypot(B[a * 3] - B[b * 3], B[a * 3 + 1] - B[b * 3 + 1], B[a * 3 + 2] - B[b * 3 + 2]); if (L > 1e-4) E.push([a, b, L, k]); }, far = new Set();
+    for (let a = 0; a < N; a++) { for (const b of near[a]) { if (b > a) link(a, b, 1); for (const c of near[b]) if (c > a && !near[a].has(c)) { const k = a * N + c; if (!far.has(k)) { far.add(k); link(a, c, 0.7); } } } }
+    const F = new Int32Array(V.length * 4), Fw = new Float32Array(V.length * 4); V.forEach((i, v) => { const q0 = of[i], c = new Set([q0]); for (const a of near[q0]) { c.add(a); for (const b of near[a]) c.add(b); } const l = [...c].map((q) => [q, Math.hypot(B[q * 3] - P0[i * 3], B[q * 3 + 1] - P0[i * 3 + 1], B[q * 3 + 2] - P0[i * 3 + 2])]).sort((x, y) => x[1] - y[1]).slice(0, 4); let s = 0; l.forEach(([q, d], k) => { F[v * 4 + k] = q; s += Fw[v * 4 + k] = 1 / (d * d + 2e-4); }); for (let k = 0; k < 4; k++) Fw[v * 4 + k] /= s; });
+    const wk = new Map(), wd = new Int32Array(n).fill(-1); let nw = 0; for (const i of V) { const k = [0, 1, 2].map((a) => Math.round(P0[i * 3 + a] * 5e3)).join(); let q = wk.get(k); if (q === undefined) wk.set(k, q = nw++); wd[i] = q; }
+    const H = Object.fromEntries(m.heads.map((h) => [h[0], h.slice(2)])), rods = [];
+    let seatL = []; for (const s of ['L', 'R']) {
+      const chain = [['UpperLeg.' + s, 'LowerLeg.' + s, 6], ['LowerLeg.' + s, 'Foot.' + s, 5], ['Foot.' + s, 'Toes.' + s, 2]].filter(([a, b]) => H[a] && H[b]), st = [], seat = [];
+      for (const [a, b, k] of chain) { const A = H[a], D = H[b].map((x, q) => x - A[q]), L2 = D[0] ** 2 + D[1] ** 2 + D[2] ** 2, bin = Array.from({ length: k + 1 }, () => []), ja = name.indexOf(a), jb = name.indexOf(b);
+        for (let i = 0; i < n; i++) { if (free[i] > 0.02) continue; let w = 0; for (let q = 0; q < 4; q++) if (J[i * 4 + q] === ja || J[i * 4 + q] === jb) w += W[i * 4 + q]; if (w < 0.55) continue; const x = [0, 1, 2].map((q) => P0[i * 3 + q] - A[q]), t = (x[0] * D[0] + x[1] * D[1] + x[2] * D[2]) / L2; if (t < -0.05 || t > 1.05) continue; bin[Math.max(0, Math.min(k, Math.round(t * k)))].push([0, 1, 2].map((q) => x[q] - D[q] * t)); }
+        bin.forEach((l, i) => { if (i === 0 && st.length && a !== chain[0][0]) return; const t = i / k, mid = [0, 1, 2].map((q) => l.length > 5 ? (Math.min(...l.map((x) => x[q])) + Math.max(...l.map((x) => x[q]))) / 2 : 0), d = l.map((x) => Math.hypot(...x.map((v, q) => v - mid[q]))).sort((x, y) => x - y); st.push({ b: a, p: [0, 1, 2].map((q) => D[q] * t + mid[q]), r: d.length > 5 ? d[Math.floor(d.length * 0.93)] : st.at(-1)?.r ?? 0.07, c: new Float32Array(3), o: new Float32Array(3), t: new Float32Array(3) }); }); }
+      const A = H['UpperLeg.' + s], ja = name.indexOf('UpperLeg.' + s), jh = name.indexOf('Hips'), sg = Math.sign(A[0]); for (const y0 of [0.06, 0, -0.06]) { const l = []; for (let i = 0; i < n; i++) { if (free[i] > 0.02 || P0[i * 3] * sg < 0 || Math.abs(P0[i * 3 + 1] - A[1] - y0) > 0.035) continue; let w = 0; for (let q = 0; q < 4; q++) if (J[i * 4 + q] === ja || J[i * 4 + q] === jh) w += W[i * 4 + q]; if (w > 0.8) l.push([P0[i * 3], P0[i * 3 + 2]]); } if (l.length < 6) continue;
+        const z0 = Math.min(...l.map((x) => x[1])), back = l.filter((x) => x[1] < z0 + 0.09), x1 = Math.max(...back.map((x) => Math.abs(x[0]))), r = Math.min(0.1, Math.max(0.07, x1 / 2 + 0.012)), c = [A[0], A[1] + y0, z0 + r]; seat.push({ b: 'UpperLeg.' + s, b2: 'Hips', p: c.map((v, q) => v - A[q]), p2: c.map((v, q) => v - H.Hips[q]), r, c: new Float32Array(3), o: new Float32Array(3), t: new Float32Array(3) }); }
+      for (let i = 1; i < seat.length; i++) rods.push([seat[i - 1], seat[i]]); if (seat.length) rods.push([seat.at(-1), st[1]]);
+      for (let i = 1; i < st.length; i++) rods.push([st[i - 1], st[i]]);
+      if (s === 'L') seatL = seat; else seat.forEach((q, i) => seatL[i] && rods.push([seatL[i], q]));   // the coat hangs across from one side to the other
+    }
+    const S = [...new Set(rods.flat())]; for (const s of S) for (let a = 0; a < 3; a++) s.c[a] = s.o[a] = H[s.b][a] + s.p[a];
+    const c = { m, P0, N0, V, F, Fw, T, wd, nw, N, B, mob, E, rods, S, hip: H.Hips, Ea: Int32Array.from(E.flatMap((e) => [e[0] * 3, e[1] * 3])), Ek: Float32Array.from(E.flatMap(([a, b, L, k]) => { const w = mob[a] + mob[b]; return [L, w ? k * mob[a] / w : 0, w ? k * mob[b] / w : 0]; })), lift: new Float32Array(V.length), vs: new Float32Array(V.length * rods.length), nearR: Array.from({ length: N }, () => []), p: B.slice(), q: B.slice(), slack: new Float32Array(N * rods.length), G0: null, cold: true };
+    for (let i = 0; i < N; i++) rods.forEach((r, k) => { const d = this.depth(c, i, r); c.slack[i * rods.length + k] = Math.max(0, d.d); }); c.G0 = this.normals(c);
+    V.forEach((i, v) => { const q = of[i], leg = side[i] ? H['UpperLeg.R'] : H['UpperLeg.L'], x = B[q * 3] - leg[0], z = B[q * 3 + 2] - leg[2], L = Math.hypot(x, z) || 1; c.lift[v] = Math.max(-0.006, Math.min(0.006, ((P0[i * 3] - B[q * 3]) * x + (P0[i * 3 + 2] - B[q * 3 + 2]) * z) / L)); rods.forEach((r, k) => { c.vs[v * rods.length + k] = Math.max(0, this.deep(P0, i * 3, r) - this.GAP + 0.008 + c.lift[v]); }); c.home ??= new Int32Array(V.length); c.home[v] = q; }); return c;
+  },
+  depth(c, i, r) { this.out.d = this.deep(c.p, i * 3, r); return this.out; },
+  deep(p, i, r) {   // how deep a point is in one stretch of leg (with the gap); which way is out goes in this.out
+    const a = r[0].c, b = r[1].c, x = p[i] - a[0], y = p[i + 1] - a[1], z = p[i + 2] - a[2], dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; let t = (x * dx + y * dy + z * dz) / (dx * dx + dy * dy + dz * dz + 1e-9); t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const ox = x - dx * t, oy = y - dy * t, oz = z - dz * t, L = Math.sqrt(ox * ox + oy * oy + oz * oz) + 1e-7, o = this.out; o.x = ox / L; o.y = oy / L; o.z = oz / L; return r[0].r + (r[1].r - r[0].r) * t + this.GAP - L;
+  }, out: { d: 0, x: 0, y: 0, z: 0 },
+  normals(c) {
+    const P = c.m.geo.attributes.position.array, G = new Float32Array(c.nw * 3), T = c.T, w = c.wd; for (let t = 0; t < T.length; t += 3) { const a = T[t] * 3, b = T[t + 1] * 3, d = T[t + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[d] - P[a], vy = P[d + 1] - P[a + 1], vz = P[d + 2] - P[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; for (let k = 0; k < 3; k++) { const q = w[T[t + k]] * 3; G[q] += x; G[q + 1] += y; G[q + 2] += z; } }
+    for (let q = 0; q < G.length; q += 3) { const L = Math.hypot(G[q], G[q + 1], G[q + 2]) || 1; G[q] /= L; G[q + 1] /= L; G[q + 2] /= L; } return G;
+  },
+  step(c, f, floor, tilt, h) {   // one small step; f: how far the legs are between where they were and where they're going
+    for (const s of c.S) for (let a = 0; a < 3; a++) s.c[a] = s.o[a] + (s.t[a] - s.o[a]) * f;
+    const { N, p, q, B, mob, E, rods, slack } = c, R = rods.length, pull = 1 - Math.exp(-h * 3.2), keep = Math.exp(-h * 5);
+    for (let i = 0; i < N; i++) { const m = mob[i]; for (let a = 0; a < 3; a++) { const k = i * 3 + a, v = (p[k] - q[k]) * keep; q[k] = p[k]; p[k] = m === 0 ? B[k] : p[k] + v * m + (B[k] - p[k]) * (pull * m * 0.35 + (1 - m) * 0.5) + tilt[a] * m * h * h; } }
+    for (let i = 0; i < N; i++) { const l = c.nearR[i]; l.length = 0; for (let r = 0; r < R; r++) if (this.deep(p, i * 3, rods[r]) > -0.07) l.push(r); }   // only the bits of leg close by
+    const { Ea, Ek } = c, ne = Ea.length; for (let it = 0; it < 5; it++) {
+      for (let e = 0, k = 0; e < ne; e += 2, k += 3) { const a = Ea[e], b = Ea[e + 1], x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2], d = Math.sqrt(x * x + y * y + z * z) + 1e-7, f = (d - Ek[k]) / d, u = f * Ek[k + 1], v = f * Ek[k + 2]; p[a] += x * u; p[a + 1] += y * u; p[a + 2] += z * u; p[b] -= x * v; p[b + 1] -= y * v; p[b + 2] -= z * v; }
+      for (let i = 0; i < N; i++) { const m = mob[i]; if (m < 0.02) continue; const j = i * 3, l = c.nearR[i]; for (let n = 0; n < l.length; n++) { const d = this.deep(p, j, rods[l[n]]) - slack[i * R + l[n]]; if (d > 0) { const o = this.out, w = Math.min(1, m * 6) * d; p[j] += o.x * w; p[j + 1] += o.y * w; p[j + 2] += o.z * w; } }
+        const u = p[j] * floor[0] + p[j + 1] * floor[1] + p[j + 2] * floor[2] - floor[3]; if (u < 0) for (let a = 0; a < 3; a++) p[j + a] -= floor[a] * u; }
+    }
+  },
+  move(c, dt) {
+    const f = App.fig, B = f.B, M = new THREE.Matrix4(), v = new THREE.Vector3(), v2 = new THREE.Vector3(); App.root.updateMatrixWorld(true); M.copy(B.Hips.matrixWorld).invert();
+    for (const s of c.S) { v.fromArray(s.p).applyMatrix4(B[s.b].matrixWorld); if (s.b2) v.lerp(v2.fromArray(s.p2).applyMatrix4(B[s.b2].matrixWorld), 0.4); v.applyMatrix4(M); for (let a = 0; a < 3; a++) { s.o[a] = c.cold ? s.c[a] : s.t[a]; } s.t[0] = v.x + c.hip[0]; s.t[1] = v.y + c.hip[1]; s.t[2] = v.z + c.hip[2]; }
+    v.set(0, 1, 0).transformDirection(M); const up = v.toArray(), o = new THREE.Vector3(0, 0.012, 0).applyMatrix4(M), floor = [...up, up[0] * (o.x + c.hip[0]) + up[1] * (o.y + c.hip[1]) + up[2] * (o.z + c.hip[2])], tilt = [-up[0] * 6, (1 - up[1]) * 6, -up[2] * 6];   // leaning over: the coat still hangs down
+    const n = c.cold ? 90 : Math.max(1, Math.min(3, Math.ceil(dt * 60 - 0.3))); for (let i = 1; i <= n; i++) this.step(c, c.cold ? Math.min(1, i / 60) : i / n, floor, tilt, c.cold ? 1 / 90 : dt / n); c.cold = false;
+    const g = c.m.geo.attributes, P = g.position.array, Q = g.normal.array, { V, F, Fw, P0, N0, B: R, p } = c; for (let k = 0; k < V.length; k++) { const i = V[k] * 3; let x = 0, y = 0, z = 0; for (let j = k * 4; j < k * 4 + 4; j++) { const w = Fw[j], q = F[j] * 3; x += (p[q] - R[q]) * w; y += (p[q + 1] - R[q + 1]) * w; z += (p[q + 2] - R[q + 2]) * w; } P[i] = P0[i] + x; P[i + 1] = P0[i + 1] + y; P[i + 2] = P0[i + 2] + z;
+      const l = c.nearR[c.home[k]]; for (let r = 0; r < l.length; r++) { const d = this.deep(P, i, c.rods[l[r]]) - this.GAP + 0.008 + c.lift[k] - c.vs[k * c.rods.length + l[r]]; if (d > 0) { const o = this.out; P[i] += o.x * d; P[i + 1] += o.y * d; P[i + 2] += o.z * d; } } }
+    const G = this.normals(c), A = c.G0; for (const i0 of V) { const i = i0 * 3, w = c.wd[i0] * 3, ax = A[w], ay = A[w + 1], az = A[w + 2], bx = G[w], by = G[w + 1], bz = G[w + 2], cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx, d = ax * bx + ay * by + az * bz, k = 1 / Math.max(0.05, 1 + d), x = N0[i], y = N0[i + 1], z = N0[i + 2], e = (cx * x + cy * y + cz * z) * k; Q[i] = x * d + cy * z - cz * y + cx * e; Q[i + 1] = y * d + cz * x - cx * z + cy * e; Q[i + 2] = z * d + cx * y - cy * x + cz * e; }
+    g.position.needsUpdate = true; g.normal.needsUpdate = true;
+  },
+};
+
 const Own = {
   OK: /^[a-z0-9][a-z0-9-]{0,39}$/,
   BOX: { head: ['Head', [85, 2, 84, 50]], ocular: ['Ocular', [85, 57, 84, 48]], nervous: ['Nervous', [71, 111, 112, 40]], circulatory: ['Circulatory', [71, 158, 112, 46]], skeleton: ['Skeleton', [71, 211, 112, 46]], skin: ['Skin', [71, 264, 112, 44]], arms: ['Arms', [13, 170, 54, 58], [187, 170, 54, 58]], hands: ['Hands', [13, 247, 54, 51], [187, 247, 54, 51]], legs: ['Legs', [71, 315, 112, 118]] },
@@ -53567,12 +53628,11 @@ const Own = {
     const g = App.root = Figure.wrap(m.heads, m.geo, m.mats, { height: m.h, facing: '+z' }), rig = App.rig = Pose.rig(m.heads, m.wide); rig.names = rig.names.filter((n) => !/^(Coat|Toes)/.test(n));
     for (const s of ['L', 'R']) { const A = rig.arm[s], u = A.u.clone().normalize(); if (u.clone().cross(A.f.clone().normalize()).length() < 0.12) A.n = u.cross(new THREE.Vector3(0, 0, 1)).normalize(); }   // arms made dead straight don't show which way the elbows bend: forward
     for (const s of ['L', 'R']) for (const [n, p] of [['Up', 'Shoulder.' + s], ['ArmM', 'Shoulder.' + s], ['ElbowM', 'UpperArm.' + s], ['Fore', 'LowerArm.' + s], ['HipM', 'Hips'], ['KneeM', 'UpperLeg.' + s]]) if (!rig.H[n + '.' + s]) { rig.H[n + '.' + s] = rig.H[p]; rig.P[n + '.' + s] = p; }   // joints the poses work out and this skeleton doesn't have: for the sums only
-    App.s.add(g); App.fig = Figure.of(g); App.own = m; App.dirty = false; this.legs = {};
+    App.s.add(g); App.fig = Figure.of(g); App.own = m; App.dirty = false; this.coat = Coat.make(m);
   },
   cloth(dt, o) {
     const B = App.fig.B; for (const s of ['L', 'R']) { const q = new THREE.Quaternion().setFromAxisAngle(App.rig.arm[s].f.clone().normalize(), o.W.twist[s][1] * 0.5 * (App.fig.ps.w)); B['LowerArm.' + s].quaternion.multiply(q); B['Hand.' + s].quaternion.premultiply(q.invert()); }   // a turned hand turns the forearm half the way, so the wrist doesn't wring
-    if (!B['CoatFront.L.1']) return; const k = Math.min(1, dt * 9), c = this.legs, a = (b) => { const v = new THREE.Vector3(0, -1, 0).applyQuaternion(b.quaternion); return Math.atan2(-v.z, -v.y); };
-    for (const s of ['L', 'R']) { const t = a(B['UpperLeg.' + s]), kn = a(B['LowerLeg.' + s]); c['f' + s] = lerp(c['f' + s] ?? 0, Math.min(0.05, t * 0.95), k); c['b' + s] = lerp(c['b' + s] ?? 0, Math.max(0, t * 0.9 + kn * 0.45), k); for (let i = 1; i <= 3; i++) { const w = i === 1 ? 0.7 : 0.2; if (B[`CoatFront.${s}.${i}`]) B[`CoatFront.${s}.${i}`].rotation.x = c['f' + s] * w; if (B[`CoatBack.${s}.${i}`]) B[`CoatBack.${s}.${i}`].rotation.x = c['b' + s] * w; } }
+    if (this.coat) Coat.move(this.coat, dt);
   },
   kept: (v) => { try { if (v === undefined) return localStorage.getItem('copy-own'); if (v) localStorage.setItem('copy-own', v); else localStorage.removeItem('copy-own'); } catch {} return null; },
   id: null, data: null, at: 'head', look: null, organic: null, busy: false, note: '', bad: false, out: false,
@@ -53823,4 +53883,4 @@ const App = {
       this.head('Ready-made', 'a place to start'), el('div', { className: 'row' }, ...Object.keys(this.PRESETS).map((n) => this.btn(n, null, () => this.set((k) => { const w = k.words; Object.assign(k, this.preset(n)); if (w[0] || w[1]) k.words = w; })))), this.head('Start over'), this.btn('Plain body', null, () => this.set((k) => Object.assign(k, Kit.blank())))];
   },
 };
-window.App = App; window.Kit = Kit; window.Pose = Pose; window.Own = Own; if (window.VIEW) App.view(); else App.start();
+window.App = App; window.Kit = Kit; window.Pose = Pose; window.Own = Own; window.Coat = Coat; if (window.VIEW) App.view(); else App.start();
