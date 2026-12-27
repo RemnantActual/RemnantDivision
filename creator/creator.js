@@ -53477,6 +53477,154 @@ const Pose = {
   ],
 };
 
+const Glb = {
+  parse(buf) {
+    const dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('not a .glb file'); let off = 12, G = null, bin = null;
+    while (off + 8 <= dv.byteLength) { const len = dv.getUint32(off, true), type = dv.getUint32(off + 4, true), data = buf.slice(off + 8, off + 8 + len); if (type === 0x4E4F534A) G = JSON.parse(new TextDecoder().decode(data)); else if (type === 0x004E4942) bin = data; off += 8 + len; }
+    if (!G) throw new Error('a .glb with no description');
+    const TYPES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, GET = { 5120: 'getInt8', 5121: 'getUint8', 5122: 'getInt16', 5123: 'getUint16', 5125: 'getUint32', 5126: 'getFloat32' };
+    const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT2: 4, MAT3: 9, MAT4: 16 }, NORM = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 };
+    const acc = (i) => {
+      const a = G.accessors[i], T = TYPES[a.componentType], n = SIZE[a.type], out = new T(a.count * n); if (a.bufferView === undefined) return { arr: out, n, a };
+      const v = G.bufferViews[a.bufferView], base = (v.byteOffset ?? 0) + (a.byteOffset ?? 0), es = T.BYTES_PER_ELEMENT, stride = v.byteStride ?? n * es;
+      if (stride === n * es && base % es === 0) out.set(new T(bin, base, a.count * n));
+      else { const d = new DataView(bin), get = GET[a.componentType]; for (let k = 0; k < a.count; k++) for (let j = 0; j < n; j++) out[k * n + j] = d[get](base + k * stride + j * es, true); }
+      return { arr: out, n, a };
+    };
+    const floats = (i) => { const r = acc(i); if (r.arr instanceof Float32Array) return r.arr; const k = r.a.normalized ? NORM[r.a.componentType] : 1; return Float32Array.from(r.arr, (x) => Math.max(x / k, -1)); };
+    const texCache = {}, tex = (ti, srgb) => {
+      const key = ti + (srgb ? 's' : 'l'); if (texCache[key]) return texCache[key]; const t = G.textures[ti], img = G.images[t.source], T = new THREE.Texture(); let url = img.uri;
+      if (img.bufferView !== undefined) { const v = G.bufferViews[img.bufferView]; url = URL.createObjectURL(new Blob([new Uint8Array(bin, v.byteOffset ?? 0, v.byteLength)], { type: img.mimeType ?? 'image/png' })); }
+      const im = new Image(); im.onload = () => { T.image = im; T.needsUpdate = true; }; im.src = url; T.flipY = false; T.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; T.wrapS = T.wrapT = THREE.RepeatWrapping; T.anisotropy = typeof ANISO !== 'undefined' ? ANISO : 4;
+      const s = t.sampler !== undefined ? G.samplers?.[t.sampler] : null; if (s?.wrapS === 33071) T.wrapS = THREE.ClampToEdgeWrapping; if (s?.wrapT === 33071) T.wrapT = THREE.ClampToEdgeWrapping; return texCache[key] = T;
+    };
+    const matCache = {}, mat = (mi, vc) => {
+      const key = mi + (vc ? 'v' : ''); if (matCache[key]) return matCache[key]; if (mi === undefined) return matCache[key] = new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.8, vertexColors: !!vc });
+      const m = G.materials[mi], p = m.pbrMetallicRoughness ?? {}, bc = p.baseColorFactor ?? [1, 1, 1, 1];
+      const o = { color: new THREE.Color(bc[0], bc[1], bc[2]), opacity: bc[3], roughness: p.roughnessFactor ?? 1, metalness: p.metallicFactor ?? 1, side: m.doubleSided ? THREE.DoubleSide : THREE.FrontSide, transparent: m.alphaMode === 'BLEND', alphaTest: m.alphaMode === 'MASK' ? (m.alphaCutoff ?? 0.5) : 0, vertexColors: !!vc };
+      if (p.baseColorTexture) o.map = tex(p.baseColorTexture.index, true); if (p.metallicRoughnessTexture) { const t = tex(p.metallicRoughnessTexture.index, false); o.roughnessMap = t; o.metalnessMap = t; }
+      if (m.normalTexture) { o.normalMap = tex(m.normalTexture.index, false); const s = m.normalTexture.scale ?? 1; o.normalScale = new THREE.Vector2(s, -s); }
+      if (m.emissiveFactor) o.emissive = new THREE.Color(...m.emissiveFactor); if (m.emissiveTexture) { o.emissiveMap = tex(m.emissiveTexture.index, true); o.emissive ??= new THREE.Color(1, 1, 1); }
+      const q = new THREE.MeshStandardMaterial(o); q.name = m.name ?? ''; return matCache[key] = q;
+    };
+    const joints = new Set(); for (const s of G.skins ?? []) for (const j of s.joints) joints.add(j);
+    const objs = (G.nodes ?? []).map((n, i) => {
+      const o = joints.has(i) ? new THREE.Bone() : new THREE.Group(); o.name = n.name ?? 'node' + i;
+      if (n.matrix) new THREE.Matrix4().fromArray(n.matrix).decompose(o.position, o.quaternion, o.scale); else { if (n.translation) o.position.fromArray(n.translation); if (n.rotation) o.quaternion.fromArray(n.rotation); if (n.scale) o.scale.fromArray(n.scale); }
+      return o;
+    });
+    (G.nodes ?? []).forEach((n, i) => { for (const c of n.children ?? []) objs[i].add(objs[c]); });
+    const ATTR = { POSITION: 'position', NORMAL: 'normal', TEXCOORD_0: 'uv', COLOR_0: 'color', JOINTS_0: 'skinIndex', WEIGHTS_0: 'skinWeight' }, skinned = [];
+    (G.nodes ?? []).forEach((n, i) => {
+      if (n.mesh === undefined) return;
+      for (const pr of G.meshes[n.mesh].primitives) {
+        if ((pr.mode ?? 4) !== 4) continue; const geo = new THREE.BufferGeometry();
+        for (const k in ATTR) { if (pr.attributes[k] === undefined) continue; const r = acc(pr.attributes[k]); geo.setAttribute(ATTR[k], new THREE.BufferAttribute(k === 'JOINTS_0' ? Uint16Array.from(r.arr) : r.arr, r.n, !!r.a.normalized && k !== 'JOINTS_0')); }
+        if (pr.indices !== undefined) geo.setIndex(new THREE.BufferAttribute(Uint32Array.from(acc(pr.indices).arr), 1));
+        if (pr.attributes.NORMAL === undefined) geo.computeVertexNormals(); geo.computeBoundingSphere(); geo.computeBoundingBox();
+        const m = mat(pr.material, pr.attributes.COLOR_0 !== undefined), skin = n.skin !== undefined, mesh = skin ? new THREE.SkinnedMesh(geo, m) : new THREE.Mesh(geo, m);
+        mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = G.meshes[n.mesh].name ?? ''; objs[i].add(mesh); if (skin) { mesh.frustumCulled = false; skinned.push([mesh, G.skins[n.skin]]); }
+      }
+    });
+    const root = new THREE.Group(); for (const ni of (G.scenes?.[G.scene ?? 0]?.nodes ?? objs.map((_, i) => i).filter((i) => !objs[i].parent))) root.add(objs[ni]);
+    root.updateMatrixWorld(true);
+    for (const [mesh, s] of skinned) { const bones = s.joints.map((j) => objs[j]), inv = s.inverseBindMatrices !== undefined ? floats(s.inverseBindMatrices) : null;
+      const mats = bones.map((_, k) => inv ? new THREE.Matrix4().fromArray(inv, k * 16) : new THREE.Matrix4()); mesh.bind(new THREE.Skeleton(bones, mats), mesh.matrixWorld); }
+    const clips = (G.animations ?? []).map((an, ai) => {
+      const tracks = [];
+      for (const ch of an.channels) {
+        const s = an.samplers[ch.sampler], o = objs[ch.target.node], path = { translation: 'position', rotation: 'quaternion', scale: 'scale' }[ch.target.path]; if (!o || !path) continue;
+        const times = floats(s.input); let vals = floats(s.output); const n = path === 'quaternion' ? 4 : 3;
+        if (s.interpolation === 'CUBICSPLINE') { const v = new Float32Array(times.length * n); for (let k = 0; k < times.length; k++) for (let j = 0; j < n; j++) v[k * n + j] = vals[k * 3 * n + n + j]; vals = v; }
+        const T = path === 'quaternion' ? THREE.QuaternionKeyframeTrack : THREE.VectorKeyframeTrack; tracks.push(new T(o.uuid + '.' + path, Array.from(times), Array.from(vals), s.interpolation === 'STEP' ? THREE.InterpolateDiscrete : THREE.InterpolateLinear));
+      }
+      return new THREE.AnimationClip(an.name ?? 'clip' + ai, -1, tracks);
+    });
+    return { scene: root, clips };
+  },
+};
+const Own = {
+  OK: /^[a-z0-9][a-z0-9-]{0,39}$/,
+  BOX: { head: ['Head', [85, 2, 84, 50]], ocular: ['Ocular', [85, 57, 84, 48]], nervous: ['Nervous', [71, 111, 112, 40]], circulatory: ['Circulatory', [71, 158, 112, 46]], skeleton: ['Skeleton', [71, 211, 112, 46]], skin: ['Skin', [71, 264, 112, 44]], arms: ['Arms', [13, 170, 54, 58], [187, 170, 54, 58]], hands: ['Hands', [13, 247, 54, 51], [187, 247, 54, 51]], legs: ['Legs', [71, 315, 112, 118]] },
+  CAM: { head: [1.62, 1.1], ocular: [1.62, 0.9], nervous: [1.42, 1.5], circulatory: [1.28, 1.7], skeleton: [1.15, 2.1], skin: [1.0, 2.2], arms: [1.2, 2.1], hands: [0.95, 1.8], legs: [0.5, 2.3] },
+  async load(id) {
+    if (!this.OK.test(id)) throw new Error('no such model'); let v = ''; try { v = (await (await fetch('models/list.json', { cache: 'no-cache' })).json()).find((m) => m.id === id)?.v ?? ''; } catch {}
+    const r = await fetch(`models/${id}.glb?v=${v}`); if (!r.ok) throw new Error('the model didn\'t download'); const m = Glb.parse(await r.arrayBuffer()), meshes = [], heads = [], at = {}, w = new THREE.Vector3(); m.scene.updateMatrixWorld(true); m.scene.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); });
+    const SHORT = { Little: 'Pinky', Proximal: '1', Intermediate: '2', Distal: '3' }, name = (n) => n.replace(/^(Thumb|Index|Middle|Ring|Little)_(Proximal|Intermediate|Distal)/, (_, f, p) => (SHORT[f] ?? f) + SHORT[p]);
+    const all = meshes[0].skeleton.bones, visit = (b) => { const p = all.includes(b.parent) ? at[b.parent.name] : -1; b.getWorldPosition(w); at[b.name] = heads.length; heads.push([name(b.name), p, w.x, w.y, w.z]); for (const c of b.children) if (all.includes(c)) visit(c); }; for (const b of all) if (!all.includes(b.parent)) visit(b);
+    let n = 0, ni = 0; for (const q of meshes) { n += q.geometry.attributes.position.count; ni += q.geometry.index.count; }
+    const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2), J = new Uint16Array(n * 4), W = new Float32Array(n * 4), I = new Uint32Array(ni), geo = new THREE.BufferGeometry(), mats = []; let o = 0, i0 = 0;
+    for (const q of meshes) { const g = q.geometry, A = g.attributes, c = A.position.count, B = q.skeleton.bones.map((b) => at[b.name]); for (let i = 0; i < c; i++) { for (let k = 0; k < 3; k++) { P[(o + i) * 3 + k] = A.position.array[i * 3 + k]; N[(o + i) * 3 + k] = A.normal.getComponent(i, k); } if (A.uv) { U[(o + i) * 2] = A.uv.getX(i); U[(o + i) * 2 + 1] = A.uv.getY(i); } for (let k = 0; k < 4; k++) { J[(o + i) * 4 + k] = B[A.skinIndex.array[i * 4 + k]]; W[(o + i) * 4 + k] = A.skinWeight.getComponent(i, k); } }
+      for (let i = 0; i < g.index.count; i++) I[i0 + i] = g.index.array[i] + o; geo.addGroup(i0, g.index.count, mats.length); mats.push(q.material); o += c; i0 += g.index.count; }
+    for (const [k, a, z] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['skinWeight', W, 4]]) geo.setAttribute(k, new THREE.BufferAttribute(a, z)); geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(J, 4)); geo.setIndex(new THREE.BufferAttribute(I, 1)); geo.computeBoundingSphere(); geo.computeBoundingBox();
+    const H = Object.fromEntries(heads.map((h) => [h[0], h])), hp = H.Hips[3], ch = H['UpperArm.L'][3], trunk = heads.map((h) => /^(Hips|Spine|Chest|UpperLeg|Coat)/.test(h[0])), wide = { hip: 0, waist: 0, front: 0, belly: 0, back: 0 };
+    for (let i = 0; i < n; i++) { let b = 0; for (let k = 1; k < 4; k++) if (W[i * 4 + k] > W[i * 4 + b]) b = k; if (!trunk[J[i * 4 + b]]) continue; const x = Math.abs(P[i * 3]), y = P[i * 3 + 1], z = P[i * 3 + 2]; if (y > hp - 0.2 && y < hp + 0.06) wide.hip = Math.max(wide.hip, x); if (y > hp + 0.06 && y < hp + 0.2) wide.waist = Math.max(wide.waist, x); if (y > ch - 0.32 && y < ch - 0.1) { wide.front = Math.max(wide.front, z); wide.back = Math.min(wide.back, z); } if (y > hp && y < hp + 0.2) wide.belly = Math.max(wide.belly, z); }
+    const maps = [...new Set(mats.flatMap((q) => [q.map, q.normalMap, q.roughnessMap, q.emissiveMap]).filter(Boolean))]; for (let t = 0; t < 80 && maps.some((q) => !q.image?.width); t++) await new Promise((k) => setTimeout(k, 100));   // its pictures first, so it never shows bare
+    return { heads, geo, mats, wide, h: geo.boundingBox.max.y };
+  },
+  put(m) {   // on the stage in place of whatever was there
+    const old = App.root; if (old) { const f = Figure.of(old); Figure.remove(old); App.s.remove(old); f.mesh.geometry.dispose(); f.mesh.skeleton.dispose(); }
+    const g = App.root = Figure.wrap(m.heads, m.geo, m.mats, { height: m.h, facing: '+z' }), rig = App.rig = Pose.rig(m.heads, m.wide); rig.names = rig.names.filter((n) => !/^(Coat|Toes)/.test(n));
+    for (const s of ['L', 'R']) for (const [n, p] of [['Up', 'Shoulder.' + s], ['ArmM', 'Shoulder.' + s], ['ElbowM', 'UpperArm.' + s], ['Fore', 'LowerArm.' + s], ['HipM', 'Hips'], ['KneeM', 'UpperLeg.' + s]]) if (!rig.H[n + '.' + s]) { rig.H[n + '.' + s] = rig.H[p]; rig.P[n + '.' + s] = p; }   // joints the poses work out and this skeleton doesn't have: for the sums only
+    App.s.add(g); App.fig = Figure.of(g); App.own = m; App.dirty = false; this.legs = {};
+  },
+  cloth(dt, o) {
+    const B = App.fig.B; for (const s of ['L', 'R']) { const q = new THREE.Quaternion().setFromAxisAngle(App.rig.arm[s].f.clone().normalize(), o.W.twist[s][1] * 0.5 * (App.fig.ps.w)); B['LowerArm.' + s].quaternion.multiply(q); B['Hand.' + s].quaternion.premultiply(q.invert()); }   // a turned hand turns the forearm half the way, so the wrist doesn't wring
+    if (!B['CoatFront.L.1']) return; const k = Math.min(1, dt * 9), c = this.legs, a = (b) => { const v = new THREE.Vector3(0, -1, 0).applyQuaternion(b.quaternion); return Math.atan2(-v.z, -v.y); };
+    for (const s of ['L', 'R']) { const t = a(B['UpperLeg.' + s]), kn = a(B['LowerLeg.' + s]); c['f' + s] = lerp(c['f' + s] ?? 0, Math.min(0.05, t * 0.95), k); c['b' + s] = lerp(c['b' + s] ?? 0, Math.max(0, t * 0.9 + kn * 0.45), k); for (let i = 1; i <= 3; i++) { const w = i === 1 ? 0.7 : 0.2; if (B[`CoatFront.${s}.${i}`]) B[`CoatFront.${s}.${i}`].rotation.x = c['f' + s] * w; if (B[`CoatBack.${s}.${i}`]) B[`CoatBack.${s}.${i}`].rotation.x = c['b' + s] * w; } }
+  },
+  kept: (v) => { try { if (v === undefined) return localStorage.getItem('copy-own'); if (v) localStorage.setItem('copy-own', v); else localStorage.removeItem('copy-own'); } catch {} return null; },
+  id: null, data: null, at: 'head', look: null, organic: null, busy: false, note: '', bad: false, out: false,
+  async open(id) {
+    const m = await this.load(id); this.id = id; this.kept(id); $('#app').classList.add('own', 'dress'); $('#title h1') ? $('#title h1').textContent = 'Cyberware' : null;
+    for (const k of ['undo', 'redo', 'dice']) $('#' + k).hidden = true; $('#view').setAttribute('aria-label', 'Your model'); const T = $('#tabs'); T.setAttribute('role', 'group'); T.setAttribute('aria-label', 'Your tokens'); T.replaceChildren(); App.queue = []; App.wide = true; App.tab = 'Outfit'; this.put(m); this.draw(); this.ask();
+  },
+  async ask() {
+    this.busy = true; this.note = ''; this.draw(); const pw = App.file.pw ??= await import('../personnel/connect.js'); if (!pw.session()) { this.out = true; this.busy = false; return this.draw(); }
+    try { this.data = await pw.ask('chrome'); this.bad = false; } catch (e) { if (e.status === 401) this.out = true; else if (e.status === 403 || e.status === 400) { this.kept(null); return location.reload(); } else this.bad = true; } this.busy = false; this.draw();
+  },
+  async order(x) {   // one press of the last button. Core Systems checks it all again, and an order that's already gone through can't go through twice
+    if (this.busy) return; this.busy = true; this.note = ''; this.draw();
+    try { const r = await App.file.pw.ask('chrome.do', x); this.data = r; this.note = r.text; this.look = null; }
+    catch (e) { if (e.status === 401) this.out = true; else if ([400, 403, 409, 429].includes(e.status)) { this.note = e.message; this.look = null; await this.again(); } else { this.look = null; await this.again(); this.note = 'No answer came back. ' + (this.data ? 'This is what you have now.' : 'That may or may not have gone through.'); } }
+    this.busy = false; this.draw();
+  },
+  async again() { try { this.data = await App.file.pw.ask('chrome'); this.bad = false; } catch { this.data = null; this.bad = true; } },   // what's true now
+  name: (k) => Own.data.tokens.find((t) => t.key === k)?.label ?? k, have: (k) => Own.data.tokens.find((t) => t.key === k)?.have ?? 0,
+  coins(c, ...a) { const l = Object.entries(c ?? {}).filter(([, n]) => n > 0); return el('span', { className: 'coins' }, ...a, ...l.map(([k, n]) => el('span', { className: 'coin ' + k, textContent: `${n} ${this.name(k)}` }))); },
+  short(c) { return Object.entries(c).filter(([k, n]) => this.have(k) < n).map(([k, n]) => `${n - this.have(k)} more ${this.name(k)}`).join(' and '); },
+  draw() {
+    const p = $('#panel'), T = $('#tabs'), d = this.data, top = p.querySelector('.things')?.scrollTop ?? 0, act = document.activeElement?.dataset?.k, was = this.key, S = d?.slots.find((s) => s.key === this.at); this.key = this.at + '/' + this.look; p.setAttribute('aria-busy', String(this.busy));
+    T.replaceChildren(...(d ? d.tokens.map((t) => el('span', { className: 'purse ' + t.key + (t.have ? '' : ' nil'), title: t.label, 'aria-label': `${t.have} ${t.label}`, role: 'img' }, el('i'), el('b', { textContent: t.have }))) : [el('span', { className: 'purse nil', textContent: this.out ? 'Signed out' : this.bad ? 'Not connected' : 'Reading your file…' })]));
+    const doll = el('div', { className: 'doll', role: 'group', 'aria-label': 'Where cyberware goes' }); doll.innerHTML = '<svg viewBox="0 0 254 470" aria-hidden="true">' + ['edge', 'halo', 'line', 'man'].map((c) => `<g class="${c}">${App.MAN}</g>`).join('') + '</svg>';
+    for (const k in this.BOX) this.BOX[k].slice(1).forEach(([x, y, w, h], i) => { const s = d?.slots.find((q) => q.key === k); doll.append(el('button', { className: 'spot chrome' + (s?.on ? ' full' : ''), disabled: !d, 'aria-pressed': this.at === k && !!d, 'aria-label': `${s?.label ?? this.BOX[k][0]}: ${s?.on?.name ?? 'empty'}`, 'data-k': 'at' + k + i, style: `left:${x / 2.54}%;top:${y / 4.7}%;width:${w / 2.54}%;height:${h / 4.7}%`, on: { click: () => { if (this.busy) return; App.wide = this.at === k && !this.look && !App.wide; this.at = k; this.look = null; this.note = ''; App.cam.zoom = 1; this.draw(); } } }, el('span', { textContent: this.BOX[k][0] }))); });
+    const say = (t) => el('p', { textContent: t }), foot = el('p', { className: 'soon', role: 'status', textContent: this.busy ? 'Working…' : this.note || (d ? `${d.count} of ${d.cap} pieces installed` : '') }); foot.hidden = !foot.textContent || (!!this.look && !this.busy);
+    const list = el('div', { className: 'list' }), head = (a, b, nil) => el('div', { className: 'name' }, el('b', { textContent: a }), el('small', { className: nil ? 'nil' : '', textContent: b }));
+    if (this.out) list.append(head('Cyberware', 'Signed out', 1), el('div', { className: 'things' }, say('Log in with Discord to see and change your cyberware. It\'s the same login as Personnel.'), App.btn('Log in with Discord', null, () => App.file.pw.login(), { className: 'go' }), App.btn('Use the Character Creator', null, () => { this.kept(null); location.reload(); }, { className: 'more' })));
+    else if (!d) list.append(head('Cyberware', this.bad ? 'Not connected' : 'One moment', 1), el('div', { className: 'things' }, ...(this.bad ? [say('Couldn\'t reach Core Systems. Your model is here; your cyberware will show when it answers.'), App.btn('Try again', null, () => this.ask(), { className: 'go' })] : [say('Reading your cyberware…')])));
+    else if (this.look) list.append(...this.confirm(S, head)); else list.append(head(S.label, S.on?.name ?? 'Empty', !S.on), el('div', { className: 'things', 'data-k': 'things' }, ...this.pieces(S)));
+    list.append(foot); p.replaceChildren(el('div', { className: 'fit' }, doll, list)); const th = p.querySelector('.things'); if (th && was === this.key) th.scrollTop = top; if (act) p.querySelector(`[data-k="${CSS.escape(act)}"]`)?.focus({ preventScroll: true }); else if (was !== this.key && this.look) p.querySelector('.things button')?.focus({ preventScroll: true });
+  },
+  pieces(S) {   // what's in the slot, then what could be
+    const out = [], full = !S.on && this.data.count >= this.data.cap;
+    if (S.on) { out.push(el('div', { className: 'now' }, el('p', { textContent: S.items.find((i) => i.id === S.on.id)?.what ?? 'This piece isn\'t in the catalog anymore. Ask the Council to change it.' }), el('p', { textContent: S.on.cryo ? 'Your organic part is in Cryo.' : 'The organic part was discarded, so this slot stays chrome.' }), S.on.sell ? App.btn('Sell it', null, () => { this.look = 'sell'; this.draw(); }) : null)); if (S.items.some((i) => i.swap)) out.push(App.head('Swap for')); }
+    if (full) out.push(el('p', { textContent: `You're at your ${this.data.cap}-piece limit. Sell a piece from another slot to make room.` }));
+    for (const i of S.items) { if (i.id === S.on?.id || (S.on && !i.swap)) continue; out.push(el('button', { className: 'piece', 'data-k': 'p' + i.id, disabled: full, on: { click: () => { if (this.busy) return; this.look = i.id; this.organic = null; this.note = ''; this.draw(); } } }, el('b', { textContent: i.name }), S.on ? this.swapCoins(i.swap) : this.coins(i.price), el('small', { textContent: i.what }))); }
+    return out;
+  },
+  swapCoins(s) { const a = Object.keys(s.pay).length, b = Object.keys(s.refund).length; return el('span', {}, a ? this.coins(s.pay, 'Pay ') : null, b ? this.coins(s.refund, 'Get back ') : null, !a && !b ? 'Even trade' : null); },
+  confirm(S, head) {   // the last look before anything is spent
+    const end = (...x) => el('div', { className: 'end' }, back, ...x), back = App.btn('Back', null, () => { if (!this.busy) { this.look = null; this.draw(); } }, { className: 'more' }), go = (t, x, no) => App.btn(t, null, () => this.order(x), { className: 'go', disabled: !!no || this.busy, 'data-k': 'go' });
+    if (this.look === 'sell') return [head('Sell it?', S.on.name), el('div', { className: 'things' }, el('p', {}, 'You get back '), this.coins(S.on.sell), el('p', { textContent: 'Your organic part comes out of Cryo and the slot is empty again.' }), null), end(go('Sell', { act: 'sell', slot: S.key, item: S.on.id, refund: S.on.sell }))];
+    const i = S.items.find((q) => q.id === this.look), miss = this.short(S.on ? i.swap.pay : i.price), need = miss ? el('p', { className: 'miss', textContent: `You need ${miss}.` }) : null;
+    if (S.on) return [head(i.name, S.label), el('div', { className: 'things' }, el('p', { textContent: i.what }), el('p', { textContent: `Replaces ${S.on.name}.` }), this.swapCoins(i.swap), need), end(go('Swap', { act: 'swap', item: i.id, from: S.on.id, ...i.swap }, miss))];
+    const can = (k) => this.have(k) - (i.price[k] ?? 0) >= 1, pick = (k, t, no, label) => el('button', { className: 'opt', 'aria-label': label, 'data-k': 'o' + k, 'aria-pressed': this.organic === k, disabled: no, on: { click: () => { this.organic = k; this.draw(); } } }, ...t);
+    return [head(i.name, S.label), el('div', { className: 'things' }, this.coins(i.price, 'Costs '), need, App.head('Your organic part'),
+      el('p', { textContent: 'Cryo costs one token. You can sell this later:' }), el('div', { className: 'opts' }, ...this.data.cryo.map((k) => pick(k, [el('span', { className: 'coin ' + k, textContent: this.name(k) })], !can(k), 'Cryo for one ' + this.name(k)))),
+      el('p', { textContent: 'Or lose it for free. This slot stays chrome for good:' }), pick('discard', ['Discard it'], false, 'Discard the organic part'), App.head('What it does'), el('p', { textContent: i.what })), end(go('Buy', { act: 'buy', item: i.id, organic: this.organic, price: i.price }, miss || !this.organic || (this.organic !== 'discard' && !can(this.organic))))];
+  },
+};
+
 const $ = (s) => document.querySelector(s), el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const k in a) { if (k === 'on') for (const n in a.on) e.addEventListener(n, a.on[n]); else if (k in e && k !== 'style') e[k] = a[k]; else e.setAttribute(k, a[k]); } e.append(...kids.filter((x) => x !== null && x !== undefined)); return e; };
 const App = {
   look: null, tab: 'Body', zone: {}, past: [], next: [], pose: 0, dirty: true, fig: null, made: null, cam: { yaw: 0.45, pitch: 0.06, zoom: 1, y: 0.9, d: 3.4 }, thumbs: {}, queue: [],
@@ -53496,10 +53644,33 @@ const App = {
     const r = await fetch(window.KIT_URL); if (!r.ok || !r.body) throw new Error('the wardrobe didn\'t download. Reload to try again.'); const all = window.KIT_SIZE, parts = [], rd = r.body.getReader(); let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; $('#loadt').textContent = `Unpacking the wardrobe… ${Math.min(99, Math.round(n / all * 100))}%`; } return new Blob(parts).arrayBuffer();
   },
   async start() {
+    const own = window.KIT_URL && Own.kept(), told = window.KIT_URL && !own ? this.fileFirst() : null;
+    if (own) { $('#loadt').textContent = 'Loading your model…'; try { this.scene(); this.tools(); await Own.open(own); $('#load').remove(); return this.run(); } catch { Own.kept(null); return location.reload(); } }
     try { await Kit.open(await this.fetchKit()); this.scene(); } catch (e) { $('#loadt').textContent = 'This browser couldn\'t open it: ' + e.message; throw e; }
     let was = null; try { was = localStorage.getItem('copy-now'); } catch {} this.look = (was && Kit.read(was)) || this.preset('Everyday'); try { if (!localStorage.getItem('copy-nopack')) { const b = JSON.stringify(this.preset('Scout').on.back); if (JSON.stringify(this.look.on.back) === b) { delete this.look.on.back; this.look = Kit.tidy(this.look); } localStorage.setItem('copy-nopack', '1'); } } catch {} for (const t of Object.keys(this.TABS)) $('#tabs').append(el('button', { textContent: t, role: 'tab', on: { click: () => this.go(t) } }));
-    $('#undo').onclick = () => this.back(this.past, this.next); $('#redo').onclick = () => this.back(this.next, this.past); $('#dice').onclick = () => this.set((l) => Object.assign(l, this.random())); const pl = $('#poses'); Pose.LIST.forEach(([n], i) => pl.append(el('button', { textContent: n, on: { click: () => { this.setPose(i); pl.hidden = true; $('#pose').setAttribute('aria-expanded', 'false'); } } }))); $('#pose').onclick = () => { pl.hidden = !pl.hidden; $('#pose').setAttribute('aria-expanded', String(!pl.hidden)); }; this.setPose(0); $('#shotx').onclick = () => { $('#shot').hidden = true; };
-    this.wide = true; this.go('Outfit'); $('#load').remove(); this.last = performance.now(); const loop = (t) => { requestAnimationFrame(loop); this.frame(t); }; requestAnimationFrame(loop);
+    $('#undo').onclick = () => this.back(this.past, this.next); $('#redo').onclick = () => this.back(this.next, this.past); $('#dice').onclick = () => this.set((l) => Object.assign(l, this.random())); this.tools();
+    const back = window.KIT_URL && location.hash === '#save'; if (back) history.replaceState(null, '', location.pathname + location.search); this.wide = !back; this.go(back ? 'Save' : 'Outfit'); $('#load').remove(); this.run();
+    if (told) { const id = await told; if (id) try { await Own.open(id); } catch { this.say('Your model didn\'t load. Reload to try again.'); } }
+  },
+  run() { this.last = performance.now(); const loop = (t) => { requestAnimationFrame(loop); this.frame(t); }; requestAnimationFrame(loop); },
+  tools() { const pl = $('#poses'); Pose.LIST.forEach(([n], i) => pl.append(el('button', { textContent: n, on: { click: () => { this.setPose(i); if (this.own) this.wide = true; pl.hidden = true; $('#pose').setAttribute('aria-expanded', 'false'); } } }))); $('#pose').onclick = () => { pl.hidden = !pl.hidden; $('#pose').setAttribute('aria-expanded', String(!pl.hidden)); }; this.setPose(0); $('#shotx').onclick = () => { $('#shot').hidden = true; }; },
+  async fileFirst() {   // signed in: ask at once, since they might have a model of their own
+    try { this.file.pw = await import('../personnel/connect.js'); if (!this.file.pw.session()) return null; await this.fileAsk(); return this.file.model ?? null; } catch { return null; }
+  },
+  async view() {
+    const load = $('#load'), say = (t) => { $('#loadt').textContent = t; load.className = 'still'; load.hidden = false; }; let going = false, seen = true;
+    if (parent === window) return say('This opens from a personnel file.');
+    let kit = null; try { this.scene(); } catch { return say('This browser couldn\'t show it. Reload to try again.'); }
+    addEventListener('pagehide', () => { going = false; this.r.dispose(); this.r.forceContextLoss(); });   // closed: let the graphics memory go now
+    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; }).observe($('#gl'));   // scrolled away: stop drawing
+    const loop = (t) => { if (!going) return; requestAnimationFrame(loop); if (seen) this.frame(t); };
+    addEventListener('message', (e) => {
+      if (e.source !== parent || e.origin !== location.origin) return; const { character: code, model } = e.data ?? {}, ok = typeof model === 'string' ? Own.OK.test(model) : typeof code === 'string'; if (!ok) return;
+      const show = () => { this.wide = true; this.tab = 'Body'; load.hidden = true; this.last = performance.now(); this.frame(this.last); if (!going) { going = true; requestAnimationFrame(loop); } };
+      if (model) return Own.load(model).then((m) => { Own.put(m); show(); }).catch(() => say('This model couldn\'t be loaded. Reload to try again.'));
+      (kit ??= this.fetchKit().then((b) => Kit.open(b))).then(() => { const l = Kit.read(code); if (!l) { going = false; return say('This character couldn\'t be read.'); } this.look = l; this.dirty = true; show(); }).catch(() => say('This browser couldn\'t show it. Reload to try again.'));
+    });
+    parent.postMessage({ character: 'ready' }, location.origin);
   },
   scene() {
     const r = this.r = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, alpha: true, preserveDrawingBuffer: false }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; const s = this.s = new THREE.Scene(); this.c = new THREE.PerspectiveCamera(32, 1, 0.05, 30);
@@ -53507,7 +53678,7 @@ const App = {
     const key = this.key = new THREE.DirectionalLight(0xfff1de, 2.1); key.position.set(1.8, 3.6, 2.6); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -1.4, right: 1.4, top: 1.6, bottom: -1.4, near: 0.5, far: 9 }); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.012; key.target.position.set(0, 0.9, 0); const rim = new THREE.DirectionalLight(0xd3e2ff, 1.1); rim.position.set(-2.4, 2.6, -2.6); s.add(key, key.target, rim, new THREE.HemisphereLight(0xdfe6f0, 0x3a3632, 0.95));
     const fl = new THREE.Mesh(new THREE.CircleGeometry(1.25, 64), new THREE.MeshStandardMaterial({ color: 0x0b140f, roughness: 0.9 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; const rg = new THREE.Mesh(new THREE.RingGeometry(1.25, 1.265, 96), new THREE.MeshBasicMaterial({ color: 0xffb22e })); rg.rotation.x = -Math.PI / 2; rg.position.y = 0.002; s.add(fl, rg);
     const cv = $('#gl'), P = new Map(), C = this.cam; let gap = 0; cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; }); const up = (e) => { P.delete(e.pointerId); gap = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    cv.addEventListener('pointermove', (e) => { const o = P.get(e.pointerId); if (!o) return; const dx = e.clientX - o[0], dy = e.clientY - o[1]; P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) { C.yaw -= dx * 0.010; C.pitch = Math.max(-0.25, Math.min(0.9, C.pitch + dy * 0.006)); } else { const [a, b] = [...P.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) C.zoom = Math.max(0.35, Math.min(1.8, C.zoom * gap / g)); gap = g; } }); cv.addEventListener('wheel', (e) => { e.preventDefault(); C.zoom = Math.max(0.35, Math.min(1.8, C.zoom * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+    cv.addEventListener('pointermove', (e) => { const o = P.get(e.pointerId); if (!o) return; const dx = e.clientX - o[0], dy = e.clientY - o[1]; P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) { C.yaw -= dx * 0.010; C.pitch = Math.max(-0.25, Math.min(0.9, C.pitch + dy * 0.006)); } else { const [a, b] = [...P.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) C.zoom = Math.max(0.35, Math.min(1.8, C.zoom * gap / g)); gap = g; } }); if (!window.VIEW) if (!window.VIEW) cv.addEventListener('wheel', (e) => { e.preventDefault(); C.zoom = Math.max(0.35, Math.min(1.8, C.zoom * Math.exp(e.deltaY * 0.001))); }, { passive: false });
   },
   setPose(i) { this.pose = i; const n = 'Pose: ' + Pose.LIST[i][0]; $('#pose').title = n; $('#pose').setAttribute('aria-label', n); [...$('#poses').children].forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); },
   dress() {
@@ -53517,8 +53688,8 @@ const App = {
   frame(t) {
     const dt = Math.min(0.05, Math.max(0.001, (t - this.last) / 1000)); this.last = t; if (this.dirty) { this.dirty = false; this.dress(); }
     const cv = $('#gl'), w = cv.clientWidth, h = cv.clientHeight; if (this.w !== w || this.hh !== h) { this.w = w; this.hh = h; this.r.setSize(w, h, false); this.c.aspect = w / h; this.c.updateProjectionMatrix(); }
-    Pose.play(this.fig, this.rig, this.pose, dt);
-    const C = this.cam, k = this.look.h / 1.75, [ty, td] = this.tab === 'Outfit' && !this.wide ? this.SPOTS[this.at][2] : this.TABS[this.tab], q = Math.min(1, dt * 7), asp = Math.max(1, 0.62 / this.c.aspect); C.y = lerp(C.y, ty * k, q); C.d = lerp(C.d, td * k * asp, q); const d = C.d * C.zoom, y = C.y; this.c.position.set(Math.sin(C.yaw) * Math.cos(C.pitch) * d, y + Math.sin(C.pitch) * d, Math.cos(C.yaw) * Math.cos(C.pitch) * d); if (this.c.position.y < 0.06) this.c.position.y = 0.06; this.c.lookAt(0, y, 0); this.r.render(this.s, this.c);
+    const posed = Pose.play(this.fig, this.rig, this.pose, dt); if (this.own) Own.cloth(dt, posed);
+    const C = this.cam, k = (this.own?.h ?? this.look.h) / 1.75, [ty, td] = this.wide || this.tab !== 'Outfit' ? this.TABS[this.tab] : this.own ? Own.CAM[Own.at] : this.SPOTS[this.at][2], q = Math.min(1, dt * 7), asp = Math.max(1, 0.62 / this.c.aspect); C.y = lerp(C.y, ty * k, q); C.d = lerp(C.d, td * k * asp, q); const d = C.d * C.zoom, y = C.y; this.c.position.set(Math.sin(C.yaw) * Math.cos(C.pitch) * d, y + Math.sin(C.pitch) * d, Math.cos(C.yaw) * Math.cos(C.pitch) * d); if (this.c.position.y < 0.06) this.c.position.y = 0.06; this.c.lookAt(0, y, 0); this.r.render(this.s, this.c);
     if (this.queue.length) { const t0 = performance.now(); while (this.queue.length && performance.now() - t0 < 9) this.thumb(...this.queue.shift()); }
   },
   thumb(id, cv, worn) {   // a small picture of one thing on its own; worn: in the colors it's worn in
@@ -53605,11 +53776,50 @@ const App = {
   saved() { try { return JSON.parse(localStorage.getItem('copy-saved')) ?? []; } catch { return this.mem ?? []; } }, store(a) { this.mem = a; try { localStorage.setItem('copy-saved', JSON.stringify(a)); } catch { this.say('This browser won\'t keep saves. Copy the code instead.'); } },
   async copy(box) { box.select(); let ok = false; try { await navigator.clipboard.writeText(box.value); ok = true; } catch { try { ok = document.execCommand('copy'); } catch {} } this.say(ok ? 'Code copied' : 'Hold the code to copy it'); },
   photo() { const r = this.r, c = this.c, a = c.aspect, W = 1080, H = 1440, pr = r.getPixelRatio(); r.setPixelRatio(1); r.setSize(W, H, false); c.aspect = W / H; c.updateProjectionMatrix(); const p = c.position.clone(), y = this.cam.y; c.position.sub({ x: 0, y, z: 0 }).multiplyScalar(1 / Math.max(1, 0.62 / a)).add({ x: 0, y, z: 0 }); this.s.background = new THREE.Color(0x161b22); r.render(this.s, c); $('#shot img').src = $('#gl').toDataURL('image/jpeg', 0.92); this.s.background = null; r.setPixelRatio(pr); this.w = 0; c.position.copy(p); $('#shot').hidden = false; $('#shotx').focus(); },
+  file: { box: null, on: false, no: false, asking: false, at: 0, busy: '', note: '', has: null, onFile: true, sure: false },
+  fileBlock() {
+    if (!window.KIT_URL) return []; const f = this.file; f.box ??= el('section', { hidden: true, 'aria-label': 'Your personnel file' }); f.sure = false;
+    if (!f.on && !f.no && !f.asking && Date.now() - f.at > 60000) this.fileAsk(); this.filePaint(); return [f.box];
+  },
+  async fileAsk() {
+    const f = this.file; f.asking = true; f.at = Date.now(); let inside = false;
+    try {
+      f.pw ??= await import('../personnel/connect.js'); inside = !!f.pw.session();
+      if (inside) this.fileIs(await f.pw.ask('character'));
+      else {   // signed out: asked without a pass, so the answer is always an error, and which one says whether it's there
+        const [{ default: cfg }, { mailbox }] = await Promise.all([import('../personnel/config.js'), import('../personnel/mailbox.js')]), c = { ...cfg };
+        try { const h = await (await fetch('../personnel/hook.json?t=' + Date.now(), { cache: 'no-store' })).json(); if (/^\d{15,25}\/[\w-]{20,}$/.test(h?.webhook ?? '')) c.webhook = h.webhook; } catch {}
+        await mailbox(c).ask({ op: 'character' });
+      }
+    } catch (e) { if (e.status === 401 || (inside && e.status === 403 && f.pw.session()?.me?.inServer === false)) f.on = true; else if (e.status === 400) f.no = true; }
+    f.asking = false; this.filePaint();
+  },
+  fileIs(r) { const f = this.file; f.on = true; f.model = Own.OK.test(r.model ?? '') ? r.model : null; f.has = r.character ?? null; f.onFile = r.onFile !== false; },
+  async fileDo(busy, op, extra, done) {   // one press of a button: what it's doing, then how it went
+    const f = this.file; if (f.busy) return; f.busy = busy; f.note = ''; f.sure = false; this.filePaint();
+    try { const r = await f.pw.ask(op, extra); f.note = done(r) ?? ''; }
+    catch (e) { f.note = e.status === 401 ? 'Your sign-in has run out. Log in again.' : e.status === 413 ? 'This character is too long to send. Take a few pieces off and try again.' : [400, 403, 409, 429].includes(e.status) ? e.message : 'Couldn\'t reach Core Systems' + (op === 'character' ? '. Try again in a moment.' : ', so that may not have gone through. Try again in a moment.'); if (e.status === 409) f.onFile = false; }
+    f.busy = ''; this.filePaint();
+  },
+  filePaint() {
+    const f = this.file, b = f.box; if (!b) return; b.hidden = !f.on; if (!f.on) return;
+    const s = f.pw.session(), act = b.contains(document.activeElement) ? document.activeElement.dataset.k : null, p = (t) => el('p', { textContent: t }), kids = [this.head('Your personnel file')], row = (...x) => el('div', { className: 'row' }, ...x);
+    const go = (t, k, fn, cls = '') => this.btn(t, null, () => { if (!f.busy) fn(); }, { className: cls, 'data-k': k, 'aria-disabled': String(!!f.busy) }), open = () => el('a', { href: '../personnel/', textContent: 'Open Personnel' });
+    if (!s) kids.push(p('Log in with Discord to keep this character on your personnel file. It\'s the same login as Personnel.'), row(go('Log in with Discord', 'pfin', () => { try { localStorage.setItem('copy-now', Kit.code(this.look)); } catch {} history.replaceState(null, '', location.pathname + location.search + '#save'); f.pw.login(); }, 'go')));
+    else if (s.me?.inServer === false) kids.push(p('Personnel files are only for members of the Outer Heaven Discord.'));
+    else if (!f.onFile) kids.push(p('You don\'t have a file yet. Hand in your intake on Personnel first, then you can save a character to it.'), row(open()));
+    else kids.push(p(`Signed in as ${s.me?.name ?? 'a member'}. ` + (f.has ? `There's a character on your file, saved ${new Date(f.has.savedAt).toLocaleDateString()}; saving again replaces it.` : 'There\'s no character on your file yet.') + ' Members who can open your file may see it.'), row(
+      go('Save to my file', 'pfsave', () => { const code = Kit.code(this.look); this.fileDo('Saving…', 'character.save', { code }, (r) => { f.has = r.character; return 'Saved to your file.'; }); }, 'go'),
+      go('Load from my file', 'pfload', () => this.fileDo('Loading…', 'character', {}, (r) => { this.fileIs(r); if (!f.has) return 'There\'s no character on your file yet.'; const l = Kit.read(f.has.code); if (!l) return 'The character on your file couldn\'t be read.'; this.set((k) => Object.assign(k, l)); return 'Loaded from your file. Undo brings back what you had.'; })),
+      f.has ? go(f.sure ? 'Yes, remove it' : 'Remove from my file', 'pfdrop', () => { if (!f.sure) { f.sure = true; return this.filePaint(); } this.fileDo('Removing…', 'character.remove', {}, () => { f.has = null; return 'Removed from your file.'; }); }) : null));
+    f.line ??= el('p', { className: 'filenote', role: 'status' }); const t = f.busy || f.note; if (f.line.textContent !== t) f.line.textContent = t; f.line.hidden = !t;
+    b.replaceChildren(...kids, f.line); if (act) (b.querySelector(`[data-k="${act}"]`) ?? b.querySelector('button'))?.focus({ preventScroll: true });
+  },
   tabSave() {
     const out = el('textarea', { readOnly: true, value: Kit.code(this.look), 'aria-label': 'Your code', 'data-k': 'out' }), inp = el('textarea', { placeholder: 'Paste a code here', 'aria-label': 'Paste a code', 'data-k': 'in' }), nm = el('input', { type: 'text', maxLength: 24, placeholder: 'Name this look', 'aria-label': 'Name this look' }), all = this.saved();
     return [this.head('Your code'), el('p', { textContent: 'This is your whole character in one line of text. Keep it, or send it to someone so they can load it here.' }), out, el('div', { className: 'row', style: 'margin-top:8px' }, this.btn('Copy code', null, () => this.copy(out), { className: 'go' }), this.btn('Take a picture', null, () => this.photo())),
-      this.head('Load a code'), inp, el('div', { className: 'row', style: 'margin-top:8px' }, this.btn('Load it', null, () => { const l = Kit.read(inp.value); if (!l) return this.say('That isn\'t a whole code. It starts with RD1.'); this.set((k) => Object.assign(k, l)); this.say('Loaded'); })), this.head('Saved on this device'), ...all.map((s, i) => el('div', { className: 'saved' }, this.btn(s.n, null, () => { const l = Kit.read(s.c); if (l) this.set((k) => Object.assign(k, l)); }, { 'data-k': 'sv' + i }), this.btn('Delete', null, () => { const a = this.saved(); a.splice(i, 1); this.store(a); this.draw(); }, { 'aria-label': 'Delete ' + s.n, 'data-k': 'dl' + i }))), nm, el('div', { className: 'row', style: 'margin-top:8px' }, this.btn('Save', null, () => { this.store([...this.saved(), { n: nm.value.trim() || 'Look ' + (all.length + 1), c: Kit.code(this.look) }]); this.draw(); })),
+      this.head('Load a code'), inp, el('div', { className: 'row', style: 'margin-top:8px' }, this.btn('Load it', null, () => { const l = Kit.read(inp.value); if (!l) return this.say('That isn\'t a whole code. It starts with RD1.'); this.set((k) => Object.assign(k, l)); this.say('Loaded'); })), ...this.fileBlock(), this.head('Saved on this device'), ...all.map((s, i) => el('div', { className: 'saved' }, this.btn(s.n, null, () => { const l = Kit.read(s.c); if (l) this.set((k) => Object.assign(k, l)); }, { 'data-k': 'sv' + i }), this.btn('Delete', null, () => { const a = this.saved(); a.splice(i, 1); this.store(a); this.draw(); }, { 'aria-label': 'Delete ' + s.n, 'data-k': 'dl' + i }))), nm, el('div', { className: 'row', style: 'margin-top:8px' }, this.btn('Save', null, () => { this.store([...this.saved(), { n: nm.value.trim() || 'Look ' + (all.length + 1), c: Kit.code(this.look) }]); this.draw(); })),
       this.head('Ready-made', 'a place to start'), el('div', { className: 'row' }, ...Object.keys(this.PRESETS).map((n) => this.btn(n, null, () => this.set((k) => { const w = k.words; Object.assign(k, this.preset(n)); if (w[0] || w[1]) k.words = w; })))), this.head('Start over'), this.btn('Plain body', null, () => this.set((k) => Object.assign(k, Kit.blank())))];
   },
 };
-window.App = App; window.Kit = Kit; window.Pose = Pose; App.start();
+window.App = App; window.Kit = Kit; window.Pose = Pose; window.Own = Own; if (window.VIEW) App.view(); else App.start();

@@ -306,12 +306,14 @@ async function fileView(id) {
     }).join("");
   const sign = "legal_name" in a ? `<h3>Signature</h3><dl class="fields"><dt>Full legal name</dt><dd class="locked">${esc(a.legal_name)}</dd></dl>` : "";
   const agreements = r.agreements ? `<h3>Agreements</h3><ul class="agree">${r.agreements.map((x) => `<li>${x.signed ? "✅" : "⬜"} ${esc(x.label)}</li>`).join("")}</ul>` : "";
+  // Their character from the Character Creator: only when Core Systems sent one. null is your own file without one yet.
+  const character = r.character ? `<h3>Character</h3><div id="character"></div>` : r.character === null && mine ? `<h3>Character</h3><p class="note small"><a href="../creator/">Make one in the Character Creator</a></p>` : "";
   const when = r.submittedAt ? new Date(r.submittedAt.replace(" ", "T") + "Z").toLocaleDateString() : null;
   view.innerHTML = `${mine ? `<div id="todo"></div>` : ""}<div class="panel">
     <div class="file-head">${avatar(p)}<div><h2>${esc(p.callsign || p.callName || p.name)}</h2><div class="row">${tierTag(p)}<span class="fams" id="fams">${groupTags(p)}</span>${r.rules?.sealed ? `<span class="tier sealed">Sealed</span>` : ""}${r.rules?.hidden ? `<span class="tier sealed">Hidden</span>` : ""}<span class="note small">${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span></div></div></div>
-    ${council ? groupPanel(p) : ""}
+    ${council ? groupPanel(p) : ""}${council && r.canModel ? `<div id="modelset"></div>` : ""}
     ${p.guest ? `<p class="note small">Not on Discord yet. The Council made this file.</p>` : r.submittedAt ? `<p class="note small">Intake on file since ${esc(when)}${r.source === "google_form" ? " (copied from the Google Form)" : ""}.</p>` : `<p class="note">No intake on file${id === me.id ? (viewingAs() ? " yet." : me.intake === "none" ? ` yet. <a href="#intake">Start it</a>.` : ` yet: yours is started but not handed in. <a href="#intake">Finish it</a>.`) : "."}</p>`}
-    ${sections}${sign}${agreements}
+    ${character}${sections}${sign}${agreements}
     ${r.sealed ? `<p class="note small">🔒 This file is sealed to the Council.</p>` : ""}
     ${r.hidden && !r.sealed ? `<p class="note small">🔒 ${r.hidden} more line${r.hidden === 1 ? " is" : "s are"} sealed to higher tiers.</p>` : ""}
     ${council ? `<div id="extra" class="extra"></div>` : ""}
@@ -321,11 +323,57 @@ async function fileView(id) {
   </div>`;
   if (mine) todoCard(view.querySelector("#todo"));
   if (council && p.groups) groupSwitches(view.querySelector("#famset"), view.querySelector("#fams"), id);
+  if (council && r.canModel) modelChoice(view.querySelector("#modelset"), id, r.rules?.model ?? null);
+  if (r.character) characterBox(view.querySelector("#character"), r.character, mine);
   if (council) extraFields(view.querySelector("#extra"), id, r.rules?.extra ?? []);
   // when they're free, for those who can see the schedule; quietly left out otherwise
   if (me.canRoster && !p.guest) sched.strip(id).then((html) => { const s = view.querySelector("#strip"); if (s) s.innerHTML = html; }).catch(() => {});
   // their part in the war, if they've played
   if (me.canRoster && !p.guest) warTab.fileLine(id).then((html) => { const s = view.querySelector("#warline"); if (s) s.innerHTML = html; }).catch(() => {});
+}
+
+// The character itself, in 3D: the creator's own viewer in a frame, which isn't loaded until it's asked for. It says when
+// it's ready, and is then told which character to show. Hiding it, or leaving the file, takes the frame away and all
+// it was using with it.
+function characterBox(box, saved, mine) {
+  box.innerHTML = `<div class="row"><button class="btn" type="button" aria-expanded="false">Show character</button>${mine ? `<a class="small" href="../creator/${saved.model ? "" : "#save"}">${saved.model ? "Cyberware" : "Change it in the Character Creator"}</a>` : ""}</div>
+    <p class="note small">In 3D. The first time, it downloads about ${saved.model ? 3 : 9} MB.</p>`;
+  const btn = box.querySelector("button"), note = box.querySelector("p");
+  let frame = null;
+  const onMessage = (e) => {
+    if (!frame?.isConnected) return removeEventListener("message", onMessage);
+    if (e.source === frame.contentWindow && e.origin === location.origin && e.data?.character === "ready") frame.contentWindow.postMessage(saved.model ? { model: String(saved.model) } : { character: String(saved.code) }, location.origin);
+  };
+  btn.onclick = () => {
+    removeEventListener("message", onMessage);
+    if (frame) { frame.remove(); frame = null; } else {
+      frame = document.createElement("iframe");
+      frame.className = "character"; frame.title = "Character in 3D. Drag to turn."; frame.src = "../creator/view.html";
+      addEventListener("message", onMessage);
+      box.append(frame);
+    }
+    btn.textContent = frame ? "Hide character" : "Show character";
+    btn.setAttribute("aria-expanded", String(Boolean(frame)));
+    note.textContent = frame ? "Drag sideways to turn." : "In 3D.";
+  };
+}
+
+// The Council's choice of a custom model for them: one of the files in creator/models. They get it, with cyberware, in
+// place of the Character Creator. Left out if the list can't be read.
+async function modelChoice(box, id, now) {
+  let list;
+  try { list = (await (await fetch("../creator/models/list.json", { cache: "no-cache" })).json()).map((m) => String(m.id)); } catch { return; }
+  if (!box.isConnected) return;
+  if (now && !list.includes(now)) list.push(now);
+  box.innerHTML = `<h3>Custom model <span class="note small">takes the Character Creator's place for them</span></h3>
+    <label class="f"><span>Model</span><select><option value="">None</option>${list.map((m) => `<option value="${esc(m)}"${m === now ? " selected" : ""}>${esc(m)}</option>`).join("")}</select></label><p class="note small" role="status"></p>`;
+  const sel = box.querySelector("select"), note = box.querySelector("p");
+  sel.onchange = async () => {
+    sel.disabled = true; note.textContent = "Saving…";
+    try { const r = await ask("council.model.save", { id, model: sel.value || null }); now = r.model; note.textContent = now ? "Saved. It shows on their file next time it's opened." : "Saved. They have the Character Creator again."; }
+    catch (e) { sel.value = now ?? ""; note.textContent = e.message; }
+    sel.disabled = false;
+  };
 }
 
 // The Council's switches for them, at the top of a file and of its edit screen (council.js).

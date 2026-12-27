@@ -59,6 +59,10 @@ h2::before { letter-spacing: 0; margin-right: -2px; } h2::after { content: ""; f
 input[type=range] { accent-color: var(--on); } input[type=text], textarea { font-family: var(--mono); background: #020403; }
 .go { background: var(--on); border-color: var(--on); color: #000; } .go:hover:not(:disabled) { background: #8af5b2; color: #000; }
 p { font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+/* view.html: the figure alone. A sideways drag turns it; up and down still scrolls the page it's on */
+.only #app { display: block; } .only #view { height: 100%; } .only #view::before, .only #view::after { display: none; } .only canvas#gl { touch-action: pan-y; cursor: grab; } #load.still #loadt::after { content: none; }
+/* your personnel file, in the Save tab */
+.filenote { color: var(--on); margin: 10px 0 0; } section [aria-disabled=true] { opacity: .45; cursor: default; } #panel a { color: var(--on); }
 #msg { background: #000; color: var(--on); border: 1px solid var(--on); font: 13px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 #loadt { font: 14px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); } #loadt::after { content: "_"; color: var(--amber); animation: blink 1.1s steps(1) infinite; }
 @media (prefers-reduced-motion: reduce) { #title h1::after, #loadt::after { animation: none; } }
@@ -107,12 +111,21 @@ p { font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .says { display: grid; gap: 6px; margin-bottom: 10px; font: 12px/1 var(--mono); text-transform: uppercase; color: var(--amber); }
 .soon { margin: 0; padding: 6px 0 0 8px; border-top: 1px solid var(--line); border-left: 3px solid var(--amber); font: 10.5px/1.25 var(--mono); text-transform: uppercase; color: var(--amber); }
 @media (min-width: 560px) { .things .strip { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); } }
+/* a model of your own: tokens where the tabs were, and cyberware in the boxes */
+.own #tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; min-height: 44px; padding: 0 6px; } .purse { display: flex; align-items: center; justify-content: center; gap: 6px; font: 14px/1 var(--mono); color: var(--ink); } .purse b { font-weight: 400; } .purse.nil { color: var(--dim); }
+.purse i, .coin::before { content: ""; flex: 0 0 auto; width: 11px; height: 11px; transform: rotate(45deg); background: var(--t, #fff); } .purse.nil i { opacity: .45; } .red { --t: #ff5548; } .green { --t: #4ef08a; } .blue { --t: #5a9cff; } .yellow { --t: #f2d34a; } .cyan { --t: #3cd8e8; } .magenta { --t: #ee62d8; } .spectrum { --t: conic-gradient(#f55, #fe4, #4f8, #4df, #66f, #f5e, #f55); }
+.coins { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; font: 12px/1.3 var(--mono); color: var(--dim); } .coin { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); } .coin::before { width: 8px; height: 8px; }
+.own .tools, .own #tools { grid-template-columns: 46px; } .own .list { display: flex; flex-direction: column; } .own .list .things { flex: 1 1 0; min-height: 0; } .end { display: grid; grid-template-columns: 1fr 1.4fr; gap: 6px; padding: 8px 0; } .end button { min-height: 46px; padding: 0 4px; } .own .things { margin-top: 0; } .own .things p { font-size: 13px; line-height: 1.45; margin: 0 0 10px; } .own .soon { text-transform: none; font-size: 11.5px; } .own .list .name small { white-space: normal; }
+.spot.chrome span { font-size: calc(var(--u) * 16.5); } .spot.chrome.full span { place-items: center; padding: 0; } .spot.chrome:disabled { opacity: 1; cursor: default; }
+.piece { display: grid; gap: 5px; width: 100%; padding: 9px 10px; margin-bottom: 6px; text-align: left; text-transform: none; letter-spacing: 0; background: #050a07; border-color: #24332c; } .piece b { font: 700 15px/1.15 var(--display); } .piece small { font: 12.5px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--dim); } .piece > span { font: 12px/1.3 var(--mono); color: var(--dim); }
+.now { padding: 0 0 4px; } .own .things > button.go, .own .things > button.more, .now button { width: 100%; min-height: 44px; margin-top: 8px; } .own .miss { color: var(--amber); margin-top: 8px !important; }
+.opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-bottom: 12px; } .opts .coin { display: grid; justify-items: center; gap: 6px; } .opt { width: 100%; min-height: 46px; padding: 6px 4px; text-transform: none; letter-spacing: 0; } .opt > span { font: 11px/1.2 var(--mono); color: var(--dim); }
 </style></head><body>
 <div id="app"><section id="view" aria-label="Your copy"><canvas id="gl"></canvas><div id="title"><p class="kicker">Remnant Division</p><h1>Character Creator</h1><p class="sub">Drag to turn, pinch to zoom</p></div><div id="tools"><button id="undo" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg><span>Undo</span></button><button id="redo" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5 5 5-5 5M20 10H10a5 5 0 0 0 0 10h3"/></svg><span>Redo</span></button><button id="dice"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h1M15 8h1M11.5 12h1M8 16h1M15 16h1"/></svg><span>Random</span></button><button id="pose" aria-expanded="false" aria-controls="poses"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M4 10l8 1 8-4M12 11v5l-5 5M12 16l5 5"/></svg><span>Pose</span></button></div><div id="poses" role="group" aria-label="Poses" hidden></div></section><nav id="tabs" role="tablist"></nav><section id="panel" role="tabpanel"></section></div>
 <div id="msg" role="status"></div><div id="shot" hidden><img alt="Picture of your copy"><p style="margin:0">Hold or right-click the picture to save it.</p><div class="row"><button id="shotx">Close</button></div></div><div id="load"><div id="loadt">Unpacking the wardrobe…</div></div>
 
 <noscript><p style="padding:16px">The character creator needs JavaScript.</p></noscript>
 <script>window.KIT_URL = "kit.glb?v=f3d3a70b"; window.KIT_SIZE = 9412716;</script>
-<script type="module" src="creator.js?v=4833c9e4"></script>
+<script type="module" src="creator.js?v=88d22889"></script>
 <script src="../hub/hub.js" data-section="creator" data-app></script>
 </body></html>
