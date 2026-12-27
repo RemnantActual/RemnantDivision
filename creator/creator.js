@@ -53546,7 +53546,7 @@ const Glb = {
 const Coat = {
   CELL: 0.042, GAP: 0.014,
   make(m) {
-    const g = m.geo, P0 = g.attributes.position.array.slice(), N0 = g.attributes.normal.array.slice(), J = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, I = g.index.array, n = P0.length / 3, name = m.heads.map((h) => h[0]), isC = name.map((s) => s.startsWith('Coat')); if (!isC.some(Boolean)) return null;
+    const g = m.geo, bk = m.back ?? -1, P0 = g.attributes.position.array.slice(), N0 = g.attributes.normal.array.slice(), J = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, I = g.index.array, n = P0.length / 3, name = m.heads.map((h) => h[0]), isC = name.map((s) => s.startsWith('Coat')); if (!isC.some(Boolean)) return null;
     const free = new Float32Array(n), side = new Uint8Array(n), V = []; for (let i = 0; i < n; i++) { let c = 0, r = 0; for (let k = 0; k < 4; k++) { const j = J[i * 4 + k], w = W[i * 4 + k]; if (isC[j]) { c += w; if (name[j].includes('.R')) r += w; } } free[i] = c; side[i] = r * 2 > c ? 1 : 0; if (c > 0.02) V.push(i); }
     const cell = new Map(), of = new Int32Array(n).fill(-1), sum = []; for (const i of V) { const k = side[i] + '|' + [0, 1, 2].map((a) => Math.floor(P0[i * 3 + a] / this.CELL)).join(); let q = cell.get(k); if (q === undefined) { cell.set(k, q = sum.length); sum.push([0, 0, 0, 0, 0]); } of[i] = q; const s = sum[q]; for (let a = 0; a < 3; a++) s[a] += P0[i * 3 + a]; s[3] += free[i]; s[4]++; }
     const N = sum.length, B = new Float32Array(N * 3), mob = new Float32Array(N); sum.forEach((s, q) => { for (let a = 0; a < 3; a++) B[q * 3 + a] = s[a] / s[4]; mob[q] = Math.max(0, Math.min(1, (s[3] / s[4] - 0.15) / 0.6)); });
@@ -53562,7 +53562,7 @@ const Coat = {
         for (let i = 0; i < n; i++) { if (free[i] > 0.02) continue; let w = 0; for (let q = 0; q < 4; q++) if (J[i * 4 + q] === ja || J[i * 4 + q] === jb) w += W[i * 4 + q]; if (w < 0.55) continue; const x = [0, 1, 2].map((q) => P0[i * 3 + q] - A[q]), t = (x[0] * D[0] + x[1] * D[1] + x[2] * D[2]) / L2; if (t < -0.05 || t > 1.05) continue; bin[Math.max(0, Math.min(k, Math.round(t * k)))].push([0, 1, 2].map((q) => x[q] - D[q] * t)); }
         bin.forEach((l, i) => { if (i === 0 && st.length && a !== chain[0][0]) return; const t = i / k, mid = [0, 1, 2].map((q) => l.length > 5 ? (Math.min(...l.map((x) => x[q])) + Math.max(...l.map((x) => x[q]))) / 2 : 0), d = l.map((x) => Math.hypot(...x.map((v, q) => v - mid[q]))).sort((x, y) => x - y); st.push({ b: a, p: [0, 1, 2].map((q) => D[q] * t + mid[q]), r: d.length > 5 ? d[Math.floor(d.length * 0.93)] : st.at(-1)?.r ?? 0.07, c: new Float32Array(3), o: new Float32Array(3), t: new Float32Array(3) }); }); }
       const A = H['UpperLeg.' + s], ja = name.indexOf('UpperLeg.' + s), jh = name.indexOf('Hips'), sg = Math.sign(A[0]); for (const y0 of [0.06, 0, -0.06]) { const l = []; for (let i = 0; i < n; i++) { if (free[i] > 0.02 || P0[i * 3] * sg < 0 || Math.abs(P0[i * 3 + 1] - A[1] - y0) > 0.035) continue; let w = 0; for (let q = 0; q < 4; q++) if (J[i * 4 + q] === ja || J[i * 4 + q] === jh) w += W[i * 4 + q]; if (w > 0.8) l.push([P0[i * 3], P0[i * 3 + 2]]); } if (l.length < 6) continue;
-        const z0 = Math.min(...l.map((x) => x[1])), back = l.filter((x) => x[1] < z0 + 0.09), x1 = Math.max(...back.map((x) => Math.abs(x[0]))), r = Math.min(0.1, Math.max(0.07, x1 / 2 + 0.012)), c = [A[0], A[1] + y0, z0 + r]; seat.push({ b: 'UpperLeg.' + s, b2: 'Hips', p: c.map((v, q) => v - A[q]), p2: c.map((v, q) => v - H.Hips[q]), r, c: new Float32Array(3), o: new Float32Array(3), t: new Float32Array(3) }); }
+        const z0 = Math.min(...l.map((x) => -bk * x[1])), back = l.filter((x) => -bk * x[1] < z0 + 0.09), x1 = Math.max(...back.map((x) => Math.abs(x[0]))), r = Math.min(0.1, Math.max(0.07, x1 / 2 + 0.012)), c = [A[0], A[1] + y0, -bk * (z0 + r)]; seat.push({ b: 'UpperLeg.' + s, b2: 'Hips', p: c.map((v, q) => v - A[q]), p2: c.map((v, q) => v - H.Hips[q]), r, c: new Float32Array(3), o: new Float32Array(3), t: new Float32Array(3) }); }
       for (let i = 1; i < seat.length; i++) rods.push([seat[i - 1], seat[i]]); if (seat.length) rods.push([seat.at(-1), st[1]]);
       for (let i = 1; i < st.length; i++) rods.push([st[i - 1], st[i]]);
       if (s === 'L') seatL = seat; else seat.forEach((q, i) => seatL[i] && rods.push([seatL[i], q]));   // the coat hangs across from one side to the other
@@ -53592,10 +53592,14 @@ const Coat = {
         const u = p[j] * floor[0] + p[j + 1] * floor[1] + p[j + 2] * floor[2] - floor[3]; if (u < 0) for (let a = 0; a < 3; a++) p[j + a] -= floor[a] * u; }
     }
   },
-  move(c, dt) {
-    const f = App.fig, B = f.B, M = new THREE.Matrix4(), v = new THREE.Vector3(), v2 = new THREE.Vector3(); App.root.updateMatrixWorld(true); M.copy(B.Hips.matrixWorld).invert();
+  air(c, dt, root, M, tilt) {   // moving along: the air holds the coat back a little
+    const r = root.position, l = c.last ??= r.clone(), w = c.wind ??= new THREE.Vector3(), v = new THREE.Vector3().subVectors(r, l).divideScalar(dt); l.copy(r); v.y = 0; if (v.length() > 12) v.set(0, 0, 0);   // put somewhere else, not moving
+    w.lerp(v, Math.min(1, dt * 5)); const s = w.length(); if (s < 0.05) return; v.copy(w).transformDirection(M).multiplyScalar(-Math.min(s, 5) * 0.5); tilt[0] += v.x; tilt[1] += v.y; tilt[2] += v.z;
+  },
+  move(c, dt, root, B) {
+    if (!(dt > 0)) return; dt = Math.min(dt, 0.1); const M = new THREE.Matrix4(), v = new THREE.Vector3(), v2 = new THREE.Vector3(); root.updateMatrixWorld(true); M.copy(B.Hips.matrixWorld).invert();
     for (const s of c.S) { v.fromArray(s.p).applyMatrix4(B[s.b].matrixWorld); if (s.b2) v.lerp(v2.fromArray(s.p2).applyMatrix4(B[s.b2].matrixWorld), 0.4); v.applyMatrix4(M); for (let a = 0; a < 3; a++) { s.o[a] = c.cold ? s.c[a] : s.t[a]; } s.t[0] = v.x + c.hip[0]; s.t[1] = v.y + c.hip[1]; s.t[2] = v.z + c.hip[2]; }
-    v.set(0, 1, 0).transformDirection(M); const up = v.toArray(), o = new THREE.Vector3(0, 0.012, 0).applyMatrix4(M), floor = [...up, up[0] * (o.x + c.hip[0]) + up[1] * (o.y + c.hip[1]) + up[2] * (o.z + c.hip[2])], tilt = [-up[0] * 6, (1 - up[1]) * 6, -up[2] * 6];   // leaning over: the coat still hangs down
+    v.set(0, 1, 0).transformDirection(M); const up = v.toArray(), o = new THREE.Vector3(0, root.position.y + 0.012, 0).applyMatrix4(M), floor = [...up, up[0] * (o.x + c.hip[0]) + up[1] * (o.y + c.hip[1]) + up[2] * (o.z + c.hip[2])], tilt = [-up[0] * 6, (1 - up[1]) * 6, -up[2] * 6]; this.air(c, dt, root, M, tilt);   // leaning over: the coat still hangs down
     const n = c.cold ? 90 : Math.max(1, Math.min(3, Math.ceil(dt * 60 - 0.3))); for (let i = 1; i <= n; i++) this.step(c, c.cold ? Math.min(1, i / 60) : i / n, floor, tilt, c.cold ? 1 / 90 : dt / n); c.cold = false;
     const g = c.m.geo.attributes, P = g.position.array, Q = g.normal.array, { V, F, Fw, P0, N0, B: R, p } = c; for (let k = 0; k < V.length; k++) { const i = V[k] * 3; let x = 0, y = 0, z = 0; for (let j = k * 4; j < k * 4 + 4; j++) { const w = Fw[j], q = F[j] * 3; x += (p[q] - R[q]) * w; y += (p[q + 1] - R[q + 1]) * w; z += (p[q + 2] - R[q + 2]) * w; } P[i] = P0[i] + x; P[i + 1] = P0[i + 1] + y; P[i + 2] = P0[i + 2] + z;
       const l = c.nearR[c.home[k]]; for (let r = 0; r < l.length; r++) { const d = this.deep(P, i, c.rods[l[r]]) - this.GAP + 0.008 + c.lift[k] - c.vs[k * c.rods.length + l[r]]; if (d > 0) { const o = this.out; P[i] += o.x * d; P[i + 1] += o.y * d; P[i + 2] += o.z * d; } } }
@@ -53632,7 +53636,7 @@ const Own = {
   },
   cloth(dt, o) {
     const B = App.fig.B; for (const s of ['L', 'R']) { const q = new THREE.Quaternion().setFromAxisAngle(App.rig.arm[s].f.clone().normalize(), o.W.twist[s][1] * 0.5 * (App.fig.ps.w)); B['LowerArm.' + s].quaternion.multiply(q); B['Hand.' + s].quaternion.premultiply(q.invert()); }   // a turned hand turns the forearm half the way, so the wrist doesn't wring
-    if (this.coat) Coat.move(this.coat, dt);
+    if (this.coat) Coat.move(this.coat, dt, App.root, App.fig.B);
   },
   kept: (v) => { try { if (v === undefined) return localStorage.getItem('copy-own'); if (v) localStorage.setItem('copy-own', v); else localStorage.removeItem('copy-own'); } catch {} return null; },
   id: null, data: null, at: 'head', look: null, organic: null, busy: false, note: '', bad: false, out: false,
