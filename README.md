@@ -15,6 +15,7 @@ Live (once Pages is on): https://remnantactual.github.io/RemnantDivision/
 | `oris/` | ORIS studio | ORIS `web/` |
 | `detective/` | Detective Board. `detective/boards/fnaf.json` is the FNaF Timeline project's board, opened at `detective/?board=fnaf` (the button on that project: `PROJECT_BOARDS` in `board/index.html`). It is built outside this repo; don't edit it by hand | DetectiveBoard |
 | `creator/` | Character Creator, on Tools. Built outside this repo (the script is named at the top of `creator/index.html`): don't edit these files by hand | new |
+| `leaveby/` | Leave-By Calculator, on Tools: when to leave for a time in another time zone. One file | new |
 | `canon/` | Palingenesis, in the site's style (`canon/division.css`). Two prebuilt Detective Boards, built on each publish by `scripts/canon-boards.js`: the Verse (`verse-board.json`, from `verse-web.json`; it replaced the connection web, and `connections.html` now sends old links to it) and the Bible (`bible-board.json`, from `bible-web.json`; it replaced the Bible web, and `bible-web.html` sends old links to it). Open them at `detective/?board=verse` and `?board=bible` | palingenesis |
 | `404.html` | Page not found, for any address on the site that doesn't exist. Its links start from `/RemnantDivision/`, so it works from any folder | new |
 | `ccn-app/` | CCN's manifest and icons; the publish copies them into `ccn/` so CCN can be added to a home screen | new |
@@ -46,7 +47,7 @@ A project is an open `Project: ...` issue. Hidden lines at the top of it set how
 
 All of these can be set from the Council's form on Projects, or with `/site` in Discord.
 
-ORIS, the Detective Board and the Character Creator on Tools, and everything on Games, are the `TOOLS` and `GAMES` lists in
+ORIS, the Detective Board, the Character Creator and the Leave-By Calculator on Tools, and everything on Games, are the `TOOLS` and `GAMES` lists in
 `board/index.html`. Each can have an `updated` date too, and one with no `href` is hidden.
 
 ## Adding a skin
