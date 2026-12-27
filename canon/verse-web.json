@@ -1466,7 +1466,7 @@
 "id": "st-door",
 "cluster": "s-gg",
 "title": "6 October 2026: the executive doorway",
-"summary": "At the executive doorway the story splits in two: HELD and FILLED.",
+"summary": "At the executive doorway the story splits in two: HELD, the MAINLINE, and FILLED, an alternative reality.",
 "characters": [],
 "quote": "6 October 2026, the executive doorway. The story splits:",
 "anchor": "the-story"
@@ -1475,7 +1475,7 @@
 "id": "st-held",
 "cluster": "s-gg",
 "title": "HELD: Genesis comes down",
-"summary": "David takes Genesis down. One major tower falls to Lena's bomb and nobody is hurt. He and Larry agree to destroy the copy and the building; David and Lena go on the run, branded terrorists.",
+"summary": "David takes Genesis down. One major tower falls to Lena's bomb and nobody is hurt. He and Larry agree to destroy the copy and the building; David and Lena go on the run, branded terrorists. HELD is the MAINLINE.",
 "characters": [
 "David",
 "Genesis Global",
@@ -1488,8 +1488,8 @@
 {
 "id": "st-filled",
 "cluster": "s-gg",
-"title": "FILLED: David takes the chair",
-"summary": "David sits in the chair and leads the company. Lena keeps the bomb, waiting for a tower worth it.",
+"title": "FILLED (alternative reality): David takes the chair",
+"summary": "David sits in the chair and leads the company. Lena keeps the bomb, waiting for a tower worth it. An alternative reality: it didn't happen in MAINLINE.",
 "characters": [
 "David",
 "Genesis Global",
@@ -2875,6 +2875,19 @@
 ],
 "quote": "He took my hand, and this time I let him. We stepped up into the light.",
 "anchor": "the-end-of-hell"
+},
+{
+"id": "st-satan",
+"cluster": "endofhell",
+"title": "Satan runs Genesis Global",
+"summary": "The old leaders flee and no longer run Genesis Global. Satan does. He inherits SALT / LEDGER / CROWN and can use it on anyone already conditioned, which can include Remnant Division.",
+"characters": [
+"Genesis Global",
+"The Devil"
+],
+"quote": "the old leaders flee and no longer run it. Satan does.",
+"anchor": "genesis-global",
+"also": "Satan inherits SALT / LEDGER / CROWN."
 },
 {
 "id": "u-sigil-beast",
@@ -4979,6 +4992,14 @@
 "explicit": true,
 "quote": "888, ωπη, at the center against the Beast's 666",
 "note": "Paradiso is set against the Beast."
+},
+{
+"from": "p3-hell-empties",
+"to": "st-satan",
+"kind": "leads-to",
+"explicit": false,
+"quote": "With The End of Hell, the old leaders flee",
+"note": "Both belong to The End of Hell. The exact order is unwritten."
 }
 ]
 }
