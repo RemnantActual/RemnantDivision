@@ -23,6 +23,7 @@
     ["detective", "Detective Board", "detective/", false, null, "tools"],
     ["creator", "Character Creator", "creator/", false, null, "tools"],
     ["leaveby", "Leave-By Calculator", "leaveby/", false, null, "tools"],
+    ["facility", "Facility", "facility/", false, null, "games"],
     // Lore and Canon are one item: the board's Lore entries (board/lore.html) and the Canon reference link to each other.
     ["canon", "Lore", "canon/", false, ["lore"]],
     // Members' files, the roster and the intake form: signed in with Discord, through Core Systems (personnel/).

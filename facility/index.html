@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Facility · Remnant Division</title>
+<meta name="description" content="For members of Outer Heaven [Remnant Division]. Sign in with Discord.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../personnel/style.css?v=6">
+<!-- facility.bin is sealed; the key comes from Core Systems, after a Discord login, to members who may come in.
+     Nothing about what's inside belongs in this page or this repository. -->
+<style>
+  .bar { height: 10px; margin: 18px 0 0; border: 1px solid var(--rule-hi); }
+  .bar i { display: block; height: 100%; width: 0; background: var(--green); }
+</style>
+</head>
+<body>
+<div class="tape" aria-hidden="true"></div>
+<main>
+  <header class="head">
+    <p class="kicker">Outer Heaven · Remnant Division</p>
+    <h1>Facility<span class="cursor" aria-hidden="true"></span></h1>
+    <p class="sub" id="who">Sealed. Sign in to go in.</p>
+  </header>
+  <section class="panel">
+    <p id="text">You go in as the character on your personnel file.</p>
+    <div class="row">
+      <button class="btn main" id="go" type="button">Log in with Discord</button>
+      <a class="btn" href="../creator/">Change your character</a>
+    </div>
+    <div class="bar" id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+    <p class="msg" id="msg" role="status" hidden></p>
+    <p class="note small" id="size"></p>
+  </section>
+</main>
+<script type="module" src="facility.js?v=1"></script>
+<script src="../hub/hub.js" data-section="facility"></script>
+</body>
+</html>
