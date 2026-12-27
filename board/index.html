@@ -898,7 +898,7 @@ function showTab() {
     if (window.NullRoute) NullRoute.show();
     else if (!document.getElementById("nr-script")) {
       const s = document.createElement("script");
-      s.id = "nr-script"; s.src = "nullroute.js?v=3";
+      s.id = "nr-script"; s.src = "nullroute.js?v=4";
       s.onload = () => { if (shownTab === "game") NullRoute.show(); };
       s.onerror = () => { s.remove(); box.innerHTML = '<p class="note">The game didn\'t load. Check your connection and open the tab again.</p>'; };
       document.head.append(s);

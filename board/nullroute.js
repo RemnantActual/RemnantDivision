@@ -58,7 +58,24 @@ const css = `
 #nr .btn.alt { border-color: var(--rule2); background: transparent; color: var(--text); }
 #nr .btn:hover { background: rgba(78, 240, 138, 0.22); background: color-mix(in srgb, var(--green) 22%, transparent); }
 #nr .small { font: 13px/1.4 var(--mono); color: var(--muted); margin-top: 14px; }
-#nr .line { display: block; margin: 0 0 14px; padding: 10px; border: 1px dashed var(--rule2); font: 14px/1.5 var(--mono); color: var(--green); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+#nr .sent { margin: 0 0 14px; padding: 10px; border: 1px solid var(--rule2); font: 14px/1.5 var(--mono); color: var(--green); }
+#nr .sent[hidden] { display: none; }
+#nr .link { padding: 0; border: 0; background: none; color: var(--green); font: inherit; text-decoration: underline; }
+#nr .lb { margin-top: 26px; border-top: 1px solid var(--rule); padding-top: 14px; }
+#nr .lb-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#nr .lb h3 { margin: 0 auto 0 0; font: 700 20px/1.2 var(--display); text-transform: uppercase; color: var(--text); }
+#nr .lb-head button { min-height: 40px; padding: 0 14px; border: 1px solid var(--rule2); background: transparent; color: var(--muted); font: 13px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
+#nr .lb-head button[aria-pressed="true"] { border-color: var(--green); color: var(--green); }
+#nr .lb p { margin: 12px 0; color: var(--muted); }
+#nr .lb ol { list-style: none; margin: 12px 0 0; padding: 0; }
+#nr .lb li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; padding: 9px 8px; border-bottom: 1px solid var(--rule); }
+#nr .lb li.you { background: color-mix(in srgb, var(--green) 9%, transparent); }
+#nr .lb li.gap { border-top: 1px dashed var(--rule2); }
+#nr .lb li i { font: normal 14px var(--mono); color: var(--muted); }
+#nr .lb li:first-child i { color: var(--green); }
+#nr .lb li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: 600; }
+#nr .lb li strong { font: 700 18px/1 var(--display); font-variant-numeric: tabular-nums; color: var(--green); }
+#nr .lb li span { grid-column: 2 / -1; font: 13px/1.3 var(--mono); color: var(--muted); }
 #nr .endstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
 #nr .endstats div { border: 1px solid var(--rule); padding: 8px 4px; }
 #nr .endstats b { display: block; font: 700 24px/1 var(--display); color: var(--text); }
@@ -124,8 +141,8 @@ box.innerHTML = `<style>${css}</style>
           <div><b id="nr-eOps">0</b><span>operators</span></div>
           <div><b id="nr-eTime">0:00</b><span>time</span></div>
         </div>
-        <code class="line" id="nr-eLine"></code>
-        <div class="btns"><button class="btn" id="nr-againBtn" type="button">Run again</button><button class="btn alt" id="nr-copyBtn" type="button">Copy result</button><button class="btn alt" id="nr-menuBtn" type="button">Menu</button></div>
+        <div class="sent" id="nr-eSent" aria-live="polite" hidden></div>
+        <div class="btns"><button class="btn" id="nr-againBtn" type="button">Run again</button><button class="btn alt" id="nr-menuBtn" type="button">Menu</button></div>
         <div class="small" id="nr-eBest"></div>
       </div>
     </div>
@@ -138,6 +155,10 @@ box.innerHTML = `<style>${css}</style>
     <button class="d" data-d="D" type="button" aria-label="Down">${arrow(180)}</button>
   </div>
   <p class="keys">Arrow keys or W A S D to key codes · Space or Enter to start · Esc or P to pause</p>
+  <section class="lb" aria-labelledby="nr-lbTitle">
+    <div class="lb-head"><h3 id="nr-lbTitle">Leaderboard</h3><button id="nr-lbToday" type="button" aria-pressed="true">Today</button><button id="nr-lbEver" type="button" aria-pressed="false">All time</button></div>
+    <div id="nr-lbBody" aria-live="polite"></div>
+  </section>
   <details class="how">
     <summary>How a run works</summary>
     <ol>
@@ -145,7 +166,8 @@ box.innerHTML = `<style>${css}</style>
       <li>Key the node's <b>arrow code</b>. A wrong press clears the row and feeds the trace.</li>
       <li>The <b>trace bar drains</b> while you sit at a node. Clean codes win some back.</li>
       <li>At a fork, <b>up</b> takes the short route and <b>down</b> goes past a stranded operator.</li>
-      <li>Break the <b>core</b> to clear the run. Your best scores stay on this device.</li>
+      <li>Break the <b>core</b> to clear the run.</li>
+      <li>Logged in with Discord, your <b>daily runs</b> go on the leaderboard by themselves. Practice runs stay on this device.</li>
     </ol>
     <ul class="types">
       <li><i></i><div><b>Gate</b>The code stays on screen.</div></li>
@@ -345,12 +367,10 @@ function end(win) {
   G.phase = "end";
   G.win = win;
   const score = Math.max(0, Math.round(G.breached * 100 + G.ops * 250 + (win ? G.trace * 5 : 0) - G.slips * 25));
-  const tag = G.mode === "daily" ? G.day.label : "PRACTICE";
-  const line = `NULL ROUTE ${tag} // ${win ? "CLEAR" : "TRACED"} // ${G.breached} NODES // ${G.ops} OPS${G.left ? ` // ${G.left} LEFT` : ""} // ${G.slips} SLIPS // ${fmt(G.time)}`;
   const b = load(), key = G.mode === "daily" ? "daily-" + G.day.key : "practice";
   const prev = b[key];
   const isBest = !prev || score > prev.score;
-  if (isBest) { b[key] = { score, line }; save(b); }
+  if (isBest) { b[key] = { score }; save(b); }
   $("endTitle").textContent = win ? "Uplink clear" : "Traced";
   $("endTitle").className = win ? "" : "red";
   $("endSub").textContent = win ? (G.left ? `Core down. ${G.left} operator${G.left > 1 ? "s" : ""} left behind.` : "Core down. No one left behind.") : "The trace found you. The route stays open for another try.";
@@ -358,8 +378,12 @@ function end(win) {
   $("eNodes").textContent = G.breached;
   $("eOps").textContent = G.ops;
   $("eTime").textContent = fmt(G.time);
-  $("eLine").textContent = line;
-  $("copyBtn").textContent = "Copy result";
+  const counts = G.mode === "daily" && score > 0;
+  $("eSent").hidden = !counts;
+  if (counts) {
+    waiting([...waiting(), { day: G.day.key, run: { nodes: G.breached, ops: G.ops, left: G.left, slips: G.slips, win, trace: win ? G.trace : 0, time: G.time } }]);
+    sync();
+  }
   $("eBest").textContent = isBest ? (prev ? `New best. Previous: ${prev.score}.` : "First score saved on this device.") : `Best: ${prev.score}.`;
   render();
   overlay("ovEnd");
@@ -633,19 +657,74 @@ $("quitBtn").addEventListener("click", () => { G = null; paused = false; $("nNam
 $("againBtn").addEventListener("click", () => newRun(G ? G.mode : "daily"));
 $("menuBtn").addEventListener("click", () => $("quitBtn").click());
 $("pauseBtn").addEventListener("click", () => setPause(!paused));
-$("copyBtn").addEventListener("click", () => {
-  const text = $("eLine").textContent;
-  navigator.clipboard.writeText(text).then(() => { $("copyBtn").textContent = "Copied"; }).catch(() => {
-    const r = document.createRange(); r.selectNodeContents($("eLine"));
-    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-    $("copyBtn").textContent = "Selected, copy it";
-  });
+
+// ---- the leaderboard ----
+// Daily runs go to Core Systems by themselves, with the site's Discord login (personnel/connect.js). It works out the
+// score and says who's on the board; only members get an answer, so the names aren't on the public site. A run
+// played signed out, or that couldn't be sent, waits on this device and goes next time, for two days.
+const WAIT = "null-route-send";
+function waiting(list) {
+  if (list) try { localStorage.setItem(WAIT, JSON.stringify(list.slice(-20))); } catch { /* storage blocked */ }
+  try { return (JSON.parse(localStorage.getItem(WAIT)) || []).filter((x) => x?.run && Date.now() - Date.parse(x.day + "T00:00") < 2 * 86400000); } catch { return []; }
+}
+const lb = { data: null, at: 0, tab: "today", error: "", busy: false, again: false };
+let pw = null;
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
+const LOGIN = '<button class="link" type="button" data-login>Log in with Discord</button>';
+function sentLine(html) { $("eSent").innerHTML = html; }
+function drawBoard() {
+  for (const [id, tab] of [["lbToday", "today"], ["lbEver", "ever"]]) $(id).setAttribute("aria-pressed", String(lb.tab === tab));
+  const body = $("lbBody"), n = waiting().length;
+  if (pw && !pw.session()) { body.innerHTML = `<p>${LOGIN} to see the leaderboard and be on it.${n ? ` Your last ${n > 1 ? `${n} daily runs` : "daily run"} will go up when you do.` : ""}</p>`; return; }
+  if (!lb.data) { body.innerHTML = lb.error ? `<p>${esc(lb.error)} <button class="link" type="button" data-retry>Try again</button></p>` : "<p>Loading…</p>"; return; }
+  const b = lb.data[lb.tab];
+  const day = (d) => new Date(d + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const row = (r, gap) => `<li class="${r.you ? "you" : ""}${gap ? " gap" : ""}"><i>${r.place}</i><b>${esc(r.name)}${r.you ? " (you)" : ""}</b><strong>${r.score}</strong><span>${r.win ? "Clear" : "Traced"} · ${r.nodes} nodes · ${r.ops} operator${r.ops === 1 ? "" : "s"} · ${fmt(r.time)}${r.day ? ` · ${day(r.day)}` : ""}</span></li>`;
+  body.innerHTML = (b.top.length ? `<ol>${b.top.map((r) => row(r)).join("")}${b.you ? row(b.you, true) : ""}</ol>` : `<p>${lb.tab === "today" ? "No runs yet today. Yours could be first." : "No runs yet."}</p>`)
+    + (lb.error ? `<p>${esc(lb.error)} <button class="link" type="button" data-retry>Try again</button></p>` : "");
+}
+// send what's waiting, then show the board; one at a time, and once more if a run ended meanwhile
+async function sync() {
+  if (lb.busy) { lb.again = true; return; }
+  lb.busy = true; lb.again = false; lb.error = "";
+  const today0 = today().key;
+  try {
+    pw ??= await import("../personnel/connect.js");
+    if (!pw.session()) { sentLine(`${LOGIN} to put this run on the leaderboard.`); return; }
+    if (waiting().length) sentLine("Sending to the leaderboard…");
+    let refused = "", answer = null;
+    for (const x of waiting()) {
+      try { const r = await pw.ask("game.score", { day: x.day, run: x.run }); if (x.day === today0) answer = r; }
+      catch (e) { if (e.status !== 400) throw e; refused = e.message; } // never going to count: drop it
+      const left = waiting(), i = left.findIndex((y) => JSON.stringify(y) === JSON.stringify(x));
+      if (i >= 0) { left.splice(i, 1); waiting(left); }
+    }
+    const got = answer ?? (await pw.ask("game.board", { day: today0 }));
+    if (!got.today) throw new Error("Core Systems needs an update before the leaderboard works.");
+    lb.data = got; lb.at = Date.now();
+    const you = got.today.top.find((r) => r.you) ?? got.today.you;
+    sentLine(refused ? esc(refused) : you ? `You're ${nth(you.place)} of ${got.today.players} on today's leaderboard, with your best of ${you.score}.` : "Sent to the leaderboard.");
+  } catch (e) {
+    if (e.status === 401) sentLine(`${LOGIN} to put this run on the leaderboard.`);
+    else { lb.error = e.message || "The leaderboard didn't answer."; sentLine(`Not on the leaderboard yet: ${esc(lb.error)}${waiting().length && e.status !== 403 ? " It's saved here and goes up next time." : ""}`); }
+  } finally {
+    lb.busy = false; drawBoard();
+    if (lb.again) sync();
+  }
+}
+$("lbToday").addEventListener("click", () => { lb.tab = "today"; drawBoard(); });
+$("lbEver").addEventListener("click", () => { lb.tab = "ever"; drawBoard(); });
+document.getElementById("nr").addEventListener("click", (e) => {
+  if (e.target.closest("[data-login]")) pw?.login();
+  if (e.target.closest("[data-retry]")) { lb.error = ""; if (!lb.data) drawBoard(); sync(); }
 });
+addEventListener("storage", (e) => { if (e.key === "pw-session" && live) { lb.data = null; sync(); } }); // signed in or out in another tab
 document.addEventListener("visibilitychange", () => { if (document.hidden && G && G.phase !== "end") setPause(true); });
 
 // The board calls these when the tab opens and closes. Leaving the tab pauses a run.
 window.NullRoute = {
-  show() { if (live) return; live = true; last = performance.now(); raf = requestAnimationFrame(frame); },
+  show() { if (live) return; live = true; last = performance.now(); raf = requestAnimationFrame(frame); if (Date.now() - lb.at > 60000) { drawBoard(); sync(); } },
   hide() { if (!live) return; live = false; cancelAnimationFrame(raf); raf = 0; if (G && G.phase !== "end") setPause(true); },
 };
 
