@@ -72,12 +72,21 @@ p { font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .spot { position: absolute; min-height: 0; padding: 0; overflow: hidden; background: rgba(2,4,3,.72); border: 1px dashed #4d6a5c; } .spot.full { border-style: solid; border-color: #6f8f7f; } .spot.outer { background: rgba(2,4,3,.5); } .spot[aria-pressed=true] { border: 2px solid var(--amber); background: rgba(40,28,4,.8); }
 .spot canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } .spot.gloves canvas { inset: auto; top: -135%; left: -8%; width: 370%; height: 370%; } .spot.gloves + .gloves canvas { left: auto; right: -8%; } .spot.inner { background: rgba(2,4,3,.86); } .spot span { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 1px; font: 9px/1 var(--mono); letter-spacing: 0; color: var(--ink); background: rgba(0,0,0,.66); white-space: nowrap; } .spot.outer span { bottom: auto; top: 0; } .spot[aria-pressed=true] span { color: var(--amber); }
 .list .name { font: 700 18px/1.1 var(--display); text-transform: uppercase; margin-bottom: 10px; } .side { display: grid; grid-template-columns: 1fr 1fr; } .side button { padding: 0; min-height: 40px; } .list h2 { margin: 16px 0 8px; font-size: 12px; letter-spacing: .06em; flex-wrap: wrap; } .list h2::after { display: none; } .list .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); margin: 0; padding: 0; overflow: visible; } .list .it { min-height: 106px; }
+/* the figure as drawn: bright green, a white edge, framed boxes, big labels */
+@media (max-width: 819px) { #app.dress { grid-template: minmax(0, 36fr) auto minmax(0, 64fr) / minmax(0, 1fr); } }
+.fit { grid-template-columns: minmax(150px, 47%) minmax(0, 1fr); gap: 12px; margin-top: 4px; } .left { position: sticky; top: 4px; min-width: 0; } .doll { position: relative; top: 0; margin: 0 auto; width: min(100%, calc((64dvh - 128px) * .4255)); }
+@media (min-width: 820px) { .doll { width: min(100%, calc((100dvh - 210px) * .4255)); } }
+.doll svg { overflow: visible; fill: #35d673; stroke: #04140a; stroke-width: 2; stroke-opacity: 1; } .doll svg .halo { fill: #eef5f0; stroke: #eef5f0; stroke-width: 13; stroke-linejoin: round; }
+.spot { background: rgba(3,20,10,.16); border: 2px solid #28332d; outline: 1px solid #eef5f0; outline-offset: -4px; overflow: visible; } .spot.full, .spot.outer.full, .spot.inner.full { background: rgba(2,8,5,.74); border: 2px solid #28332d; } .spot.outer, .spot.inner { background: rgba(3,20,10,.16); }
+.spot[aria-pressed=true], .spot.full[aria-pressed=true] { border: 2px solid var(--amber); outline: 2px solid var(--amber); outline-offset: 1px; z-index: 2; } .spot.inner { z-index: 3; }
+.spot span, .spot.outer span { left: -14px; right: -14px; background: none; font: 700 12px/1 var(--display); letter-spacing: 0; color: #fff; text-shadow: 0 0 2px #000, 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000; pointer-events: none; } .spot.gloves span { font: 700 9.5px/1 var(--mono); }
+.spot.gloves { overflow: hidden; } .spot.gloves span { left: 0; right: 0; } .spot[aria-pressed=true] span { color: var(--amber); } .left .more { margin: 10px 0 0; padding: 0 0 6px; }
 </style></head><body>
 <div id="app"><section id="view" aria-label="Your copy"><canvas id="gl"></canvas><div id="title"><p class="kicker">Remnant Division</p><h1>Character Creator</h1><p class="sub">Drag to turn, pinch to zoom</p></div><div id="tools"><button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button><button id="dice">Random</button></div><div id="poses" role="group" aria-label="Poses" hidden></div><button id="pose" aria-expanded="false" aria-controls="poses">Pose</button></section><nav id="tabs" role="tablist"></nav><section id="panel" role="tabpanel"></section></div>
 <div id="msg" role="status"></div><div id="shot" hidden><img alt="Picture of your copy"><p style="margin:0">Hold or right-click the picture to save it.</p><div class="row"><button id="shotx">Close</button></div></div><div id="load"><div id="loadt">Unpacking the wardrobe…</div></div>
 
 <noscript><p style="padding:16px">The character creator needs JavaScript.</p></noscript>
-<script>window.KIT_URL = "kit.glb?v=9a4e52a7"; window.KIT_SIZE = 8275032;</script>
-<script type="module" src="creator.js?v=bc5b91a9"></script>
+<script>window.KIT_URL = "kit.glb?v=f3d3a70b"; window.KIT_SIZE = 9412716;</script>
+<script type="module" src="creator.js?v=376b0583"></script>
 <script src="../hub/hub.js" data-section="creator" data-app></script>
 </body></html>
