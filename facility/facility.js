@@ -49,7 +49,7 @@ go.addEventListener("click", async () => {
     window.PLAYER = character ?? {};
     window.CREATOR_URL = new URL("../creator/", import.meta.url).href;
     // playing together: the game asks Core Systems for open rooms, and it passes the two games each other's address
-    window.ROOMS = { name: pw.session()?.me?.name ?? "", stun: stun ?? [], ask: (op, extra) => pw.ask(`facility.${op}`, extra) };
+    window.ROOMS = { name: pw.session()?.me?.name ?? "", stun: stun ?? [], build: build.v, ask: (op, extra) => pw.ask(`facility.${op}`, extra) };
     window.TOUCH = matchMedia("(pointer: coarse)").matches;
     document.open(); document.write(html); document.close(); // the same page and address, so it can still reach the creator's files
   } catch (e) {

@@ -67,6 +67,36 @@ export function councilViews(h) {
     el.onsubmit = (e) => { e.preventDefault(); const id = el.elements.who.value.trim(); if (!/^\d{15,25}$/.test(id)) return say(el, "That isn't a Discord ID. In Discord, right-click them and Copy User ID.", false); save(el.querySelector("[type=submit]"), id, true); };
   }
 
+  // ---------- what testers wrote from inside the game ----------
+  async function notesPanel(view) {
+    let r, done = false;
+    try { r = await ask("council.notes", { done }); } catch { return; } // a Core Systems from before this doesn't know the question
+    if (!view.querySelector("form")) return;
+    const el = document.createElement("section");
+    el.className = "panel"; el.style.marginBottom = "16px"; view.prepend(el);
+    const btn = (act, id, text) => '<button type="button" class="btn sm" data-' + act + '="' + esc(id) + '">' + text + "</button>";
+    const draw = () => {
+      const more = (done ? r.handled : r.open) - r.notes.length;
+      el.innerHTML = "<h2>Tester notes" + (r.open ? " (" + r.open + ")" : "") + '</h2><p class="note small">Left from the pause menu inside the facility.</p>' +
+        (r.notes.length ? r.notes.map((n) => '<div style="border-top:1px solid;border-color:color-mix(in srgb,currentColor 18%,transparent);padding:12px 0"><p style="margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(n.text) + '</p><p class="note small" style="margin:0 0 8px;overflow-wrap:anywhere">' + esc(n.name) + " · " + esc(new Date(n.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })) + (n.where ? "<br>" + esc(n.where) : "") + (n.build ? " · build " + esc(n.build) : "") + '</p><div class="row" style="gap:8px">' + btn("done", n.id, n.done ? "Open again" : "Handled") + (n.done ? btn("rm", n.id, "Delete") : "") + "</div></div>").join("") : '<p class="note">' + (done ? "None handled yet." : "No notes waiting.") + "</p>") +
+        (more > 0 ? '<p class="note small">' + more + " older " + (more === 1 ? "note" : "notes") + " not shown.</p>" : "") +
+        '<div class="row" style="margin-top:12px;gap:8px"><button type="button" class="btn sm" data-tab>' + (done ? "Show open notes" : "Show handled notes (" + r.handled + ")") + "</button></div>";
+    };
+    const load = async () => { r = await ask("council.notes", { done }); draw(); };
+    draw();
+    el.onclick = async (e) => {
+      const b = e.target.closest("button"); if (!b || b.disabled) return;
+      if ("rm" in b.dataset && !b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Delete for good?"; return; }
+      b.disabled = true;
+      try {
+        if ("tab" in b.dataset) done = !done;
+        else if ("rm" in b.dataset) await ask("council.note.remove", { id: b.dataset.rm });
+        else await ask("council.note.save", { id: b.dataset.done, done: !done });
+        await load();
+      } catch (err) { if ("tab" in b.dataset) done = !done; b.disabled = false; say(el, err.message, false); }
+    };
+  }
+
   // ---------- site-wide field visibility ----------
   async function fieldsView() {
     loading("Opening the Council's settings");
@@ -81,7 +111,7 @@ export function councilViews(h) {
           <select name="${esc(fd.id)}">${TIER_CHOICES.map(([t, l]) => `<option value="${t}"${r.tiers[fd.id] === t ? " selected" : ""}>${l}</option>`).join("")}</select></label>`).join("")}</div>`).join("")}
       <div class="row" style="margin-top:18px"><button class="btn main" type="submit">Save</button></div></form>`;
     const el = view.querySelector("form");
-    testers(view);
+    testers(view).then(() => notesPanel(view));
     el.onsubmit = async (e) => {
       e.preventDefault();
       const tiers = {};
@@ -101,7 +131,7 @@ export function councilViews(h) {
     loading("Opening the file for editing");
     let f, r;
     try { [f, r] = await Promise.all([form(), ask("council.file", { id })]); } catch (e) { return failed(e); }
-    const p = r.person;
+    const p = Object.assign(r.person, { joins: r.joins });
     const edited = new Set(r.councilEdited);
     // only questions they answered: an empty one has nothing to change or hide, so it isn't shown
     const has = (fd) => p.guest || String(r.answers?.[fd.id] ?? "").trim() !== "";
@@ -228,11 +258,18 @@ export function councilViews(h) {
   // ---------- someone who isn't on Discord yet ----------
   // Their name, moving the file to them once they join, and deleting it. Each has its own button, apart from the form.
   const guestTools = (p) => '<div id="guest"><h3>Name</h3><div class="row"><input type="text" id="gname" maxlength="80" aria-label="Name" value="' + esc(p.name) + '"><button type="button" class="btn sm" id="grename">Rename</button></div>' +
-    '<h3>They\'ve joined Discord</h3><p class="note small">Moves this file to their account. The answers here become Council fields on it, which only the Council sees; they fill in their own intake.</p>' +
-    '<div class="row"><select id="gto" aria-label="Member"><option value="">Pick a member</option></select><button type="button" class="btn sm" id="glink">Move the file to them</button><button type="button" class="btn sm" id="gdrop">Delete this file</button></div></div>';
+    '<h3>Link to their Discord</h3><p class="note small">Moves this file to their account. If they aren\'t in the server yet, fill in their ID: the file waits here and links itself once they\'ve joined and have a tier. The answers here become Council fields on it, which only the Council sees; they fill in their own intake.</p>' +
+    '<div class="row"><select id="gto" aria-label="Member"><option value="">Pick a member</option></select><span class="note small">or</span><input type="text" id="gid" inputmode="numeric" maxlength="25" autocomplete="off" placeholder="Discord user ID" aria-label="Their Discord user ID"></div>' +
+    '<p class="note small">In Discord, turn on Developer Mode (Settings, Advanced), then right-click them and Copy User ID.</p>' +
+    (p.joins ? '<p id="gwait">Waiting for <b>' + esc(p.joins.name) + "</b> (" + esc(p.joins.id) + ') to join. <button type="button" class="btn sm" id="gstop">Stop waiting</button></p>' : "") +
+    '<div class="row"><button type="button" class="btn sm" id="glink">Link the file to them</button><button type="button" class="btn sm" id="gdrop">Delete this file</button></div></div>';
   function wireGuest(box, p) {
-    const $ = (s) => box.querySelector(s), to = $("#gto");
+    const $ = (s) => box.querySelector(s), to = $("#gto"), uid = $("#gid");
+    to.onchange = () => { if (to.value) uid.value = ""; };
+    uid.oninput = () => { if (uid.value) to.value = ""; };
+    uid.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); $("#glink").click(); } }; // not the form around it
     people().then((all) => { to.insertAdjacentHTML("beforeend", all.filter((x) => !x.guest).map((x) => '<option value="' + esc(x.id) + '">' + esc(x.name) + "</option>").join("")); }).catch(() => {});
+    const redraw = (text) => { box.outerHTML = guestTools(p); const el = view.querySelector("#guest"); wireGuest(el, p); say(el, text, true); };
     const run = (btn, job) => async () => { btn.disabled = true; try { await job(); } catch (err) { say(box, err.message, false); } btn.disabled = false; };
     $("#grename").onclick = run($("#grename"), async () => {
       const r = await ask("council.guest.rename", { id: p.id, name: $("#gname").value });
@@ -240,11 +277,22 @@ export function councilViews(h) {
       say(box, "Renamed.", true);
     });
     $("#glink").onclick = run($("#glink"), async () => {
-      if (!to.value) return say(box, "Pick who they are first.", false);
-      if (!confirm("Move this file to " + to.selectedOptions[0].textContent + "? The separate file goes away.")) return;
-      const r = await ask("council.guest.link", { id: p.id, to: to.value });
-      changed(); go("#file/" + r.id);
+      const id = uid.value.trim() || to.value;
+      if (!id) return say(box, "Pick who they are, or fill in their Discord user ID.", false);
+      if (!/^\d{15,25}$/.test(id)) return say(box, "That isn't a Discord user ID. It's a long number, 17 to 20 digits.", false);
+      let who; // the name behind the ID, so a wrong digit is seen before anything moves
+      try { who = await ask("council.guest.who", { id: p.id, to: id }); }
+      catch (err) { if (err.status !== 400 || uid.value.trim()) throw err.status === 400 ? new Error("Core Systems needs its update before this works. Pick them from the list for now.") : err; who = { name: to.selectedOptions[0].textContent, listed: true }; }
+      if (who.inServer === false) {
+        if (!confirm(who.name + " isn't in the server yet. Keep " + p.name + "'s file waiting for them? It links to their account by itself once they've joined and have a tier.")) return;
+        p.joins = (await ask("council.guest.wait", { id: p.id, to: id })).joins;
+        return redraw("The file is waiting for " + p.joins.name + ".");
+      }
+      if (!confirm("Link " + p.name + "'s file to " + who.name + (who.tierLabel ? " (" + who.tierLabel + ")" : "") + "? It moves to their account, and this can't be undone." + (who.listed ? "" : " They have no tier yet, so the file won't be on the roster until they get one."))) return;
+      const r = await ask("council.guest.link", { id: p.id, to: id });
+      changed(); go(who.listed ? "#file/" + r.id : "#roster");
     });
+    if (p.joins) $("#gstop").onclick = run($("#gstop"), async () => { await ask("council.guest.wait", { id: p.id, to: null }); p.joins = null; redraw("It isn't waiting any more."); });
     $("#gdrop").onclick = run($("#gdrop"), async () => {
       if (!confirm("Delete " + p.name + "'s file? This can't be undone.")) return;
       await ask("council.guest.remove", { id: p.id });
