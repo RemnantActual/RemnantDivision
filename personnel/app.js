@@ -283,7 +283,7 @@ async function rosterView() {
       <a class="card${p.onFile ? "" : " unfiled"}" href="#file/${esc(p.id)}">${avatar(p)}<div class="t">
         <b>${esc(p.callsign || p.callName || p.name)}</b>
         <span>${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span>
-        <span>${p.hidden ? "Hidden · " : ""}${p.operative ? `Operative: ${esc(p.operative)}` : p.onFile ? "On file" : "No intake on file"}</span>${groupTags(p) ? `
+        <span>${p.hidden ? "Hidden · " : ""}${p.tester ? "Tester · " : ""}${p.operative ? `Operative: ${esc(p.operative)}` : p.onFile ? "On file" : "No intake on file"}</span>${groupTags(p) ? `
         <span class="fams">${groupTags(p)}</span>` : ""}
       </div></a>`).join("")}</div>`).join("") || `<p class="note">No one matches.</p>`;
   };
@@ -310,8 +310,8 @@ async function fileView(id) {
   const character = r.character ? `<h3>Character</h3><div id="character"></div>` : r.character === null && mine ? `<h3>Character</h3><p class="note small"><a href="../creator/">Make one in the Character Creator</a></p>` : "";
   const when = r.submittedAt ? new Date(r.submittedAt.replace(" ", "T") + "Z").toLocaleDateString() : null;
   view.innerHTML = `${mine ? `<div id="todo"></div>` : ""}<div class="panel">
-    <div class="file-head">${avatar(p)}<div><h2>${esc(p.callsign || p.callName || p.name)}</h2><div class="row">${tierTag(p)}<span class="fams" id="fams">${groupTags(p)}</span>${r.rules?.sealed ? `<span class="tier sealed">Sealed</span>` : ""}${r.rules?.hidden ? `<span class="tier sealed">Hidden</span>` : ""}<span class="note small">${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span></div></div></div>
-    ${council ? groupPanel(p) : ""}${council && r.canModel ? `<div id="modelset"></div>` : ""}
+    <div class="file-head">${avatar(p)}<div><h2>${esc(p.callsign || p.callName || p.name)}</h2><div class="row">${tierTag(p)}<span class="fams" id="fams">${groupTags(p)}</span>${r.rules?.sealed ? `<span class="tier sealed">Sealed</span>` : ""}${r.rules?.hidden ? `<span class="tier sealed">Hidden</span>` : ""}<span class="tier" id="testertag"${council && r.rules?.tester ? "" : " hidden"}>Tester</span><span class="note small">${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span></div></div></div>
+    ${council ? groupPanel(p) : ""}${council && r.canTester ? testerPanel(r.rules?.tester) : ""}${council && r.canModel ? `<div id="modelset"></div>` : ""}
     ${p.guest ? `<p class="note small">Not on Discord yet. The Council made this file.</p>` : r.submittedAt ? `<p class="note small">Intake on file since ${esc(when)}${r.source === "google_form" ? " (copied from the Google Form)" : ""}.</p>` : `<p class="note">No intake on file${id === me.id ? (viewingAs() ? " yet." : me.intake === "none" ? ` yet. <a href="#intake">Start it</a>.` : ` yet: yours is started but not handed in. <a href="#intake">Finish it</a>.`) : "."}</p>`}
     ${character}${sections}${sign}${agreements}
     ${r.sealed ? `<p class="note small">🔒 This file is sealed to the Council.</p>` : ""}
@@ -323,6 +323,7 @@ async function fileView(id) {
   </div>`;
   if (mine) todoCard(view.querySelector("#todo"));
   if (council && p.groups) groupSwitches(view.querySelector("#famset"), view.querySelector("#fams"), id);
+  if (council && r.canTester) testerSwitch(view.querySelector("#testerset"), view.querySelector("#testertag"), id);
   if (council && r.canModel) modelChoice(view.querySelector("#modelset"), id, r.rules?.model ?? null);
   if (r.character) characterBox(view.querySelector("#character"), r.character, mine);
   if (council) extraFields(view.querySelector("#extra"), id, r.rules?.extra ?? []);
@@ -389,6 +390,19 @@ function groupSwitches(box, tags, id) {
       if (tags) tags.innerHTML = groupTags(r);
       say(box, `Saved: ${on ? "in" : "not in"} the ${GROUPS[sw.value]}.`, true);
     } catch (err) { sw.checked = !on; say(box, err.message, false); }
+    sw.disabled = false;
+  };
+}
+
+// TESTER: they can go into the facility whatever their tier. It saves by itself, right away. The Council page lists everyone who is one.
+const testerPanel = (on) => `<h3>Facility <span class="note small">seen by the Council only</span></h3><div class="famset" id="testerset">
+      <label class="tick"><input type="checkbox" role="switch"${on ? " checked" : ""}> TESTER: can go into the facility, whatever their tier</label></div>`;
+function testerSwitch(box, tag, id) {
+  box.onchange = async (e) => {
+    const sw = e.target, on = sw.checked;
+    sw.disabled = true;
+    try { await ask("council.tester.save", { id, on }); peopleCache = null; if (tag) tag.hidden = !on; say(box, on ? "Saved: a tester. They can go in now." : "Saved: not a tester.", true); }
+    catch (err) { sw.checked = !on; say(box, err.message, false); }
     sw.disabled = false;
   };
 }

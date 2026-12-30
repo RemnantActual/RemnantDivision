@@ -44,6 +44,29 @@ export function councilViews(h) {
     bar.querySelector("#asoff")?.addEventListener("click", () => { setViewingAs(null); go(location.hash || "#roster"); });
   }
 
+  // ---------- who can go into the facility without being Council ----------
+  // Someone without a tier has no file to open, so they are added here by their Discord ID.
+  async function testers(view) {
+    let list;
+    try { list = (await ask("council.testers")).testers; } catch { return; } // a Core Systems from before this doesn't know the question
+    if (!view.querySelector("form")) return; // they've gone to another tab
+    const el = document.createElement("form");
+    el.className = "panel"; el.noValidate = true; el.style.marginBottom = "16px"; view.prepend(el);
+    const draw = () => {
+      el.innerHTML = '<h2>Facility testers</h2><p class="note small">A TESTER can go into the facility without being Council. It opens nothing else. You can also switch it on someone\'s file.</p>' +
+        (list.length ? '<div class="vis">' + list.map((t) => "<div class=\"row\" style=\"justify-content:space-between\"><span>" + esc(t.name) + (t.tierLabel ? ' <span class="note small">' + esc(t.tierLabel) + "</span>" : "") + '</span><button type="button" class="btn sm" data-off="' + esc(t.id) + '" aria-label="Remove ' + esc(t.name) + '">Remove</button></div>').join("") + "</div>" : '<p class="note">No testers yet.</p>') +
+        '<div class="row" style="margin-top:12px"><input type="text" name="who" inputmode="numeric" maxlength="25" placeholder="Discord ID" aria-label="Discord ID of someone in the server" style="flex:1;min-width:0"><button class="btn" type="submit">Add tester</button></div>';
+    };
+    const save = async (btn, id, on) => {
+      btn.disabled = true;
+      try { const r = await ask("council.tester.save", { id, on }); list = list.filter((t) => t.id !== id); if (on) list.push(r.person); list.sort((x, y) => x.name.localeCompare(y.name)); draw(); say(el, on ? r.person.name + " can go in now." : r.person.name + " is not a tester any more.", true); }
+      catch (err) { btn.disabled = false; say(el, err.message, false); }
+    };
+    draw();
+    el.onclick = (e) => { const b = e.target.closest("[data-off]"); if (b) save(b, b.dataset.off, false); };
+    el.onsubmit = (e) => { e.preventDefault(); const id = el.elements.who.value.trim(); if (!/^\d{15,25}$/.test(id)) return say(el, "That isn't a Discord ID. In Discord, right-click them and Copy User ID.", false); save(el.querySelector("[type=submit]"), id, true); };
+  }
+
   // ---------- site-wide field visibility ----------
   async function fieldsView() {
     loading("Opening the Council's settings");
@@ -58,6 +81,7 @@ export function councilViews(h) {
           <select name="${esc(fd.id)}">${TIER_CHOICES.map(([t, l]) => `<option value="${t}"${r.tiers[fd.id] === t ? " selected" : ""}>${l}</option>`).join("")}</select></label>`).join("")}</div>`).join("")}
       <div class="row" style="margin-top:18px"><button class="btn main" type="submit">Save</button></div></form>`;
     const el = view.querySelector("form");
+    testers(view);
     el.onsubmit = async (e) => {
       e.preventDefault();
       const tiers = {};
