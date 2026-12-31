@@ -351,3 +351,26 @@ button.link { background: none; border: 0; padding: 0; color: var(--green); text
 .newfile form { margin-top: 16px; }
 #guest input[type=text], #guest select { width: auto; flex: 1 1 200px; max-width: 340px; }
 #guest .btn { white-space: nowrap; }
+
+/* Documents */
+.dochead { justify-content: space-between; margin-bottom: 14px; }
+.dochead h2 { margin: 0; }
+.docs { display: grid; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+.doc { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; min-height: 54px; padding: 11px 14px; color: var(--text); text-decoration: none; border: 1px solid var(--rule); background: var(--panel); }
+a.doc:hover { border-color: var(--green); }
+.doc b { flex: 1 1 200px; min-width: 0; font: 600 16px/1.3 var(--display); overflow-wrap: anywhere; }
+.doc > span:last-child { font: 12px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.doc.shut b { color: var(--muted); }
+.paper { border: 1px solid var(--rule-hi); background: var(--panel); }
+.paper .band { display: block; margin: 0; padding: 10px 16px; border: 0; text-align: center; font-size: 12px; }
+.paper .sheet { padding: 26px 24px; border: solid var(--rule-hi); border-width: 1px 0; }
+.papertop { display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; }
+.papertop > div { flex: 1 1 260px; min-width: 0; }
+.papertop h2 { margin: 12px 0 8px; font-size: 28px; overflow-wrap: anywhere; }
+.papertop .note { margin: 0; }
+.stamp { display: inline-block; margin: 4px 8px 0; padding: 9px 16px; border: 3px double currentColor; font: 700 22px/1.1 var(--display); letter-spacing: .06em; text-transform: uppercase; text-align: center; transform: rotate(-5deg); }
+.stamp small { display: block; margin-top: 4px; font: 12px/1.2 var(--mono); }
+.doctext { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 72ch; }
+.paper.shut { padding: 44px 20px 34px; text-align: center; }
+.paper.shut .stamp { color: var(--red); margin-bottom: 20px; }
+.docacts { margin-top: 14px; }

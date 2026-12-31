@@ -38,7 +38,9 @@ export function councilViews(h) {
       try {
         const r = await ask("me", { as });
         setViewingAs({ as, me: r.me });
-        go(r.me.canRoster ? "#roster" : as.tier ? "#roster" : "#me");
+        // on Documents, stay there: that's what is being checked
+        const doc = /^#documents(\/\d+)?/.exec(location.hash);
+        go(doc ? doc[0] : r.me.canRoster ? "#roster" : as.tier ? "#roster" : "#me");
       } catch (e) { sel.disabled = false; alert(e.message); }
     };
     bar.querySelector("#asoff")?.addEventListener("click", () => { setViewingAs(null); go(location.hash || "#roster"); });

@@ -6,7 +6,8 @@ import config from "./config.js";
 import { scheduleViews } from "./schedule.js";
 import { warViews } from "./war.js";
 import { chatViews } from "./messages.js";
-import { councilViews, viewingAs } from "./council.js?v=5";
+import { councilViews, viewingAs } from "./council.js?v=6";
+import { documentViews } from "./documents.js?v=1";
 import { mailbox, MailboxError } from "./mailbox.js";
 
 const SESSION = "pw-session", FORM = "pw-form", STATE = "pw-oauth-state";
@@ -28,7 +29,8 @@ async function liveHook() {
 
 // ---------- session ----------
 // Requests that only read: the Council's "view as" goes along with these (council.js).
-const READS = new Set(["me", "form", "intake", "profile", "roster", "dossier", "avail", "avail.group", "warnames"]);
+const READS = new Set(["me", "form", "intake", "profile", "roster", "dossier", "avail", "avail.group", "warnames", "docs", "doc"]);
+const PUBLIC = new Set(["login", "docs", "doc"]); // Level 0 documents open without signing in
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
 const meNow = () => (viewingAs()?.me ?? session()?.me);
 const session = () => { const s = read(SESSION); return s && s.exp > Date.now() ? s : null; };
@@ -36,7 +38,7 @@ const setSession = (s) => (s ? localStorage.setItem(SESSION, JSON.stringify(s)) 
 
 async function ask(op, extra = {}) {
   const s = session();
-  if (!s && op !== "login") throw new MailboxError("Your sign-in has run out. Log in with Discord again.", 401);
+  if (!s && !PUBLIC.has(op)) throw new MailboxError("Your sign-in has run out. Log in with Discord again.", 401);
   if (/^(intake|avail|profile)\./.test(op) && op !== "avail.group") meAt = 0; // what's left to do may have changed
   const v = viewingAs();
   const req = { op, ...(s ? { pass: s.pass } : {}), ...(v && READS.has(op) && !("as" in extra) ? { as: v.as } : {}), ...extra };
@@ -66,7 +68,7 @@ async function ask(op, extra = {}) {
 
 const RETURN = "pw-return"; // set by the War map (board/war/front-ui.js) before sending you here to log in
 const WANT = "pw-want"; // the page a link was for, to open once signed in
-const PAGE = /^#(roster|me|messages|schedule(\/mine)?|war|intake|profile|council|(file|edit)\/\d{15,25})$/;
+const PAGE = /^#(roster|me|messages|schedule(\/mine)?|war|intake|profile|council|documents(\/(\d{1,9}|new|edit-\d{1,9}))?|(file|edit)\/\d{15,25})$/;
 function login() {
   if (PAGE.test(location.hash)) sessionStorage.setItem(WANT, location.hash); else sessionStorage.removeItem(WANT);
   const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -140,6 +142,7 @@ const pagesOn = (view) => ({
   people: async () => peopleCache ?? (await ask("roster")).people, changed: () => { peopleCache = null; }, groupPanel: (p) => groupPanel(p), groupSwitches: (...x) => groupSwitches(...x) }),
   sched: scheduleViews({ ask, esc, say, view, loading: loadingOn(view), failed: failedOn(view), session: () => session() }),
   warTab: warViews({ ask, esc, view, loading: loadingOn(view), failed: failedOn(view), avatar: (p) => avatar(p), canOpen: () => true }),
+  docs: documentViews({ ask, fits: (req) => mb.fits({ ...req, pass: session()?.pass }), esc, say, view, loading: loadingOn(view), failed: failedOn(view), manage: session()?.me.tier === "council" && !viewingAs() }),
   chat: chatViews({ ask, tell: (req, webhook) => mb.tell({ ...req, pass: session()?.pass }, webhook), esc, view, loading: loadingOn(view), failed: failedOn(view), session: () => session(), api: config.api, unread: setUnread })
 });
 // The number on the Messages tab: from Core Systems with "me", then kept by the Messages page while it's open.
@@ -622,11 +625,17 @@ function applyAccent(url) {
 // The title, the tabs and the Council's bar.
 function chrome(s) {
   applyAccent(s?.me?.avatar ?? null);
-  tabs.hidden = !s;
+  // Signed out, or not in the server: the public documents are still there to read.
+  const inside = Boolean(s && s.me.inServer !== false);
+  tabs.hidden = !ready();
+  for (const a of tabs.querySelectorAll("a")) a.hidden = !inside && !["signin", "documents"].includes(a.dataset.r);
+  tabs.querySelector('[data-r="signin"]').hidden = inside;
+  tabs.querySelector('[data-r="signin"]').textContent = s ? "Join" : "Sign in";
+  document.getElementById("signout").hidden = !inside;
   const bar = document.getElementById("viewas");
   setLight();
   if (!s) { who.textContent = "Files are sealed. Sign in to open them."; bar.hidden = true; return; }
-  if (s.me.inServer === false) { who.textContent = `Signed in as ${s.me.name}`; tabs.hidden = bar.hidden = true; return; }
+  if (s.me.inServer === false) { who.textContent = `Signed in as ${s.me.name}`; bar.hidden = true; return; }
   const isCouncil = s.me.tier === "council";
   if (!isCouncil) sessionStorage.removeItem("pw-as");
   const as = viewingAs(), me = meNow();
@@ -669,8 +678,13 @@ function render() {
   const s = session();
   freshStage();
   chrome(s);
-  if (!s) return signedOutView();
-  if (s.me.inServer === false) return outsiderView();
+  const [page, which] = location.hash.replace(/^#/, "").split("/");
+  if (!s || s.me.inServer === false) {
+    const reading = page === "documents" && ready();
+    for (const a of tabs.querySelectorAll("a")) a.dataset.r === (reading ? "documents" : "signin") ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+    if (reading) return pages.docs.page(which);
+    return s ? outsiderView() : signedOutView();
+  }
   const isCouncil = s.me.tier === "council", as = viewingAs(), me = meNow(), tierOnly = Boolean(as?.as.tier);
   const { council, sched, warTab, chat } = pages, view = stage;
   const h = location.hash.replace(/^#/, "") || (me.canRoster ? "roster" : "me");
@@ -679,6 +693,7 @@ function render() {
   for (const a of tabs.querySelectorAll("a[aria-current]")) a.setAttribute("aria-current", "page");
   if (route === "roster" && me.canRoster) return rosterView();
   if (route === "war" && me.canRoster) return warTab.warView();
+  if (route === "documents") return pages.docs.page(arg);
   if (route === "messages" && me.tier && !as) return chat.messagesView();
   if (route === "schedule" && me.canRoster) return arg === "mine" && !as ? sched.mineView() : sched.groupView();
   if (route === "council" && isCouncil && !as) return council.fieldsView();

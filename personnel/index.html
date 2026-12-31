@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <!-- The Personnel section: the roster, each member's file, the intake form and your own file.
      Everything comes from Core Systems through its mailbox (mailbox.js), sealed end to end, after a
      Discord login. Nothing personal is in this page or this repository. -->
@@ -26,11 +26,13 @@
   </header>
   <p class="msg bad" id="warn" hidden></p>
   <nav class="tabs" id="tabs" hidden aria-label="Personnel">
+    <a href="#signin" data-r="signin" hidden>Sign in</a>
     <a href="#roster" data-r="roster">Roster</a>
     <a href="#me" data-r="me">My file</a>
     <a href="#messages" data-r="messages" hidden>Messages<span class="badge" id="unread" hidden></span></a>
     <a href="#schedule" data-r="schedule">Schedule</a>
     <a href="#war" data-r="war" hidden>War</a>
+    <a href="#documents" data-r="documents">Documents</a>
     <a href="#intake" data-r="intake">Intake</a>
     <a href="#profile" data-r="profile">Edit my file</a>
     <a href="#council" data-r="council" hidden>Council</a>
@@ -40,7 +42,7 @@
   <section id="view" aria-live="polite"></section>
 </main>
 <noscript><main><p class="note">The personnel files need JavaScript.</p></main></noscript>
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
 <script src="../hub/hub.js" data-section="personnel"></script>
 </body>
 </html>
