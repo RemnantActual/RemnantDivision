@@ -183,7 +183,7 @@ export function scheduleViews({ ask, esc, say, view, loading, failed, session })
         <span class="dc-ticks" aria-hidden="true"><i>12a</i><i>6a</i><i>12p</i><i>6p</i><i></i></span>
       </button>`).join("")}</div>`;
 
-    const whoSelect = `<label>Who <select id="tier"><optgroup label="Groups"><option value="">Everyone</option><option value="trustedFew">Trusted Few and Council</option><option value="council">Council</option><option value="cognizants">Cognizants</option></optgroup>${r.people.length ? `<optgroup label="One person">${[...r.people].sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<option value="p:${esc(p.id)}">${esc(p.name)}</option>`).join("")}</optgroup>` : ""}</select></label>`;
+    const whoSelect = `<label>Who <select id="tier"><optgroup label="Groups"><option value="">Everyone</option><option value="trustedFew">Levels 4 and 5</option><option value="council">Level 5</option><option value="level3">Level 3</option><option value="cognizants">Level 2</option></optgroup>${r.people.length ? `<optgroup label="One person">${[...r.people].sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<option value="p:${esc(p.id)}">${esc(p.name)}</option>`).join("")}</optgroup>` : ""}</select></label>`;
 
     // ---------- one person: when they're free, day by day, on the viewer's clock ----------
     if (person) {

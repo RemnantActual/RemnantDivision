@@ -8,7 +8,7 @@ const AS = "pw-as";
 export const viewingAs = () => { try { return JSON.parse(sessionStorage.getItem(AS) || "null"); } catch { return null; } };
 const setViewingAs = (v) => (v ? sessionStorage.setItem(AS, JSON.stringify(v)) : sessionStorage.removeItem(AS));
 
-const TIER_CHOICES = [["cognizants", "Cognizants"], ["trustedFew", "Trusted Few"], ["council", "Council only"]];
+const TIER_CHOICES = [["cognizants", "Level 2 and up"], ["level3", "Level 3 and up"], ["trustedFew", "Level 4 and up"], ["council", "Level 5 only"]];
 const tierName = (t) => TIER_CHOICES.find(([k]) => k === t)?.[1] ?? "Council only";
 
 export function councilViews(h) {
@@ -22,8 +22,8 @@ export function councilViews(h) {
     const v = viewingAs();
     bar.hidden = false;
     bar.innerHTML = `<label>View as <select id="as">
-        <option value="">Myself (Council)</option>
-        <optgroup label="A tier">${[["cognizants", "Cognizants"], ["trustedFew", "Trusted Few"], ["randoms", "Randoms/Vetting"]].map(([t, l]) => `<option value="tier:${t}">${l}</option>`).join("")}</optgroup>
+        <option value="">Myself (Level 5)</option>
+        <optgroup label="A clearance level">${[["trustedFew", "Level 4"], ["level3", "Level 3"], ["cognizants", "Level 2"], ["level1", "Level 1"], ["randoms", "Level 0"]].map(([t, l]) => `<option value="tier:${t}">${l}</option>`).join("")}</optgroup>
         <optgroup label="A member">${(people ?? []).filter((p) => !p.guest).map((p) => `<option value="id:${esc(p.id)}">${esc(p.name)}</option>`).join("")}</optgroup>
       </select></label>
       ${v ? `<span class="as-on">Viewing as <b>${esc(v.me.viewingAs.name)}</b> · read only</span><button class="btn" type="button" id="asoff">Back to myself</button>` : ""}`;
@@ -105,7 +105,7 @@ export function councilViews(h) {
     const changed = new Set(r.changed);
     const steps = f.steps.filter((s) => s.fields.some((fd) => fd.id in r.tiers));
     view.innerHTML = `<form class="panel" novalidate><h2>Who sees each field</h2>
-      <p class="note small">For everyone's file. A member always sees all of their own file, and the Council sees everything. Below that, a field shows to the tier set here and the tiers above it. One member's file can have its own rules (open their file, then Edit file).</p>
+      <p class="note small">For everyone's file. A member always sees all of their own file, and the Council sees everything. Below that, a field shows to the clearance level set here and the levels above it. One member's file can have its own rules (open their file, then Edit file).</p>
       ${steps.map((s) => `<h3>${esc(s.label)}</h3><div class="vis">${s.fields.filter((fd) => fd.id in r.tiers).map((fd) => `
         <label><span>${esc(cleanLabel(fd.label))}${changed.has(fd.id) ? ` <em>changed</em>` : ""}</span>
           <select name="${esc(fd.id)}">${TIER_CHOICES.map(([t, l]) => `<option value="${t}"${r.tiers[fd.id] === t ? " selected" : ""}>${l}</option>`).join("")}</select></label>`).join("")}</div>`).join("")}
@@ -163,7 +163,7 @@ export function councilViews(h) {
       '<p class="note small">' + esc(p.name) + " · " + esc(p.tierLabel) + ". Each answer has who can see it beside it. Their signed intake is kept underneath, and CCN's copy isn't changed. If they later change a field themselves, theirs shows.</p>" + groupPanel(p) + "</div>") +
       '<form class="panel editfile" id="edit" novalidate style="margin-top:16px">' +
       "<h2>The whole file</h2>" +
-      '<label class="tick"><input type="checkbox" name="sealed"' + (rules.sealed ? " checked" : "") + "> Seal the file: below the Council, only their name and tier show</label>" +
+      '<label class="tick"><input type="checkbox" name="sealed"' + (rules.sealed ? " checked" : "") + "> Seal the file: below the Council, only their name and clearance show</label>" +
       '<label class="tick"><input type="checkbox" name="hidden"' + (rules.hidden ? " checked" : "") + "> Hide them: off the roster and the schedule, and their file doesn't open below the Council</label>" +
       (answerSteps.length ? answerSteps.map((s) => "<h3>" + esc(s.label) + "</h3>" + s.fields.map(row).join("")).join("") : '<p class="note small">' + (r.onFile ? "No answers on file." : "No intake on file, so no answers yet.") + "</p>") +
       (r.agreements.length && r.onFile ? '<h3>Agreements</h3><div class="checks agreechecks">' + r.agreements.map((a) => '<label><input type="checkbox" name="agree" value="' + esc(a.step) + '"' + (a.signed ? " checked" : "") + "> " + esc(a.label) + "</label>").join("") + "</div>" : "") +
@@ -284,11 +284,11 @@ export function councilViews(h) {
       try { who = await ask("council.guest.who", { id: p.id, to: id }); }
       catch (err) { if (err.status !== 400 || uid.value.trim()) throw err.status === 400 ? new Error("Core Systems needs its update before this works. Pick them from the list for now.") : err; who = { name: to.selectedOptions[0].textContent, listed: true }; }
       if (who.inServer === false) {
-        if (!confirm(who.name + " isn't in the server yet. Keep " + p.name + "'s file waiting for them? It links to their account by itself once they've joined and have a tier.")) return;
+        if (!confirm(who.name + " isn't in the server yet. Keep " + p.name + "'s file waiting for them? It links to their account by itself once they've joined and have a clearance level.")) return;
         p.joins = (await ask("council.guest.wait", { id: p.id, to: id })).joins;
         return redraw("The file is waiting for " + p.joins.name + ".");
       }
-      if (!confirm("Link " + p.name + "'s file to " + who.name + (who.tierLabel ? " (" + who.tierLabel + ")" : "") + "? It moves to their account, and this can't be undone." + (who.listed ? "" : " They have no tier yet, so the file won't be on the roster until they get one."))) return;
+      if (!confirm("Link " + p.name + "'s file to " + who.name + (who.tierLabel ? " (" + who.tierLabel + ")" : "") + "? It moves to their account, and this can't be undone." + (who.listed ? "" : " They have no clearance yet, so the file won't be on the roster until they get one."))) return;
       const r = await ask("council.guest.link", { id: p.id, to: id });
       changed(); go(who.listed ? "#file/" + r.id : "#roster");
     });

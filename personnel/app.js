@@ -127,7 +127,7 @@ function say(where, text, ok) {
   m.textContent = text;
 }
 const avatar = (p) => (p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<div class="noav" aria-hidden="true"></div>`);
-const tierTag = (p) => `<span class="tier ${esc(p.tier ?? "")}">${esc(p.tierLabel ?? "No tier")}</span>`;
+const tierTag = (p) => `<span class="tier ${esc(p.tier ?? "")}">${esc(p.tierLabel ?? "No clearance")}</span>`;
 // Each time a page is opened it gets a fresh box to draw in, and keeps to it. An answer that comes back after
 // you've moved on is drawn in the old box, which is gone, instead of over the page you're on now.
 const loadingOn = (view) => (what) => (view.innerHTML = `<p class="loading">${esc(what)}</p>`);
@@ -237,7 +237,7 @@ function signedOutView() {
   }
   view.innerHTML = `<div class="panel">
     <h2>Sign in</h2>
-    <p>Personnel files are for members of the Outer Heaven Discord. Sign in with Discord and Core Systems shows you what your tier may see.</p>
+    <p>Personnel files are for members of the Outer Heaven Discord. Sign in with Discord and Core Systems shows you what your clearance lets you see.</p>
     <p class="note small">Discord only tells Core Systems who you are (the "identify" permission). Everything between this page and Core Systems is encrypted; your sign-in lasts 12 hours on this device.</p>
     <div class="row"><button class="btn main" type="button" id="go">Log in with Discord</button></div>
   </div>`;
@@ -315,7 +315,7 @@ async function fileView(id) {
     ${p.guest ? `<p class="note small">Not on Discord yet. The Council made this file.</p>` : r.submittedAt ? `<p class="note small">Intake on file since ${esc(when)}${r.source === "google_form" ? " (copied from the Google Form)" : ""}.</p>` : `<p class="note">No intake on file${id === me.id ? (viewingAs() ? " yet." : me.intake === "none" ? ` yet. <a href="#intake">Start it</a>.` : ` yet: yours is started but not handed in. <a href="#intake">Finish it</a>.`) : "."}</p>`}
     ${character}${sections}${sign}${agreements}
     ${r.sealed ? `<p class="note small">🔒 This file is sealed to the Council.</p>` : ""}
-    ${r.hidden && !r.sealed ? `<p class="note small">🔒 ${r.hidden} more line${r.hidden === 1 ? " is" : "s are"} sealed to higher tiers.</p>` : ""}
+    ${r.hidden && !r.sealed ? `<p class="note small">🔒 ${r.hidden} more line${r.hidden === 1 ? " is" : "s are"} sealed to higher clearance.</p>` : ""}
     ${council ? `<div id="extra" class="extra"></div>` : ""}
     <div id="strip"></div>
     <div id="warline"></div>
@@ -396,7 +396,7 @@ function groupSwitches(box, tags, id) {
 
 // TESTER: they can go into the facility whatever their tier. It saves by itself, right away. The Council page lists everyone who is one.
 const testerPanel = (on) => `<h3>Facility <span class="note small">seen by the Council only</span></h3><div class="famset" id="testerset">
-      <label class="tick"><input type="checkbox" role="switch"${on ? " checked" : ""}> TESTER: can go into the facility, whatever their tier</label></div>`;
+      <label class="tick"><input type="checkbox" role="switch"${on ? " checked" : ""}> TESTER: can go into the facility, whatever their clearance</label></div>`;
 function testerSwitch(box, tag, id) {
   box.onchange = async (e) => {
     const sw = e.target, on = sw.checked;
@@ -686,7 +686,7 @@ function render() {
   if (tierOnly) {
     if (route === "file" && /^\d{15,25}$/.test(arg ?? "")) return fileView(arg);
     if (me.canRoster) return rosterView();
-    view.innerHTML = `<div class="panel"><h2>${esc(as.me.viewingAs.name)}</h2><p>Below the roster's tier, members see only their own file and the intake form; nothing of anyone else's. To see one of them exactly as they would, pick that member under View as.</p></div>`;
+    view.innerHTML = `<div class="panel"><h2>${esc(as.me.viewingAs.name)}</h2><p>Below the roster's clearance level, members see only their own file and the intake form; nothing of anyone else's. To see one of them exactly as they would, pick that member under View as.</p></div>`;
     return;
   }
   if ((route === "intake" || route === "profile") && as) return fileView(me.id);

@@ -69,7 +69,7 @@ h3::before { content: "// "; }
 .card b { display: block; font: 600 16px/1.2 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card span { display: block; font: 12px/1.4 var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tier { display: inline-block; padding: 3px 7px; font: 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; border: 1px solid currentColor; }
-.tier.council { color: var(--amber); } .tier.trustedFew { color: var(--green); } .tier.cognizants { color: #7fc8ff; } .tier.randoms { color: var(--muted); }
+.tier.council { color: var(--amber); } .tier.trustedFew { color: var(--green); } .tier.level3 { color: #6fe0d0; } .tier.cognizants { color: #7fc8ff; } .tier.level1 { color: #a9b4c0; } .tier.randoms { color: var(--muted); }
 .unfiled { opacity: .6; }
 
 /* a file */

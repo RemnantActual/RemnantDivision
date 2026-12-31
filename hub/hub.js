@@ -91,7 +91,7 @@
   const stored = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 
   // Offline sections: the Council can take one off the site for a while (board/data/sections.json, from the open
-  // "Sections offline" issue). Its page says so instead of opening, and the bar and the home page mark it. Only the
+  // "Sections offline" issue). Its page says so instead of opening, the bar leaves it out and the home page marks it. Only the
   // page closes: the war goes on, and a file's own address still answers. Notices and Personnel always stay on:
   // the switch and the sign-in are there.
   const OFF = "rd-offline", FIXED = ["board", "personnel"];
@@ -121,7 +121,14 @@
   function setOffline(list) {
     offline = list.filter((id) => !FIXED.includes(id));
     const mine = (id) => offline.includes(id);
-    for (const a of nav.children) if (a.dataset.s) { a.classList.toggle("rd-down", mine(a.dataset.s)); a.title = mine(a.dataset.s) ? "Offline for now" : ""; }
+    // Off the bar altogether, for everyone. The line before a group goes to the first of its items still showing.
+    let line = false;
+    for (const a of nav.children) {
+      if (a.dataset.s) a.hidden = mine(a.dataset.s);
+      a.dataset.line ??= a.classList.contains("rd-group") ? "1" : "";
+      line ||= a.dataset.line === "1";
+      if (!a.hidden) { a.classList.toggle("rd-group", line); line = false; }
+    }
     if (here === "home") for (const a of document.querySelectorAll("main a.panel")) {
       const s = SECTIONS.find((x) => root + x[2] === a.href);
       const down = Boolean(s && mine(s[0])), go = a.querySelector(".go");
