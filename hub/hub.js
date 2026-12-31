@@ -91,7 +91,7 @@
   const stored = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 
   // Offline sections: the Council can take one off the site for a while (board/data/sections.json, from the open
-  // "Sections offline" issue). Its page says so instead of opening, the bar leaves it out and the home page marks it. Only the
+  // "Sections offline" issue). Its page says so instead of opening, the bar and the home page leave it out. Only the
   // page closes: the war goes on, and a file's own address still answers. Notices and Personnel always stay on:
   // the switch and the sign-in are there.
   const OFF = "rd-offline", FIXED = ["board", "personnel"];
@@ -131,9 +131,7 @@
     }
     if (here === "home") for (const a of document.querySelectorAll("main a.panel")) {
       const s = SECTIONS.find((x) => root + x[2] === a.href);
-      const down = Boolean(s && mine(s[0])), go = a.querySelector(".go");
-      a.classList.toggle("rd-down", down);
-      if (go) go.textContent = down ? "Offline" : "Open";
+      a.hidden = Boolean(s && mine(s[0])); // its card goes too
     }
     // The cards on Tools and Games
     if (here === "board") for (const a of document.querySelectorAll("a[data-section]")) {

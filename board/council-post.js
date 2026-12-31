@@ -122,7 +122,7 @@ const SWITCHES = {
   },
   sections: {
     what: "sections", has: (all) => all.sections,
-    note: () => "Take a section off the site for a while. Its page says it's offline, it comes off the bar, and the home page marks it. Only the page closes: the war itself goes on, and the Council can still open it. Notices and Personnel always stay on.",
+    note: () => "Take a section off the site for a while. Its page says it's offline, and it comes off the bar and the home page. Only the page closes: the war itself goes on, and the Council can still open it. Notices and Personnel always stay on.",
     rows: (all) => all.sections.map((s) => ({ ...s, about: s.online ? "Online" : "Offline", on: s.online, button: s.online ? "Take offline" : "Put online" })),
     ask: (row) => ["council.site.section", { id: row.id, online: !row.online }],
     keep: (all, r) => { all.sections = r.sections; },
