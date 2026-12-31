@@ -4,7 +4,7 @@
 // holds ciphertext. Only the browser's own crypto is used.
 
 const INFO = new TextEncoder().encode("personnel-wip mailbox v2");
-const AAD_Q = new TextEncoder().encode("q"), AAD_A = new TextEncoder().encode("a");
+const AAD_Q = new TextEncoder().encode("q"), AAD_A = new TextEncoder().encode("a"), AAD_F = new TextEncoder().encode("f");
 const LIMIT = 2000; // characters in a Discord message
 
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -38,16 +38,29 @@ async function open(key, sealed) {
   return JSON.parse(new TextDecoder().decode(await pipe(new Uint8Array(plain), new DecompressionStream("deflate-raw"))));
 }
 
+// A picture goes along as an attachment, sealed with a key of its own that travels inside the sealed message.
+async function sealFile(bytes) {
+  const raw = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
+  return { key: b64(raw), sealed: new Blob([iv, await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: AAD_F }, key, bytes)]) };
+}
+async function openFile(raw, sealed) {
+  const key = await crypto.subtle.importKey("raw", unb64(raw), "AES-GCM", false, ["decrypt"]);
+  return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: sealed.subarray(0, 12), additionalData: AAD_F }, key, sealed.subarray(12)));
+}
+
 // config: { webhook: "id/token", siteKey, api? (Discord's API unless set: the local dev server sets it) }. Resolves to Core Systems' answer ({ status, ... }); throws MailboxError.
 export function mailbox(config) {
   const base = `${config.api ?? "https://discord.com/api"}/webhooks/${config.webhook}`;
 
-  async function post(content) {
+  async function post(content, file = null) {
     let res;
+    const text = JSON.stringify({ content, allowed_mentions: { parse: [] } });
+    const form = file && new FormData();
+    if (form) { form.append("payload_json", text); form.append("files[0]", file, "q.bin"); }
     try {
       res = await fetch(`${base}?wait=true`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content, allowed_mentions: { parse: [] } }), signal: AbortSignal.timeout(15000)
+        method: "POST", ...(form ? { body: form } : { headers: { "Content-Type": "application/json" }, body: text }), signal: AbortSignal.timeout(form ? 60000 : 15000)
       });
     } catch { throw new MailboxError("Can't reach Discord right now. Try again in a moment."); }
     if (res.status === 401 || res.status === 404) throw new MailboxError("The personnel mailbox has moved. Reload the page; if it keeps happening, tell the Council.", 503);
@@ -64,8 +77,9 @@ export function mailbox(config) {
       if (r?.status === 404) break;
       if (!r?.ok) continue;
       let a = null;
-      try { a = JSON.parse((await r.json()).content); } catch { continue; }
-      if (a?.re === 2) return a;
+      let m;
+      try { m = await r.json(); a = JSON.parse(m.content); } catch { continue; }
+      if (a?.re === 2) return { ...a, url: m.attachments?.[0]?.url };
     }
     throw new MailboxError("Core Systems didn't answer, so the bot may be offline. Try again later.", 504);
   }
@@ -76,11 +90,13 @@ export function mailbox(config) {
     return JSON.stringify(msg).length <= LIMIT;
   }
 
-  async function ask(req) {
-    const { msg, key } = await seal(config.siteKey, req);
+  // file: bytes to go with it. An answer that comes with one has it in answer.bytes.
+  async function ask(req, file = null) {
+    const f = file && await sealFile(file);
+    const { msg, key } = await seal(config.siteKey, f ? { ...req, file: { key: f.key } } : req);
     const content = JSON.stringify(msg);
     if (content.length > LIMIT) throw new MailboxError("That's too long to send in one go. Shorten it a little.", 413);
-    const first = await answerOf(await post(content));
+    const first = await answerOf(await post(content, f?.sealed));
     if (first.error) throw new MailboxError(first.error, first.status);
     let sealed = first.c;
     for (let i = 1; i < (first.n ?? 1); i++) {
@@ -91,6 +107,13 @@ export function mailbox(config) {
     let answer;
     try { answer = await open(key, sealed); } catch { throw new MailboxError("The answer didn't check out. Try again.", 502); }
     if (answer.error) throw new MailboxError(answer.error, answer.status);
+    if (answer.file) {
+      try {
+        const r = await fetch(first.url, { signal: AbortSignal.timeout(60000) });
+        if (!r.ok) throw new Error();
+        answer.bytes = await openFile(answer.file.key, new Uint8Array(await r.arrayBuffer()));
+      } catch { throw new MailboxError("The picture didn't come through. Try again.", 502); }
+    }
     return answer;
   }
 

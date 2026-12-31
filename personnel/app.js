@@ -8,7 +8,8 @@ import { warViews } from "./war.js";
 import { chatViews } from "./messages.js";
 import { councilViews, viewingAs } from "./council.js?v=6";
 import { documentViews } from "./documents.js?v=1";
-import { mailbox, MailboxError } from "./mailbox.js";
+import { mailbox, MailboxError } from "./mailbox.js?v=2";
+import { retina } from "./retina.js?v=1";
 
 const SESSION = "pw-session", FORM = "pw-form", STATE = "pw-oauth-state";
 let stage = document.getElementById("view"); // the part of the page a view draws in: a new one each time (freshStage)
@@ -29,14 +30,14 @@ async function liveHook() {
 
 // ---------- session ----------
 // Requests that only read: the Council's "view as" goes along with these (council.js).
-const READS = new Set(["me", "form", "intake", "profile", "roster", "dossier", "avail", "avail.group", "warnames", "docs", "doc"]);
+const READS = new Set(["me", "form", "intake", "profile", "roster", "dossier", "avail", "avail.group", "warnames", "docs", "doc", "scan"]);
 const PUBLIC = new Set(["login", "docs", "doc"]); // Level 0 documents open without signing in
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
 const meNow = () => (viewingAs()?.me ?? session()?.me);
 const session = () => { const s = read(SESSION); return s && s.exp > Date.now() ? s : null; };
 const setSession = (s) => (s ? localStorage.setItem(SESSION, JSON.stringify(s)) : (localStorage.removeItem(SESSION), localStorage.removeItem(FORM)));
 
-async function ask(op, extra = {}) {
+async function ask(op, extra = {}, file = null) { // file: bytes to go along (a picture)
   const s = session();
   if (!s && !PUBLIC.has(op)) throw new MailboxError("Your sign-in has run out. Log in with Discord again.", 401);
   if (/^(intake|avail|profile)\./.test(op) && op !== "avail.group") meAt = 0; // what's left to do may have changed
@@ -45,7 +46,7 @@ async function ask(op, extra = {}) {
   const used = config.webhook;
   try {
     try {
-      const r = await mb.ask(req);
+      const r = await mb.ask(req, file);
       setLight("on");
       return r;
     } catch (e) {
@@ -56,7 +57,7 @@ async function ask(op, extra = {}) {
       const h = await liveHook();
       if (!h || h === used) throw new MailboxError("Core Systems is setting up a new mailbox. Try again in a few minutes.", 503);
       if (h !== config.webhook) { config.webhook = h; mb = mailbox(config); }
-      const r = await mb.ask(req);
+      const r = await mb.ask(req, file);
       setLight("on");
       return r;
     }
@@ -150,6 +151,7 @@ function setUnread(n) {
   const el = document.getElementById("unread");
   el.hidden = !n; el.textContent = n > 99 ? "99+" : n || ""; el.setAttribute("aria-label", n ? `${n} unread` : "");
 }
+const eyes = retina({ ask: (...x) => ask(...x), say });
 let pages = pagesOn(stage);
 function freshStage() {
   const el = document.createElement("section");
@@ -316,6 +318,7 @@ async function fileView(id) {
     <div class="file-head">${avatar(p)}<div><h2>${esc(p.callsign || p.callName || p.name)}</h2><div class="row">${tierTag(p)}<span class="fams" id="fams">${groupTags(p)}</span>${r.rules?.sealed ? `<span class="tier sealed">Sealed</span>` : ""}${r.rules?.hidden ? `<span class="tier sealed">Hidden</span>` : ""}<span class="tier" id="testertag"${council && r.rules?.tester ? "" : " hidden"}>Tester</span><span class="note small">${esc(p.name)}${p.pronouns ? ` · ${esc(p.pronouns)}` : ""}</span></div></div></div>
     ${council ? groupPanel(p) : ""}${council && r.canTester ? testerPanel(r.rules?.tester) : ""}${council && r.canModel ? `<div id="modelset"></div>` : ""}
     ${p.guest ? `<p class="note small">Not on Discord yet. The Council made this file.</p>` : r.submittedAt ? `<p class="note small">Intake on file since ${esc(when)}${r.source === "google_form" ? " (copied from the Google Form)" : ""}.</p>` : `<p class="note">No intake on file${id === me.id ? (viewingAs() ? " yet." : me.intake === "none" ? ` yet. <a href="#intake">Start it</a>.` : ` yet: yours is started but not handed in. <a href="#intake">Finish it</a>.`) : "."}</p>`}
+    ${r.scan || council || (mine && r.submittedAt) ? `<div id="scan"></div>` : ""}
     ${character}${sections}${sign}${agreements}
     ${r.sealed ? `<p class="note small">🔒 This file is sealed to the Council.</p>` : ""}
     ${r.hidden && !r.sealed ? `<p class="note small">🔒 ${r.hidden} more line${r.hidden === 1 ? " is" : "s are"} sealed to higher clearance.</p>` : ""}
@@ -328,6 +331,8 @@ async function fileView(id) {
   if (council && p.groups) groupSwitches(view.querySelector("#famset"), view.querySelector("#fams"), id);
   if (council && r.canTester) testerSwitch(view.querySelector("#testerset"), view.querySelector("#testertag"), id);
   if (council && r.canModel) modelChoice(view.querySelector("#modelset"), id, r.rules?.model ?? null);
+  const scanAt = view.querySelector("#scan");
+  if (scanAt) eyes.box(scanAt, { id, scan: r.scan ?? null, own: mine, canChange: council || (mine && Boolean(r.submittedAt)) });
   if (r.character) characterBox(view.querySelector("#character"), r.character, mine);
   if (council) extraFields(view.querySelector("#extra"), id, r.rules?.extra ?? []);
   // when they're free, for those who can see the schedule; quietly left out otherwise
