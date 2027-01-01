@@ -1,0 +1,23 @@
+{
+  "name": "Remnant Division",
+  "short_name": "Remnant Division",
+  "description": "Outer Heaven [Remnant Division]: the board, the war, CCN, ORIS, the Detective Board and the canon, in one place.",
+  "id": "/RemnantDivision/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "icons/icon-192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

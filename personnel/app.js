@@ -7,9 +7,9 @@ import { scheduleViews } from "./schedule.js";
 import { warViews } from "./war.js";
 import { chatViews } from "./messages.js";
 import { councilViews, viewingAs } from "./council.js?v=6";
-import { documentViews } from "./documents.js?v=1";
-import { mailbox, MailboxError } from "./mailbox.js?v=2";
-import { retina } from "./retina.js?v=1";
+import { documentViews } from "./documents.js?v=2";
+import { mailbox, MailboxError } from "./mailbox.js?v=3";
+import { retina } from "./retina.js?v=2";
 
 const SESSION = "pw-session", FORM = "pw-form", STATE = "pw-oauth-state";
 let stage = document.getElementById("view"); // the part of the page a view draws in: a new one each time (freshStage)
@@ -30,14 +30,14 @@ async function liveHook() {
 
 // ---------- session ----------
 // Requests that only read: the Council's "view as" goes along with these (council.js).
-const READS = new Set(["me", "form", "intake", "profile", "roster", "dossier", "avail", "avail.group", "warnames", "docs", "doc", "scan"]);
-const PUBLIC = new Set(["login", "docs", "doc"]); // Level 0 documents open without signing in
+const READS = new Set(["me", "form", "intake", "profile", "roster", "dossier", "avail", "avail.group", "warnames", "docs", "doc", "doc.file", "scan"]);
+const PUBLIC = new Set(["login", "docs", "doc", "doc.file"]); // Level 0 documents open without signing in
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
 const meNow = () => (viewingAs()?.me ?? session()?.me);
 const session = () => { const s = read(SESSION); return s && s.exp > Date.now() ? s : null; };
 const setSession = (s) => (s ? localStorage.setItem(SESSION, JSON.stringify(s)) : (localStorage.removeItem(SESSION), localStorage.removeItem(FORM)));
 
-async function ask(op, extra = {}, file = null) { // file: bytes to go along (a picture)
+async function ask(op, extra = {}, file = null, how = {}) { // file: bytes to go along (a picture); how: see mailbox.js
   const s = session();
   if (!s && !PUBLIC.has(op)) throw new MailboxError("Your sign-in has run out. Log in with Discord again.", 401);
   if (/^(intake|avail|profile)\./.test(op) && op !== "avail.group") meAt = 0; // what's left to do may have changed
@@ -46,7 +46,7 @@ async function ask(op, extra = {}, file = null) { // file: bytes to go along (a 
   const used = config.webhook;
   try {
     try {
-      const r = await mb.ask(req, file);
+      const r = await mb.ask(req, file, how);
       setLight("on");
       return r;
     } catch (e) {
@@ -57,7 +57,7 @@ async function ask(op, extra = {}, file = null) { // file: bytes to go along (a 
       const h = await liveHook();
       if (!h || h === used) throw new MailboxError("Core Systems is setting up a new mailbox. Try again in a few minutes.", 503);
       if (h !== config.webhook) { config.webhook = h; mb = mailbox(config); }
-      const r = await mb.ask(req, file);
+      const r = await mb.ask(req, file, how);
       setLight("on");
       return r;
     }
@@ -182,7 +182,7 @@ async function ping() { try { await mb.ask({ op: "status" }); setLight("on"); } 
 // The sign-in lasts 12 hours, but a rank can change meanwhile, or someone can join the server: asked again when
 // the page opens, when it's looked at again after a while, and before the to-do card is drawn.
 let meAt = 0, todo = null, mePending = null;
-const FORMS = /^#(messages|intake|profile|council|edit\/|schedule\/mine)/; // pages with typing on them: never redrawn under you
+const FORMS = /^#(messages|documents\/(new|edit)|intake|profile|council|edit\/|schedule\/mine)/; // pages with typing on them: never redrawn under you
 function refreshMe() {
   return (mePending ??= (async () => {
     const s = session();

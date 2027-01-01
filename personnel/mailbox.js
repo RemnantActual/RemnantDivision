@@ -53,25 +53,37 @@ async function openFile(raw, sealed) {
 export function mailbox(config) {
   const base = `${config.api ?? "https://discord.com/api"}/webhooks/${config.webhook}`;
 
-  async function post(content, file = null) {
+  // Sends the message with its file, telling how far along it is (fetch can't say). -> something like a Response
+  const upload = (form, progress) => new Promise((ok, no) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", `${base}?wait=true`); x.timeout = 180000;
+    x.upload.onprogress = (e) => { if (e.lengthComputable) progress(e.loaded / e.total); };
+    x.onload = () => ok({ status: x.status, ok: x.status >= 200 && x.status < 300, json: async () => JSON.parse(x.responseText) });
+    x.onerror = x.ontimeout = () => no(new Error());
+    x.send(form);
+  });
+
+  async function post(content, file = null, progress = null, tries = 1) {
     let res;
     const text = JSON.stringify({ content, allowed_mentions: { parse: [] } });
     const form = file && new FormData();
     if (form) { form.append("payload_json", text); form.append("files[0]", file, "q.bin"); }
     try {
-      res = await fetch(`${base}?wait=true`, {
+      res = form && progress ? await upload(form, progress) : await fetch(`${base}?wait=true`, {
         method: "POST", ...(form ? { body: form } : { headers: { "Content-Type": "application/json" }, body: text }), signal: AbortSignal.timeout(form ? 60000 : 15000)
       });
     } catch { throw new MailboxError("Can't reach Discord right now. Try again in a moment."); }
     if (res.status === 401 || res.status === 404) throw new MailboxError("The personnel mailbox has moved. Reload the page; if it keeps happening, tell the Council.", 503);
+    if (res.status === 413) throw new MailboxError("Discord says that's too big to send.", 413);
+    if (res.status === 429 && tries < 4) { await sleep(1500 * tries); return post(content, file, progress, tries + 1); }
     if (res.status === 429) throw new MailboxError("Too many tries. Wait a moment.", 429);
     if (!res.ok) throw new MailboxError(`Discord answered ${res.status}.`, res.status);
     return (await res.json()).id;
   }
 
   // Waits for Core Systems to edit message `id`, then deletes nothing (Core Systems does that).
-  async function answerOf(id) {
-    for (let k = 0; k < 24; k++) {
+  async function answerOf(id, looks = 24) {
+    for (let k = 0; k < looks; k++) {
       await sleep(k < 6 ? 500 : 1200);
       const r = await fetch(`${base}/messages/${id}`, { cache: "no-store" }).catch(() => null);
       if (r?.status === 404) break;
@@ -90,13 +102,14 @@ export function mailbox(config) {
     return JSON.stringify(msg).length <= LIMIT;
   }
 
-  // file: bytes to go with it. An answer that comes with one has it in answer.bytes.
-  async function ask(req, file = null) {
+  // file: bytes to go with it. An answer that comes with one has it in answer.bytes. big: files that take a while, either way.
+  // progress: called with 0 to 1 as the file goes up.
+  async function ask(req, file = null, { big = false, progress = null } = {}) {
     const f = file && await sealFile(file);
     const { msg, key } = await seal(config.siteKey, f ? { ...req, file: { key: f.key } } : req);
     const content = JSON.stringify(msg);
     if (content.length > LIMIT) throw new MailboxError("That's too long to send in one go. Shorten it a little.", 413);
-    const first = await answerOf(await post(content, f?.sealed));
+    const first = await answerOf(await post(content, f?.sealed, progress), big ? 80 : 24);
     if (first.error) throw new MailboxError(first.error, first.status);
     let sealed = first.c;
     for (let i = 1; i < (first.n ?? 1); i++) {
@@ -109,10 +122,10 @@ export function mailbox(config) {
     if (answer.error) throw new MailboxError(answer.error, answer.status);
     if (answer.file) {
       try {
-        const r = await fetch(first.url, { signal: AbortSignal.timeout(60000) });
+        const r = await fetch(first.url, { signal: AbortSignal.timeout(big ? 180000 : 60000) });
         if (!r.ok) throw new Error();
         answer.bytes = await openFile(answer.file.key, new Uint8Array(await r.arrayBuffer()));
-      } catch { throw new MailboxError("The picture didn't come through. Try again.", 502); }
+      } catch { throw new MailboxError(`The ${big ? "file" : "picture"} didn't come through. Try again.`, 502); }
     }
     return answer;
   }

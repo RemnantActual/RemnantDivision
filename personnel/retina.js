@@ -1,6 +1,6 @@
 // The retinal scan on a member's file.
 // The picture comes sealed from Core Systems, only to the member and the Council, and is kept while the page is open.
-import { MailboxError } from "./mailbox.js?v=2";
+import { MailboxError } from "./mailbox.js?v=3";
 
 const MAX = 3 * 1024 * 1024, SIDE = 4096;
 const cache = new Map(); // `${id}:${at}` -> blob address
