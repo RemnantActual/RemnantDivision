@@ -21,7 +21,7 @@ let n = 0;
       const rel = (f) => path.relative(path.dirname(p), path.join(dir, f)).split(path.sep).join("/");
       const i = s.indexOf("</head>");
       if (i < 0) continue;
-      s = s.slice(0, i) + `<link rel="manifest" href="${rel("manifest.webmanifest")}">\n<link rel="apple-touch-icon" href="${rel("icons/apple-touch-icon.png")}">\n<meta name="apple-mobile-web-app-title" content="${esc(name)}">\n` + s.slice(i);
+      s = s.slice(0, i) + `<link rel="manifest" href="${rel("manifest.webmanifest")}">\n<link rel="apple-touch-icon" href="${rel("icons/apple-touch-icon.png")}?v=2">\n<meta name="apple-mobile-web-app-title" content="${esc(name)}">\n` + s.slice(i);
       fs.writeFileSync(p, s);
       n++;
     }

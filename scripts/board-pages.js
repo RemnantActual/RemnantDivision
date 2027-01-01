@@ -27,7 +27,7 @@ for (const [file, tab, app, title] of PAGES) {
   s = swap(s, '<html lang="en">', `<html lang="en" data-tab="${tab}">`);
   s = swap(s, '<link rel="manifest" href="manifest.webmanifest">', `<link rel="manifest" href="${file}.webmanifest">`);
   s = swap(s, '<link rel="icon" href="uplink.png?v=2">', `<link rel="icon" href="../icons/pages/${file}-192.png">`);
-  s = swap(s, '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4">', `<link rel="apple-touch-icon" href="../icons/pages/${file}-180.png">`);
+  s = swap(s, '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5">', `<link rel="apple-touch-icon" href="../icons/pages/${file}-180.png?v=2">`);
   s = swap(s, '<meta name="apple-mobile-web-app-title" content="Outer Heaven">', `<meta name="apple-mobile-web-app-title" content="${app}">`);
   s = swap(s, "<title>Outer Heaven · Notices</title>", `<title>Outer Heaven · ${title}</title>`);
   s = swap(s, '<meta property="og:title" content="Outer Heaven · Notices">', `<meta property="og:title" content="Outer Heaven · ${title}">`);
