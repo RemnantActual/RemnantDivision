@@ -1,5 +1,5 @@
 // Makes a page of its own for each board tab (war.html, projects.html, ...) from board/index.html,
-// so each tab can be added to a home screen as an app by itself, with its own name and manifest.
+// so each tab can be added to a home screen as an app by itself, with its own name, logo and manifest.
 // The pages are copies in the same folder, so every path in the board works unchanged. Run on each
 // publish (and by hand to try them locally); the pages aren't kept in the repo.
 //   node scripts/board-pages.js
@@ -26,6 +26,8 @@ for (const [file, tab, app, title] of PAGES) {
   let s = src;
   s = swap(s, '<html lang="en">', `<html lang="en" data-tab="${tab}">`);
   s = swap(s, '<link rel="manifest" href="manifest.webmanifest">', `<link rel="manifest" href="${file}.webmanifest">`);
+  s = swap(s, '<link rel="icon" href="uplink.png?v=2">', `<link rel="icon" href="../icons/pages/${file}-192.png">`);
+  s = swap(s, '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4">', `<link rel="apple-touch-icon" href="../icons/pages/${file}-180.png">`);
   s = swap(s, '<meta name="apple-mobile-web-app-title" content="Outer Heaven">', `<meta name="apple-mobile-web-app-title" content="${app}">`);
   s = swap(s, "<title>Outer Heaven · Notices</title>", `<title>Outer Heaven · ${title}</title>`);
   s = swap(s, '<meta property="og:title" content="Outer Heaven · Notices">', `<meta property="og:title" content="Outer Heaven · ${title}">`);
