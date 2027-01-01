@@ -70,11 +70,14 @@ async function ask(op, extra = {}, file = null, how = {}) { // file: bytes to go
 const RETURN = "pw-return"; // set by the War map (board/war/front-ui.js) before sending you here to log in
 const WANT = "pw-want"; // the page a link was for, to open once signed in
 const PAGE = /^#(roster|me|messages|schedule(\/mine)?|war|intake|profile|council|documents(\/(\d{1,9}|new|edit-\d{1,9}))?|(file|edit)\/\d{15,25})$/;
+const HOME = document.documentElement.dataset.home ? `#${document.documentElement.dataset.home}` : ""; // documents.html opens on Documents
 function login() {
+  // Discord only sends people back to Personnel's own address, so documents.html logs in there and is returned to
+  if (HOME) sessionStorage.setItem(RETURN, location.pathname + (PAGE.test(location.hash) ? location.hash : HOME));
   if (PAGE.test(location.hash)) sessionStorage.setItem(WANT, location.hash); else sessionStorage.removeItem(WANT);
   const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
   sessionStorage.setItem(STATE, state);
-  const redirect = location.origin + location.pathname;
+  const redirect = HOME ? new URL("./", location.href).href : location.origin + location.pathname;
   location.href = `${config.authorizeUrl ?? "https://discord.com/oauth2/authorize"}?${new URLSearchParams({ client_id: config.clientId, response_type: "token", redirect_uri: redirect, scope: "identify", state, prompt: "none" })}`;
 }
 
@@ -716,13 +719,14 @@ function render() {
   return fileView(me.id);
 }
 
-function signOut() { sessionStorage.removeItem("pw-as"); peopleCache = todo = health = null; meAt = 0; setUnread(0); setSession(null); history.replaceState(null, "", location.pathname); render(); }
+function signOut() { sessionStorage.removeItem("pw-as"); peopleCache = todo = health = null; meAt = 0; setUnread(0); setSession(null); history.replaceState(null, "", location.pathname + HOME); render(); }
 document.getElementById("signout").onclick = signOut;
 addEventListener("hashchange", () => {
   if (location.hash === "#login" && !session() && ready()) { history.replaceState(null, "", location.pathname + location.search); return login(); }
   if (!/access_token=|error=/.test(location.hash)) render();
 });
 (async () => {
+  if (HOME && !location.hash) history.replaceState(null, "", location.pathname + location.search + HOME);
   const h = await liveHook();
   if (h) config.webhook = h;
   if (ready()) mb = mailbox(config);

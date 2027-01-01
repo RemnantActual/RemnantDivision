@@ -88,6 +88,8 @@ jobs:
         run: node scripts/canon-boards.js # canon/verse-board.json and bible-board.json, opened at detective/?board=verse and ?board=bible
       - name: Make a page for each board tab
         run: node scripts/board-pages.js # war.html, projects.html, ...: each can be added to a home screen by itself
+      - name: Make a page for Documents
+        run: node scripts/personnel-pages.js # personnel/documents.html: can be added to a home screen by itself
       - name: Collect the site
         run: |
           mkdir _site
