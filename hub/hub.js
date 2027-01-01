@@ -13,6 +13,7 @@
     ["board", "Notices", "board/"],
     // Each board tab has its own page, so it can be added to a home screen as an app by itself.
     ["projects", "Projects", "board/projects.html"],
+    ["roadmap", "Roadmap", "roadmap/", false, null, "projects"], // the year, season by season: linked from Home and Projects
     ["tools", "Tools", "board/tools.html"], // finished tools: ORIS, the Detective Board, and projects marked done as tools
     ["games", "Games", "board/games.html"],
     ["songs", "Song of the Day", "board/songs.html"],
@@ -75,7 +76,7 @@
   }
   // Pinned to the top on these sections. iPhone Safari blurs and dims whatever sits under the clock, but not a pinned solid bar.
   // CCN is left out: its pages come from another repository and may have pinned headers of their own.
-  if (["board", "home", "canon", "construction", "personnel", "leaveby", "404"].includes(here)) bar.classList.add("rd-sticky");
+  if (["board", "home", "canon", "construction", "personnel", "leaveby", "roadmap", "404"].includes(here)) bar.classList.add("rd-sticky");
   if (here === "canon") document.documentElement.classList.add("rd-canon");
   if (me.dataset.app != null) {
     document.documentElement.classList.add("rd-app");

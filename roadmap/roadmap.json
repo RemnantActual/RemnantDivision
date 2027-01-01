@@ -1,0 +1,40 @@
+{
+  "year": 2027,
+  "updated": "2026-12-31",
+  "ongoing": "Gunplay updates all year. Plans, not promises: seasons can shift.",
+  "seasons": [
+    {
+      "n": 1, "months": "Jan - Mar", "from": 1, "to": 3,
+      "items": [
+        {
+          "title": "The Long Hallway", "art": "holloway",
+          "text": "Full release. It's 02:44 at Holloway Memorial. At 02:48 the clock jumps back, and something in the footage gets faster. The beta ends here.",
+          "checks": [
+            ["done", "Seven-floor hospital"],
+            ["done", "Sound overhaul"],
+            ["done", "New flashlight and tablet"],
+            ["doing", "New animations"],
+            ["todo", "New character"],
+            ["todo", "Smarter entity, new look"]
+          ]
+        },
+        { "title": "Mobile Operations Center", "redacted": 1 }
+      ]
+    },
+    {
+      "n": 2, "months": "Apr - Jun", "from": 4, "to": 6,
+      "items": [
+        { "title": "Visual Digital Realm Missions", "art": "squad", "text": "You survived Holloway alone. Now go back with a squad and bring it out. Bullets hurt it. They won't hold it." },
+        { "title": "Infernal Affairs", "art": "hell", "text": "Hell runs on paperwork. Sneak in, fix the files, walk the souls out." }
+      ]
+    },
+    {
+      "n": 3, "months": "Jul - Sep", "from": 7, "to": 9,
+      "items": [{ "title": "More missions", "text": "New locations. Worse things inside.", "redacted": 3 }]
+    },
+    {
+      "n": 4, "months": "Oct - Dec", "from": 10, "to": 12,
+      "items": [{ "title": "Ticket to Eden", "art": "flask", "text": "Alone, underground, making things by hand. Something down there hunts by sound. Don't drop the glass." }]
+    }
+  ]
+}

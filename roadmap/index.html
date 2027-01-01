@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2027 Roadmap · Remnant Division</title>
+<meta name="description" content="What Remnant Division is making in 2027, season by season: The Long Hallway, Digital Realm Missions, Infernal Affairs and Ticket to Eden.">
+<meta name="theme-color" content="#050a1c">
+<meta property="og:title" content="Remnant Division · 2027 Roadmap">
+<meta property="og:description" content="Four seasons. One elevator. It only goes down.">
+<meta property="og:image" content="https://remnantactual.github.io/RemnantDivision/roadmap/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preload" href="../fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="roadmap.json" as="fetch" crossorigin>
+<!-- The words, the seasons and the checkmarks are all in roadmap.json (see the README, "The roadmap").
+     The elevator car needs no script to move: it's pinned to the middle of the screen inside the shaft. -->
+<style>
+@font-face { font-family: "Chakra Petch"; font-weight: 500; font-display: swap; src: url(../fonts/chakra-petch-500.woff2) format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 600 700; font-display: swap; src: url(../fonts/chakra-petch-700.woff2) format("woff2"); }
+@font-face { font-family: "Share Tech Mono"; font-display: swap; src: url(../fonts/share-tech-mono.woff2) format("woff2"); }
+:root {
+  color-scheme: dark;
+  --text: #f1f5f2; --muted: #a3b0aa; --green: #4ef08a; --amber: #ffb22e; --hell: #ff9a5c; --rail: #33443d; --slab: #1a2420;
+  --shaft: clamp(52px, 11vw, 132px); --pad: clamp(18px, 5vw, 64px);
+  --display: "Chakra Petch", Bahnschrift, "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --mono: "Share Tech Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { background: #000; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; color: var(--text); font: 500 clamp(17px, 2.1vw, 22px)/1.45 var(--display); }
+a { color: var(--green); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.page { max-width: 1180px; margin: 0 auto; }
+h1, h2 { margin: 0; font-family: var(--display); font-weight: 700; text-transform: uppercase; text-wrap: balance; }
+
+.sky { background: linear-gradient(#050a1c, #0c1634); }
+.sky .page { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: clamp(26px, 6vw, 60px) var(--pad) clamp(22px, 5vw, 48px); }
+.sky p { margin: 0 0 .25em; font: 700 clamp(18px, 3.6vw, 36px)/1 var(--display); text-transform: uppercase; color: var(--green); }
+.sky h1 { font-size: clamp(50px, 13vw, 148px); line-height: .88; letter-spacing: -.025em; }
+.sky img { flex: none; width: clamp(84px, 21vw, 236px); height: auto; }
+.stars { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sky .page > :not(.stars) { position: relative; }
+
+.tower { position: relative; padding-right: var(--shaft); }
+.shaft { position: absolute; top: 0; bottom: 0; right: 0; width: var(--shaft); border-left: 4px solid #26332e;
+  background: linear-gradient(90deg, transparent calc(50% - 2px), #1f5e39 calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(90deg, transparent 15%, var(--rail) 15% calc(15% + 3px), transparent calc(15% + 3px) calc(85% - 3px), var(--rail) calc(85% - 3px) 85%, transparent 85%),
+    repeating-linear-gradient(transparent 0 58px, #1c2622 58px 62px), #050807; }
+.car { position: sticky; top: calc(50vh - 50px); display: grid; place-items: center; width: 74%; height: clamp(68px, 13vw, 124px); margin: 24px auto;
+  border: 5px solid #c9d4ce; color: #14110a; font: 700 clamp(28px, 5.4vw, 58px)/1 var(--display);
+  background: linear-gradient(90deg, transparent calc(50% - 1.5px), #b99a55 calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)), #ffe7a6; box-shadow: 0 0 90px 24px rgba(255, 233, 176, .28); }
+.car b { padding: 0 .1em; background: #ffe7a6; }
+
+.floor { position: relative; overflow: hidden; border-top: 14px solid var(--slab); background: #080b0a; }
+.floor:first-child { border-top-color: #2b2320; }
+.floor .art { display: block; width: 100%; height: auto; }
+.txt { position: relative; padding: clamp(24px, 4.5vw, 52px) var(--pad) clamp(30px, 5.5vw, 64px); }
+.when { margin: 0 0 .7em; font: clamp(14px, 2vw, 20px)/1.2 var(--mono); text-transform: uppercase; color: var(--green); }
+.when b { margin-left: .8em; padding: .18em .5em; font-weight: 400; color: #000; background: var(--green); }
+.floor h2 { font-size: clamp(33px, 7.2vw, 78px); line-height: .94; letter-spacing: -.01em; overflow-wrap: break-word; }
+.txt > p:not(.when) { max-width: 34em; margin: .9em 0 0; }
+.checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: .5em 1.6em; margin: 1.5em 0 0; padding: 0; list-style: none; }
+.checks li { display: flex; align-items: center; gap: .6em; }
+.checks i { position: relative; flex: none; width: 18px; height: 18px; border: 2px solid #8e9b96; }
+.checks .done i { border-color: var(--green); background: var(--green); }
+.checks .done i::after { content: ""; position: absolute; left: 4px; top: 0; width: 4px; height: 9px; border: solid #000; border-width: 0 2.5px 2.5px 0; transform: rotate(42deg); }
+.checks .doing i { border-color: var(--amber); background: linear-gradient(90deg, var(--amber) 50%, transparent 50%); }
+.checks .todo { color: var(--muted); }
+.bars { display: grid; gap: 12px; margin-top: 1.3em; }
+.bars span { height: clamp(24px, 4vw, 40px); background: var(--text); }
+.bars span:nth-child(2) { width: 62%; } .bars span:nth-child(3) { width: 82%; }
+.small h2 { font-size: clamp(22px, 4vw, 42px); }
+.small .when { display: none; }
+.small .txt { padding-top: clamp(20px, 3vw, 34px); padding-bottom: clamp(24px, 3.4vw, 40px); }
+.small { border-top: 1px solid #2a3a33; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The squad: words over the bottom of the picture on a wide screen, under it on a phone. */
+.squad { background: #05070a; }
+.squad .pic::after { content: ""; position: absolute; inset: auto 0 0; height: 60%; background: linear-gradient(transparent, #05070a); }
+.pic { position: relative; }
+.squad .txt { margin-top: -22px; }
+@media (min-width: 760px) { .squad .txt { margin-top: -180px; } }
+.hell { border-top-color: #3a150b; background: #1a0703; }
+.hell .when { color: var(--hell); } .hell .when b { background: var(--hell); }
+.hell .art { aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 75%; }
+.hell .pic::after { content: ""; position: absolute; inset: auto 0 0; height: 45%; background: linear-gradient(transparent, #1a0703); }
+@media (min-width: 760px) {
+  .hell { min-height: 430px; display: flex; align-items: center; }
+  .hell .pic { position: absolute; inset: 0 0 0 38%; } .hell .art { width: 100%; height: 100%; aspect-ratio: auto; object-position: 55% 60%; }
+  .hell .pic::after { inset: 0; height: auto; background: linear-gradient(90deg, #1a0703, transparent 45%); }
+  .hell .txt { width: 58%; }
+}
+.flask { border-top-color: #12352c; background: #04130f; }
+.flask .pic { height: clamp(220px, 46vw, 330px); }
+.flask svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.flask .txt { padding-top: 10px; }
+@media (min-width: 760px) { .flask { min-height: 400px; display: flex; align-items: center; } .flask .pic { position: absolute; inset: 0 0 0 52%; height: auto; } .flask .txt { width: 62%; padding-top: 50px; } }
+.ring { transform-box: fill-box; transform-origin: center; animation: ring 4s linear infinite; }
+.ring:nth-of-type(2) { animation-delay: -1.33s; } .ring:nth-of-type(3) { animation-delay: -2.66s; }
+@keyframes ring { from { transform: scale(.35); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ring { animation: none; opacity: .35; } .ring:nth-of-type(2) { transform: scale(.7); } .ring:nth-of-type(3) { transform: scale(1.35); } }
+
+.end { border-top: 14px solid #0e1512; background: linear-gradient(#060807, #000); }
+.end .txt { padding-bottom: 46vh; }
+.end h2 { font-size: clamp(33px, 7.2vw, 78px); color: #7d8a84; }
+.end .bars span { background: #39433e; }
+footer { padding: 30px var(--pad) 56px; color: var(--muted); font-size: 17px; }
+footer p { margin: 0 0 .7em; }
+.fail { padding: 60px var(--pad); min-height: 60vh; }
+</style>
+</head>
+<body>
+<header class="sky"><div class="page">
+  <svg class="stars" aria-hidden="true"></svg>
+  <div><p>Remnant Division</p><h1 id="title">2027<br>Roadmap</h1></div>
+  <img src="../uplink.png" alt="" width="236" height="236">
+</div></header>
+<main class="page tower">
+  <div id="floors"><p class="fail">Calling the elevator…</p></div>
+  <div class="shaft" aria-hidden="true"><div class="car"><b id="car">1</b></div></div>
+</main>
+<footer class="page">
+  <p id="ongoing"></p>
+  <p><a href="poster.jpg" download="Remnant Division - 2027 Roadmap.jpg">Save the poster</a><span id="updated"></span></p>
+</footer>
+<noscript><p class="page fail">This page needs JavaScript. <a href="poster.jpg">See the roadmap as a picture</a> instead.</p></noscript>
+<script>
+{
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const ART = {
+  holloway: ["img/holloway.webp", 1470, 828, "A cutaway of Holloway Memorial at night: seven floors of lit and dark hospital rooms."],
+  squad: ["img/squad.webp", 1470, 667, "Four masked operators in tactical gear standing in a concrete corridor."],
+  hell: ["img/minos.webp", 1300, 807, "A dark red office. Someone stands behind a desk with a sign that reads Minos, Sorting."],
+};
+const FLASK = `<svg viewBox="0 0 400 330" fill="none" aria-hidden="true"><g stroke="#35d6b4" stroke-width="3"><circle class="ring" cx="200" cy="175" r="150"/><circle class="ring" cx="200" cy="175" r="150"/><circle class="ring" cx="200" cy="175" r="150"/></g><path d="M176 80v52l-58 104q-11 28 19 30h126q30-2 19-30l-58-104V80z" fill="#04130f" stroke="#f1f5f2" stroke-width="9" stroke-linejoin="round"/><path d="M149 200l-20 37q-6 15 13 16h116q19-1 13-16l-20-37z" fill="#35d6b4"/><path d="M163 80h74" stroke="#f1f5f2" stroke-width="13" stroke-linecap="round"/></svg>`;
+const SAY = { done: "Done: ", doing: "In progress: ", todo: "Still to do: " };
+const bars = (n) => { const b = el("div", "bars"); b.setAttribute("role", "img"); b.setAttribute("aria-label", "Classified"); for (let i = 0; i < n; i++) b.append(el("span")); return b; };
+
+function floor(s, item, k, now) {
+  const f = el("section", "floor" + (item.art === "squad" || item.art === "hell" || item.art === "flask" ? " " + item.art : "") + (k && !item.art ? " small" : ""));
+  f.dataset.n = s.n; if (!k) f.id = "season-" + s.n;
+  if (item.art) {
+    const pic = el("div", "pic"), a = ART[item.art];
+    if (a) { const i = el("img", "art"); [i.src, i.width, i.height, i.alt] = a; if (s.n > 1) i.loading = "lazy"; pic.append(i); } else pic.innerHTML = FLASK;
+    f.append(pic);
+  }
+  const t = el("div", "txt"), when = el("p", "when", `Season ${s.n} / ${s.months}`);
+  if (now) when.append(el("b", "", "Now"));
+  t.append(when, el("h2", "", item.title));
+  if (item.text) t.append(el("p", "", item.text));
+  if (item.checks) { const ul = el("ul", "checks"); for (const [state, text] of item.checks) { const li = el("li", state), w = el("span", "", text); w.prepend(el("span", "sr", SAY[state] ?? "")); li.append(el("i"), w); ul.append(li); } t.append(ul); }
+  if (item.redacted) t.append(bars(item.redacted));
+  f.append(t);
+  return f;
+}
+
+const box = document.getElementById("floors"), car = document.getElementById("car");
+fetch("roadmap.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((d) => {
+  const today = new Date(), month = today.getFullYear() === d.year ? today.getMonth() + 1 : 0;
+  box.replaceChildren(...d.seasons.flatMap((s) => s.items.map((item, k) => floor(s, item, k, month >= s.from && month <= s.to))));
+  const end = el("section", "end"), t = el("div", "txt"); end.dataset.n = "?";
+  t.append(el("h2", "", String(d.year + 1)), bars(1)); end.append(t); box.append(end);
+  document.getElementById("title").innerHTML = `${Number(d.year)}<br>Roadmap`;
+  document.getElementById("ongoing").textContent = d.ongoing;
+  document.getElementById("updated").textContent = " · Updated " + new Date(d.updated + "T12:00").toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  // The number in the car: whichever floor it's passing.
+  const floors = [...box.children]; let waiting = false;
+  const read = () => { waiting = false; const r = car.getBoundingClientRect(), y = r.top + r.height / 2; car.textContent = (floors.findLast((f) => f.getBoundingClientRect().top <= y) ?? floors[0]).dataset.n; };
+  const ask = () => { if (!waiting) { waiting = true; requestAnimationFrame(read); } };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); read();
+  if (/^#season-\d$/.test(location.hash)) document.querySelector(location.hash)?.scrollIntoView();
+}).catch(() => { box.innerHTML = `<p class="fail">The elevator is stuck: the roadmap didn't load. <a href="poster.jpg">See it as a picture</a> instead.</p>`; });
+
+// Stars, the same ones every time
+let seed = 247; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+document.querySelector(".stars").innerHTML = Array.from({ length: 90 }, () => `<circle cx="${(rnd() * 100).toFixed(1)}%" cy="${(rnd() * 100).toFixed(1)}%" r="${(0.6 + rnd()).toFixed(1)}" fill="#fff" opacity="${(0.25 + rnd() * 0.6).toFixed(2)}"/>`).join("");
+}
+</script>
+<script src="../hub/hub.js" data-section="roadmap"></script>
+</body>
+</html>

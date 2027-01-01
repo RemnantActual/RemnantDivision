@@ -17,6 +17,7 @@ Live (once Pages is on): https://remnantactual.github.io/RemnantDivision/
 | `creator/` | Character Creator, on Tools. Built outside this repo (the script is named at the top of `creator/index.html`): don't edit these files by hand | new |
 | `leaveby/` | Leave-By Calculator, on Tools: when to leave for a time in another time zone. One file | new |
 | `nightwatch/` | Night Watch, on Tools: six storm cameras with rain and thunder made live. Built outside this repo: don't edit these files by hand | new |
+| `roadmap/` | The year's roadmap, linked from Home and Projects. Its words are all in `roadmap/roadmap.json` (see "The roadmap") | new |
 | `canon/` | Palingenesis, in the site's style (`canon/division.css`). Two prebuilt Detective Boards, built on each publish by `scripts/canon-boards.js`: the Verse (`verse-board.json`, from `verse-web.json`; it replaced the connection web, and `connections.html` now sends old links to it) and the Bible (`bible-board.json`, from `bible-web.json`; it replaced the Bible web, and `bible-web.html` sends old links to it). Open them at `detective/?board=verse` and `?board=bible` | palingenesis |
 | `404.html` | Page not found, for any address on the site that doesn't exist. Its links start from `/RemnantDivision/`, so it works from any folder | new |
 | `ccn-app/` | CCN's manifest and icons; the publish copies them into `ccn/` so CCN can be added to a home screen | new |
@@ -50,6 +51,16 @@ All of these can be set from the Council's form on Projects, or with `/site` in 
 
 ORIS, the Detective Board, the Character Creator, the Leave-By Calculator and Night Watch on Tools, and everything on Games, are the `TOOLS` and `GAMES` lists in
 `board/index.html`. Each can have an `updated` date too, and one with no `href` is hidden.
+
+## The roadmap
+
+`roadmap/roadmap.json` holds everything the page says, and the home page reads its current season from it.
+
+- A season's `from` and `to` are month numbers; the one that's on is marked "Now" by the visitor's own clock.
+- An item has a `title` and can have `text`, `checks` (each `["done" | "doing" | "todo", "what"]`), `redacted` (how many
+  blacked-out bars) and `art` (`holloway`, `squad`, `hell` or `flask`: the `ART` list in `roadmap/index.html`).
+- Change `updated` when you change anything.
+- `poster.jpg` and `share.jpg` (the link preview) are pictures, so they don't follow the file.
 
 ## Adding a skin
 

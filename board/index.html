@@ -391,7 +391,7 @@ details { padding: 28px 0; }
 summary { cursor: pointer; color: var(--muted); }
 summary:hover { color: var(--text); }
 details .old { padding: 18px 0; border-bottom: 1px solid var(--rule); }
-#project-list > details:not(.job) > summary { font: 13px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+#project-posts > details:not(.job) > summary { font: 13px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
 
 /* Banner colours; the names match COLORS in CCN's src/lib/site.js. */
 .purple { --c: #5f2d8f; } .blue { --c: #1c5299; } .green { --c: #17663b; } .orange { --c: #a6470d; }
@@ -640,7 +640,7 @@ html.fw-dozing body > :not(.fw-sleep) { visibility: hidden; } /* the page undern
   <section class="notice" id="notice" hidden></section>
   <main class="wrap" id="feed"><p class="note">Loading…</p></main>
 </div>
-<main class="wrap" id="project-list" hidden><p class="note">Loading…</p></main>
+<main class="wrap" id="project-list" hidden><div id="project-cards"></div><div id="project-posts"><p class="note">Loading…</p></div></main>
 <main class="wrap" id="tool-list" hidden><div id="tool-cards"></div><div id="tool-posts"></div></main>
 <main class="wrap" id="game-list" hidden></main>
 <main class="wrap" id="song-list" hidden><p class="note">Loading…</p></main>
@@ -971,12 +971,13 @@ const GAMES = [
 const card = (c) => `<div class="hud"><a class="job${c.gold ? " gold" : ""}" href="${esc(c.href)}"${c.section ? ` data-section="${c.section}"` : ""}><h3>${esc(c.name)}</h3>${c.text ? `<p>${esc(c.text)}</p>` : ""}${updatedText(c.updated) ? `<span class="state">${updatedText(c.updated)}</span>` : ""}<span class="go">Open</span></a></div>`;
 const onCouncil = () => { try { const s = JSON.parse(localStorage.getItem("pw-session")); return s?.exp > Date.now() && s.me?.tier === "council"; } catch { return false; } };
 const cards = (label, list) => `<p class="label">${label}</p>${list.filter((c) => c.href && (!c.council || onCouncil())).map(card).join("")}`;
+document.getElementById("project-cards").innerHTML = cards("Roadmap", [{ name: "2027 Roadmap", href: "../roadmap/", section: "roadmap", text: "The year, season by season. Four seasons, one elevator, and it only goes down." }]);
 document.getElementById("tool-cards").innerHTML = cards("Tools", TOOLS);
 document.getElementById("game-list").innerHTML = cards("Games", GAMES);
 
 // Newest first, with anything done folded away at the end. Done tools go on the Tools tab instead.
 function renderProjects(jobs) {
-  const box = document.getElementById("project-list"), toolBox = document.getElementById("tool-posts");
+  const box = document.getElementById("project-posts"), toolBox = document.getElementById("tool-posts");
   const projects = jobs.filter((p) => /^\s*project/i.test(p.title));
   const was = new Set([...box.querySelectorAll("details[open]"), ...toolBox.querySelectorAll("details[open]")].map((d) => d.id)); // keep your place on a refresh
   const fold = (id) => `id="${id}"${was.has(id) ? " open" : ""}`;
@@ -1110,7 +1111,7 @@ function render({ posts, jobs, songs, lore, fronts = [] }) {
       <a class="stamp" href="#post-${p.id}">${day(p.at)}</a></div>${p.html ? `<div class="body">${p.html}</div>` : ""}</article>`).join("")
       || `<p class="note">No announcements yet.</p>`) +
     (notices.length > 1 ? `<details><summary>Earlier notices</summary>${notices.slice(1).map((p) => `<div class="old">${noticeHtml(p)}${day(p.at)}</div>`).join("")}</details>` : "");
-  for (const id of ["notice", "feed", "project-list", "tool-posts", "lore-list"]) embedLinks(document.getElementById(id));
+  for (const id of ["notice", "feed", "project-posts", "tool-posts", "lore-list"]) embedLinks(document.getElementById(id));
 }
 
 let shown = null; // what's on the page now
@@ -1126,7 +1127,7 @@ async function refresh() {
     try { localStorage.setItem(CACHE, json); } catch { /* storage blocked */ }
   } catch {
     if (saved) render(saved); // GitHub limits visitors to 60 loads an hour
-    else for (const id of ["feed", "project-list", "song-list", "lore-list"]) document.getElementById(id).innerHTML = `<p class="note">Couldn't load this. Try again in a few minutes.</p>`;
+    else for (const id of ["feed", "project-posts", "song-list", "lore-list"]) document.getElementById(id).innerHTML = `<p class="note">Couldn't load this. Try again in a few minutes.</p>`;
   }
 }
 

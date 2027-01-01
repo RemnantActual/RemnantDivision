@@ -63,6 +63,15 @@ a.panel:hover { border-color: var(--hud); background: var(--panel-2); }
 .war .feed::before { content: "> "; color: var(--red); }
 @media (max-width: 720px) { .live { grid-template-columns: minmax(0, 1fr); } }
 
+/* The roadmap (roadmap/): the cutaway of Holloway, with the season that's on or next. */
+.road { overflow: hidden; margin-bottom: 34px; padding: 0; min-height: 210px; display: flex; align-items: flex-end; background: #05070a; }
+.road::before, .road::after { z-index: 2; }
+.road img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.road div { position: relative; z-index: 1; width: 100%; padding: 90px 20px 18px; background: linear-gradient(transparent, rgba(0, 0, 0, .82) 46%, #000); }
+.road h2 { margin: 0; font: 700 clamp(28px, 6vw, 46px)/1 var(--display); text-transform: uppercase; }
+.road p { margin: 8px 0 0; font: 15px/1.45 var(--mono); color: var(--text); }
+.road p b { font-weight: 400; color: var(--green); }
+
 /* Sections */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }
 .tile { display: flex; flex-direction: column; min-height: 150px; }
@@ -110,6 +119,7 @@ body.up main > :nth-child(2) { animation-delay: .1s; } body.up main > :nth-child
     <a class="panel" href="board/" id="notice"><div class="head"><span>Notice</span><time></time></div><p class="notice-text">Loading…</p></a>
     <a class="panel war" href="board/war.html" id="war"><div class="head"><span>The war</span><span></span></div><p class="big">Loading…</p></a>
   </div>
+  <a class="panel road" href="roadmap/"><img src="roadmap/img/holloway.webp" alt="" width="1470" height="828"><div><h2>2027 Roadmap</h2><p id="road">Four seasons. One elevator. It only goes down.</p></div></a>
   <p class="label">Sections</p>
   <div class="grid">
     <a class="panel tile" href="board/"><span class="code">RD-01</span><h2>Notices</h2><p>The message board: notices, announcements, projects, song of the day and Null Route.</p><span class="go">Open</span></a>
@@ -129,6 +139,14 @@ const NOTICE = /^\s*notice\s*(?::|$)\s*/i;
 const plain = (html) => { const d = document.createElement("div"); d.innerHTML = html; d.querySelectorAll("br, p, li, h1, h2, h3, h4").forEach((e) => e.after("\n")); return d.textContent.replace(/\n{3,}/g, "\n\n").trim(); };
 const day = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 const get = (f) => fetch(f, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+// The roadmap's season: the one that's on, or the first one before the year starts.
+get("roadmap/roadmap.json").then((d) => {
+  const t = new Date(), early = t.getFullYear() < d.year, m = t.getMonth() + 1;
+  const s = early ? d.seasons[0] : t.getFullYear() === d.year && d.seasons.find((x) => m >= x.from && m <= x.to);
+  if (!s) return;
+  const b = document.createElement("b"); b.textContent = `${early ? "First up" : "Now"}: Season ${s.n}, ${s.months}. `;
+  document.getElementById("road").replaceChildren(b, s.items.filter((i) => i.text).map((i) => i.title).join(" + "));
+}).catch(() => {});
 window.liveReady = Promise.allSettled([
   get("board/data/board.json").then(({ issues }) => {
     const n = issues.filter((i) => NOTICE.test(i.title))
